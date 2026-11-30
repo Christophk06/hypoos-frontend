@@ -189,6 +189,7 @@ de-DE
 doc-templates.js
 ean_13
 ean_8
+email=
 en-GB
 es-ES
 event-templates.js
@@ -225,6 +226,7 @@ mailto:
 maßnahme
 monatsabschluss.pdf
 mp4
+name=
 optionsText
 ouv_partner_v1
 ouv_ref_v1
@@ -283,6 +285,7 @@ zuständig
 { "date": "2026-10-24", "outlet": "Restaurant", "net": 3120.50, "gross": 3577.80, "tax": 457.30, "cash": 812.00, "card": 2765.80, "covers": 96 }
 {notes}
 °C</h3><table class="t"><thead><tr><th>
+· VIP
 · Waiting list: scan & we’ll call you.
 · überfällig
 überweisung

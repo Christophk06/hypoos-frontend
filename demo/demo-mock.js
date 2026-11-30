@@ -2892,6 +2892,33 @@
         dining: { yesterday_guests: 64, yesterday_noshow: 1, today_count: 18, today_guests: 52, today_allergies: 4 }, packages: { today: 3 },
         tickets: { open: 5, urgent: 1 }, feedback: { count: 6, avg: 4.6, bad: 0 }, vouchers: { sold: 2, value: 150 }, waitlist: { open: 1 } } }); }
 
+    /* Migration 047: Gästeprofile (routes-guestprofile.js) */
+    if (!window.__GP) window.__GP = { notes: { "anna.berger@example.at": { email_norm: "anna.berger@example.at", display_name: "Anna Berger", phone: "+43 660 1234567", vip: true, tags: ["Stammgast", "Hochzeitstag im Mai"], preferences: "Ruhiges Zimmer zum Garten, festes Kissen, Tisch am Fenster", notes: "Mag Überraschungen zum Hochzeitstag (Sekt aufs Zimmer).", last_seen: "2026-11-30" } } };
+    var GPG = [{ key: "e:anna.berger@example.at", email: "anna.berger@example.at", name: "Anna Berger", visits: 9, last: "2026-11-30", sources: { stay: 4, spa: 3, table: 2 }, vip: true },
+      { key: "e:t.kern@example.de", email: "t.kern@example.de", name: "Thomas Kern", visits: 3, last: "2026-11-30", sources: { table: 2, voucher: 1 }, vip: false },
+      { key: "n:familie weber", email: null, name: "Familie Weber", visits: 1, last: "2026-11-30", sources: { table: 1 }, vip: false }];
+    if (mnSub === "guests" && m === "GET") { var gq = String(q.get("q") || "").toLowerCase();
+      return ok({ guests: gq.length < 2 ? [] : GPG.filter(function (g) { return (g.name + " " + (g.email || "")).toLowerCase().indexOf(gq) >= 0; }) }); }
+    if (mnSub === "guests/history" && m === "GET") { var ge = String(q.get("email") || "").toLowerCase(), gn = String(q.get("name") || ""), gg = GPG.filter(function (g) { return ge ? g.email === ge : g.name === gn; })[0];
+      if (!gg) return ok({ error: "Nicht gefunden." }, 404); var anna = gg.email === "anna.berger@example.at";
+      var gEntries = anna ? [{ kind: "spa", day: "2026-11-30", min: 600, title: "Aromaöl-Massage", status: "bestätigt", persons: 1, price: 115 },
+        { kind: "stay", day: "2026-11-28", until: "2026-12-02", title: "Junior Suite", room: "214", persons: 2, vip: true },
+        { kind: "table", day: "2026-11-28", min: 1170, title: "", status: "erledigt", persons: 2, room: "214" },
+        { kind: "stay", day: "2026-05-14", until: "2026-05-18", title: "Junior Suite", room: "214", persons: 2, vip: true },
+        { kind: "spa", day: "2026-05-15", min: 900, title: "Paarmassage", status: "erledigt", persons: 2, price: 160 },
+        { kind: "stay", day: "2025-12-27", until: "2026-01-02", title: "Doppelzimmer Superior", room: "305", persons: 2 }] :
+        [{ kind: "table", day: gg.last, min: 750, title: "", status: "bestätigt", persons: 4 }];
+      return ok({ email: gg.email, name: gg.name, phone: anna ? "+43 660 1234567" : null, language: anna ? "de" : null,
+        stats: anna ? { stays: 4, nights: 17, spa: 3, tables: 2, noshow: 0, first: "2024-08-10", last: "2026-11-30" } : { stays: 0, nights: 0, spa: 0, tables: 1, noshow: 0, first: null, last: gg.last },
+        by_name: !gg.email, vip: anna, allergies: anna ? ["Nüsse"] : [], profile: gg.email ? (window.__GP.notes[gg.email] || null) : null,
+        consent: anna ? { preferences: "Allergiefreie Bettwäsche, Zeitung „Der Standard“", since: "2025-12-27T15:00:00Z", marketing: true } : null, entries: gEntries }); }
+    if (mnSub === "guests/profile" && (m === "PUT" || m === "DELETE")) { if (ROLE === "member") return deny("Gästeprofile pflegt die Rezeption.");
+      var pe = String((m === "PUT" ? b.email : q.get("email")) || "").toLowerCase(); if (!pe) return ok({ error: "Bitte E-Mail angeben." }, 400);
+      if (m === "DELETE") { delete window.__GP.notes[pe]; return ok({ ok: true }); }
+      window.__GP.notes[pe] = { email_norm: pe, display_name: s200(b.display_name, 120), phone: s200(b.phone, 40), vip: b.vip === true,
+        tags: String(b.tags || "").split(",").map(function (x) { return x.trim(); }).filter(Boolean).slice(0, 12), preferences: s200(b.preferences, 2000), notes: s200(b.notes, 2000), last_seen: new Date().toISOString().slice(0, 10) };
+      return ok(window.__GP.notes[pe]); }
+
     if (mnSub === "today" && m === "GET") {
       var tlAll = [{ kind: "spa", min: 540, title: "Gesichtsbehandlung", guest: "Frau Lehner", room: "112", persons: 1, status: "bestätigt" },
         { kind: "spa", min: 600, title: "Klassische Massage", guest: "Frau Berger", room: null, persons: 1, status: "bestätigt" },

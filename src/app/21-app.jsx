@@ -345,21 +345,22 @@ function App(){
             <div style={{fontSize:12.5,color:INK_MUTED}}>{hotel.city} · {tf("{0} Zimmer · Eröffnung {1}", hotel.rooms, fmtDate(hotel.opening_date))}</div>
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>
+            <HotelPicker hotels={hotels} hotel={hotel} onSelect={(h)=>{ setEditingHotel(false); setHotel(h); }} />
             <button className="no-print" onClick={()=>setSearchOpen(true)} title={tf("Suchen (Strg+K)")} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 11px",fontSize:12.5,cursor:"pointer",color:INK_MUTED,display:"flex",gap:8,alignItems:"center"}}><Icon n="search" /> <span>{tf("Suchen")}</span><kbd className="kbd-hint" style={{fontSize:10.5,border:`1px solid ${BORDER}`,borderRadius:4,padding:"0 4px"}}>Strg K</kbd></button>
             {!window.OUVERTURE_DEMO && <NotificationBell api={api} onOpen={(k)=>setTab(k)} />}
             {HELP[helpKey(tab, role, hotel)] && <button onClick={()=>setHelpOpen(x=>!x)} title={tf("Kurz erklärt")} aria-label={tf("Kurz erklärt")}
               style={{background:helpOpen?"#F4F7FB":"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 11px",fontSize:12.5,cursor:"pointer",fontWeight:700}}>?</button>}
-            {role!=="member" && !preOpeningOff(hotel) && <button onClick={()=>{ setShowReport(true); window.scrollTo(0,0); }} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Statusbericht</button>}
-            {role!=="member" && !preOpeningOff(hotel) && <button onClick={async ()=>{ try { await exportHotelXlsx({hotel, tasks, milestones, risks, budget, staff, members}); } catch(e){ setFatalError(tf("Export fehlgeschlagen: {0}", e.message)); } }}
+            {role!=="member" && !preOpeningOff(hotel) && wsKeyOf(tab, hotel)==="opening" && <button onClick={()=>{ setShowReport(true); window.scrollTo(0,0); }} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Statusbericht</button>}
+            {role!=="member" && !preOpeningOff(hotel) && wsKeyOf(tab, hotel)==="opening" && <button onClick={async ()=>{ try { await exportHotelXlsx({hotel, tasks, milestones, risks, budget, staff, members}); } catch(e){ setFatalError(tf("Export fehlgeschlagen: {0}", e.message)); } }}
               style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Excel-Export</button>}
-            {!preOpeningOff(hotel) && <button onClick={()=>downloadIcs({hotel, tasks, milestones})} title="Offene Fristen und Meilensteine für Outlook, Google oder Apple Kalender"
+            {!preOpeningOff(hotel) && wsKeyOf(tab, hotel)==="opening" && <button onClick={()=>downloadIcs({hotel, tasks, milestones})} title="Offene Fristen und Meilensteine für Outlook, Google oder Apple Kalender"
               style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Kalender</button>}
             {hotel.is_demo && isAdmin && !window.OUVERTURE_DEMO && <button onClick={async ()=>{
                 if(!window.confirm("Beispielhotel mit allen Beispieldaten löschen? Du kannst es später jederzeit neu anlegen.")) return;
                 try { await api("/api/hotels/"+hotel.id,"DELETE"); setHotels((hotels||[]).filter(x=>x.id!==hotel.id)); setHotel(null); }
                 catch(e){ setFatalError(e.message); }
               }} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer",color:INK_MUTED}}>Beispiel entfernen</button>}
-            {!editingHotel && isAdmin && <button onClick={()=>setEditingHotel(true)} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Hotel bearbeiten</button>}
+            {!editingHotel && isAdmin && (tab==="dashboard" || wsKeyOf(tab, hotel)==="admin") && <button onClick={()=>setEditingHotel(true)} style={{background:"none",border:`1px solid ${BORDER}`,borderRadius:6,padding:"6px 12px",fontSize:12.5,cursor:"pointer"}}>Hotel bearbeiten</button>}
             <DemoTourButton onStart={()=>window.dispatchEvent(new Event("ouverture-demo-tour"))} />
           </div>
         </div>
@@ -381,6 +382,7 @@ function App(){
           </div>}
           {editingHotel && <HotelEditForm hotel={hotel} api={api} onCancel={()=>setEditingHotel(false)}
             onSaved={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); setEditingHotel(false); }} />}
+          {tab==="dashboard" && (role==="admin" || role==="manager" || role==="viewer") && <TodayOverview hotel={hotel} api={api} nav={NAV} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />}
           {tab==="dashboard" && isAdmin && hotel.setup_completed===false && !hotel.is_demo && !window.OUVERTURE_DEMO && <SetupWizard hotel={hotel} api={api} orgId={orgId} onOpen={setTab} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); loadHotelData(h); }} />}
           {tab==="dashboard" && isAdmin && !window.OUVERTURE_DEMO && <PhaseHint key={hotel.id} hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="dashboard" && isAdmin && hotel.setup_completed!==false && <GettingStarted hotel={hotel} api={api} tasks={tasks} members={members} onOpen={setTab} />}

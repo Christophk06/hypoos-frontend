@@ -2885,6 +2885,13 @@
       if (m === "DELETE") { remove(lst2, mm[2]); if (isC2) MN.items = MN.items.filter(function (x) { return x.card_id !== mm[2]; }); return ok({ ok: true }); }
       try { Object.assign(mit, mnClean(b, true, isC2)); } catch (e10) { return ok({ error: e10.message }, 400); } if (!isC2) mit.updated_at = new Date().toISOString(); return ok(mit); }
 
+    /* Etappe 2: Tagesübersicht „Heute“ (routes-report.js) */
+    if (mnSub === "daily-report" && m === "GET") { if (!mnLead) return deny("Den Tagesbericht sieht die Leitung.");
+      return ok({ enabled: true, date: new Date().toISOString().slice(0, 10), currency: D.hotel.currency || "EUR", report: { rooms: { occupied: 118, total: 140, pct: 84, arrivals: 14, departures: 9, vip: 2 },
+        spa: { yesterday_count: 12, yesterday_revenue: 1340, yesterday_noshow: 0, today_count: 11, today_requests: 2, room_charge_open: 3 },
+        dining: { yesterday_guests: 64, yesterday_noshow: 1, today_count: 18, today_guests: 52, today_allergies: 4 }, packages: { today: 3 },
+        tickets: { open: 5, urgent: 1 }, feedback: { count: 6, avg: 4.6, bad: 0 }, vouchers: { sold: 2, value: 150 }, waitlist: { open: 1 } } }); }
+
     /* Paket 046: Arrangements (routes-packages.js) */
     var pkLead = ROLE !== "member", PKDENY = "Arrangements buchen Spa & Wellness, Food & Beverage und die Rezeption.";
     if (mnSub === "packages") {

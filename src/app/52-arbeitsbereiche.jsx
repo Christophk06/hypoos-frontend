@@ -85,3 +85,57 @@ function WorkspaceTabs({nav, tab, onOpen, hotel}){
     </div>
   );
 }
+
+// Arbeitsbereich eines Menüpunkts (z. B. für Knöpfe, die nur in „Eröffnung“ Sinn ergeben)
+function wsKeyOf(tab, hotel){
+  const w = wsList(hotel).find(x=>x.tabs.includes(tab));
+  return w ? w.key : "admin";
+}
+
+// Hotel wechseln direkt in der Kopfzeile (nur bei mehreren Hotels)
+function HotelPicker({hotels, hotel, onSelect}){
+  if(!hotels || hotels.length<2) return null;
+  return (
+    <select className="input no-print" aria-label={tf("Hotel wählen")} value={hotel.id} onChange={e=>{ const h = hotels.find(x=>x.id===e.target.value); if(h) onSelect(h); }}
+      style={{width:"auto",maxWidth:220,padding:"5px 8px",fontSize:12.5}}>
+      {hotels.map(h=><option key={h.id} value={h.id}>{h.name}</option>)}
+    </select>
+  );
+}
+
+// „Heute“ für die Leitung: die wichtigsten Zahlen des Tages als Kacheln, jede führt in ihren Bereich
+function TodayOverview({hotel, api, nav, onOpen}){
+  const [d,setD] = useState(null);
+  useEffect(()=>{ let on = true; setD(null);
+    api("/api/hotels/"+hotel.id+"/daily-report").then(r=>{ if(on) setD(r); }).catch(()=>{ if(on) setD({error:true}); });
+    return ()=>{ on = false; }; },[hotel.id]);
+  const h = new Date().getHours();
+  const hello = h<11 ? tf("Guten Morgen") : h<18 ? tf("Guten Tag") : tf("Guten Abend");
+  const has = (k) => nav.some(n=>n.key===k);
+  const r = d && d.report;
+  const tiles = r ? [
+    {k:"rooms", l:tf("Belegung"), v:r.rooms.pct==null ? "–" : r.rooms.pct+" %", s:r.rooms.occupied!=null && r.rooms.total ? tf("{0} von {1} Zimmern", r.rooms.occupied, r.rooms.total) : ""},
+    {k:"arrivals", l:tf("Anreisen"), v:r.rooms.arrivals, s:r.rooms.vip ? tf("davon {0} VIP", r.rooms.vip) : tf("{0} Abreisen", r.rooms.departures)},
+    {k:"spa", l:tf("Spa & Freizeit"), v:r.spa.today_count, s:r.spa.today_requests ? tf("{0} Anfragen offen", r.spa.today_requests) : tf("Termine heute")},
+    {k:"dining", l:tf("Restaurant"), v:r.dining.today_guests, s:tf("{0} Reservierungen", r.dining.today_count) + (r.dining.today_allergies ? " · " + tf("{0} mit Allergien", r.dining.today_allergies) : "")},
+    {k:"tickets", l:tf("Offene Meldungen"), v:r.tickets.open, s:r.tickets.urgent ? tf("{0} dringend", r.tickets.urgent) : tf("nichts Dringendes"), warn:r.tickets.urgent>0},
+  ].filter(t=>has(t.k)) : [];
+  return (
+    <div className="today-overview" style={{marginBottom:18}}>
+      <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap",marginBottom:10}}>
+        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:21,fontWeight:500,margin:0}}>{hello}</h2>
+        <span style={{fontSize:13,color:INK_MUTED}}>{new Date().toLocaleDateString(UI_LOCALE,{weekday:"long",day:"numeric",month:"long"})}</span>
+      </div>
+      {!d && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Lädt…")}</div>}
+      {tiles.length>0 && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:10}}>
+        {tiles.map(t=>(
+          <button key={t.k} type="button" onClick={()=>onOpen(t.k)} className="today-tile"
+            style={{textAlign:"start",background:CARD,border:`1px solid ${BORDER}`,borderRadius:10,padding:"12px 14px",cursor:"pointer",color:INK,font:"inherit"}}>
+            <div style={{fontSize:12.5,color:INK_MUTED}}>{t.l}</div>
+            <div style={{fontSize:24,fontWeight:600,lineHeight:1.25,color:t.warn?BAD:INK}}>{t.v}</div>
+            {t.s && <div style={{fontSize:12,color:t.warn?BAD:INK_MUTED}}>{t.s}</div>}
+          </button>))}
+      </div>}
+    </div>
+  );
+}

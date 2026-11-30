@@ -192,7 +192,9 @@
     * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   }
 
+  .ws-tiles { display: none; }
   @media (max-width: 640px) {
+    .ws-tiles { display: grid; }
     .app-shell { flex-direction: column !important; }
     .sidebar { width: auto !important; padding: 8px 10px !important; display: flex; align-items: center; gap: 2px;
                overflow-x: auto; position: sticky; top: 0; z-index: 10; -webkit-overflow-scrolling: touch; }

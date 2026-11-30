@@ -2892,6 +2892,15 @@
         dining: { yesterday_guests: 64, yesterday_noshow: 1, today_count: 18, today_guests: 52, today_allergies: 4 }, packages: { today: 3 },
         tickets: { open: 5, urgent: 1 }, feedback: { count: 6, avg: 4.6, bad: 0 }, vouchers: { sold: 2, value: 150 }, waitlist: { open: 1 } } }); }
 
+    if (mnSub === "today" && m === "GET") {
+      var tlAll = [{ kind: "spa", min: 540, title: "Gesichtsbehandlung", guest: "Frau Lehner", room: "112", persons: 1, status: "bestätigt" },
+        { kind: "spa", min: 600, title: "Klassische Massage", guest: "Frau Berger", room: null, persons: 1, status: "bestätigt" },
+        { kind: "table", min: 750, title: "", guest: "Familie Kern", room: "305", persons: 4, status: "bestätigt", allergies: true },
+        { kind: "vip", min: 870, title: "", guest: "Dr. Hofer", room: "214", persons: 2, status: "anreise" },
+        { kind: "package", min: 960, title: "Romantik", guest: "Herr Moser", room: "220", persons: 2, status: "angefragt" },
+        { kind: "table", min: 1170, title: "", guest: "Weber", room: null, persons: 2, status: "bestätigt", allergies: false }];
+      return ok({ date: new Date().toISOString().slice(0, 10), items: ROLE === "member" ? tlAll.filter(function (x) { return x.kind === "vip"; }) : tlAll }); }
+
     /* Paket 046: Arrangements (routes-packages.js) */
     var pkLead = ROLE !== "member", PKDENY = "Arrangements buchen Spa & Wellness, Food & Beverage und die Rezeption.";
     if (mnSub === "packages") {

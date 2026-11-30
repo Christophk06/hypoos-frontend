@@ -76,7 +76,7 @@ function WorkspaceTabs({nav, tab, onOpen, hotel}){
       <div role="tablist" aria-label={tf(g.label)} style={{display:"flex",gap:2,overflowX:"auto",overflowY:"hidden",scrollbarWidth:"thin",flex:1,minWidth:0,WebkitOverflowScrolling:"touch"}}>
         {g.items.map(n=>{ const on = n.key===tab; return (
           <button key={n.key} type="button" role="tab" aria-selected={on} onClick={()=>onOpen(n.key)}
-            style={{background:"none",border:"none",borderBottom:"2px solid "+(on?BRASS:"transparent"),padding:"9px 12px 8px",fontSize:13.5,whiteSpace:"nowrap",cursor:"pointer",
+            style={{background:"none",border:"none",borderBottom:"2px solid "+(on?BRASS:"transparent"),padding:"9px 12px 8px",fontSize:13.5,whiteSpace:"nowrap",flexShrink:0,cursor:"pointer",
               color:on?INK:INK_MUTED,fontWeight:on?600:400,marginBottom:-1}}>{n.label}</button>); })}
       </div>
       {g.items.length>1 && cur && <button type="button" aria-pressed={isFav} onClick={()=>setFavs(isFav ? favs.filter(k=>k!==tab) : [...favs, tab])}
@@ -136,6 +136,50 @@ function TodayOverview({hotel, api, nav, onOpen}){
             {t.s && <div style={{fontSize:12,color:t.warn?BAD:INK_MUTED}}>{t.s}</div>}
           </button>))}
       </div>}
+    </div>
+  );
+}
+
+// „Heute im Haus“: Spa-Termine, Tische, Arrangements und VIP-Anreisen nach Uhrzeit (jede Rolle sieht nur ihre Bereiche)
+const TL_KIND = {spa:{l:"Spa", tab:"spa", c:"#7A5A22", bg:"#F1E7D3"}, table:{l:"Tisch", tab:"dining", c:"#2F5D8A", bg:"#E3EDF7"},
+  package:{l:"Arrangement", tab:"spa", c:"#5B4A82", bg:"#ECE7F6"}, vip:{l:"VIP-Anreise", tab:"arrivals", c:"#1C2430", bg:"#E4DFD3"}};
+function TodayTimeline({hotel, api, nav, onOpen}){
+  const [d,setD] = useState(null);
+  useEffect(()=>{ let on = true; setD(null);
+    api("/api/hotels/"+hotel.id+"/today").then(r=>{ if(on) setD(r); }).catch(()=>{ if(on) setD({items:[]}); });
+    return ()=>{ on = false; }; },[hotel.id]);
+  if(!d || !d.items || !d.items.length) return null;
+  const has = (k) => nav.some(n=>n.key===k);
+  const hm = (m) => m==null ? "–" : String(Math.floor(m/60)).padStart(2,"0")+":"+String(m%60).padStart(2,"0");
+  return (
+    <Card style={{marginBottom:14}}>
+      <b><Icon n="clock" /> {tf("Heute im Haus")}</b>
+      <div style={{marginTop:6}}>
+        {d.items.map((x,i)=>{ const k = TL_KIND[x.kind] || TL_KIND.spa; const go = has(k.tab) ? ()=>onOpen(k.tab) : null;
+          const text = [x.title, x.guest].filter(Boolean).join(" · ");
+          const extra = [x.persons>1 ? tf("{0} Pers.", x.persons) : "", x.room ? tf("Zi. {0}", x.room) : "", x.allergies ? tf("Allergien") : "", x.status==="angefragt" ? tf("Angefragt") : ""].filter(Boolean).join(" · ");
+          return (
+            <div key={i} {...(go ? pressable(go) : {})} style={{display:"flex",gap:10,alignItems:"center",padding:"8px 0",borderTop:i?`1px solid ${BORDER}`:"none",cursor:go?"pointer":"default",fontSize:13.5}}>
+              <span style={{width:44,color:INK_MUTED,fontVariantNumeric:"tabular-nums"}}>{hm(x.min)}</span>
+              <span style={{flex:1,minWidth:0}}><span data-no-i18n="">{text}</span>{extra && <span style={{color:x.allergies?BAD:INK_MUTED,fontSize:12.5}}> · {extra}</span>}</span>
+              <span style={{fontSize:11.5,padding:"2px 8px",borderRadius:5,background:k.bg,color:k.c,whiteSpace:"nowrap"}}>{tf(k.l)}</span>
+            </div>); })}
+      </div>
+    </Card>
+  );
+}
+
+// Handy: Arbeitsbereiche als Kacheln auf der Startseite (am Computer ausgeblendet)
+function WorkspaceTiles({nav, hotel, onOpen}){
+  const groups = wsGroups(nav, hotel).filter(g=>g.key!=="today");
+  if(groups.length<2) return null;
+  return (
+    <div className="ws-tiles no-print" style={{gridTemplateColumns:"repeat(3, minmax(0, 1fr))",gap:8,marginBottom:16}}>
+      {groups.map(g=>(
+        <button key={g.key} type="button" onClick={()=>onOpen(wsLastTab(g))}
+          style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,padding:"12px 6px",display:"flex",flexDirection:"column",alignItems:"center",gap:6,cursor:"pointer",color:INK,font:"inherit",fontSize:12.5,lineHeight:1.25,textAlign:"center"}}>
+          <span style={{color:BRASS}}><Icon n={g.icon} size={22} /></span>{tf(g.label)}
+        </button>))}
     </div>
   );
 }

@@ -382,7 +382,9 @@ function App(){
           </div>}
           {editingHotel && <HotelEditForm hotel={hotel} api={api} onCancel={()=>setEditingHotel(false)}
             onSaved={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); setEditingHotel(false); }} />}
+          {tab==="dashboard" && <WorkspaceTiles nav={NAV} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />}
           {tab==="dashboard" && (role==="admin" || role==="manager" || role==="viewer") && <TodayOverview hotel={hotel} api={api} nav={NAV} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />}
+          {tab==="dashboard" && <TodayTimeline hotel={hotel} api={api} nav={NAV} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />}
           {tab==="dashboard" && isAdmin && hotel.setup_completed===false && !hotel.is_demo && !window.OUVERTURE_DEMO && <SetupWizard hotel={hotel} api={api} orgId={orgId} onOpen={setTab} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); loadHotelData(h); }} />}
           {tab==="dashboard" && isAdmin && !window.OUVERTURE_DEMO && <PhaseHint key={hotel.id} hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="dashboard" && isAdmin && hotel.setup_completed!==false && <GettingStarted hotel={hotel} api={api} tasks={tasks} members={members} onOpen={setTab} />}

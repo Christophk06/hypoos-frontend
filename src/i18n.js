@@ -38697,4 +38697,32 @@ I18N.ja["Rechtliches für Gästeseiten"] = "ゲスト向けページの法的情
 I18N.zh["Rechtliches für Gästeseiten"] = "客人页面的法律信息";
 I18N.ar["Rechtliches für Gästeseiten"] = "المعلومات القانونية لصفحات الضيوف";
 
+I18N.en["Finanzen & Einkauf"] = "Finance & purchasing";
+I18N.fr["Finanzen & Einkauf"] = "Finances et achats";
+I18N.it["Finanzen & Einkauf"] = "Finanze e acquisti";
+I18N.es["Finanzen & Einkauf"] = "Finanzas y compras";
+I18N.pt["Finanzen & Einkauf"] = "Finanças e compras";
+I18N.tr["Finanzen & Einkauf"] = "Finans ve satın alma";
+I18N.ja["Finanzen & Einkauf"] = "財務・購買";
+I18N.zh["Finanzen & Einkauf"] = "财务与采购";
+I18N.ar["Finanzen & Einkauf"] = "المالية والمشتريات";
+I18N.en["Spa & Restaurant"] = "Spa & restaurant";
+I18N.fr["Spa & Restaurant"] = "Spa et restaurant";
+I18N.it["Spa & Restaurant"] = "Spa e ristorante";
+I18N.es["Spa & Restaurant"] = "Spa y restaurante";
+I18N.pt["Spa & Restaurant"] = "Spa e restaurante";
+I18N.tr["Spa & Restaurant"] = "Spa ve restoran";
+I18N.ja["Spa & Restaurant"] = "スパ＆レストラン";
+I18N.zh["Spa & Restaurant"] = "水疗与餐厅";
+I18N.ar["Spa & Restaurant"] = "السبا والمطعم";
+I18N.en["Verwaltung"] = "Administration";
+I18N.fr["Verwaltung"] = "Administration";
+I18N.it["Verwaltung"] = "Amministrazione";
+I18N.es["Verwaltung"] = "Administración";
+I18N.pt["Verwaltung"] = "Administração";
+I18N.tr["Verwaltung"] = "Yönetim";
+I18N.ja["Verwaltung"] = "管理";
+I18N.zh["Verwaltung"] = "管理";
+I18N.ar["Verwaltung"] = "الإدارة";
+
 startI18n(initialUiLanguage());

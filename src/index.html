@@ -198,6 +198,10 @@
                overflow-x: auto; position: sticky; top: 0; z-index: 10; -webkit-overflow-scrolling: touch; }
     .sidebar .brand { padding: 0 10px 0 4px !important; border: none !important; margin: 0 !important; }
     .sidebar .nav-item { margin: 0 !important; white-space: nowrap; }
+    .sidebar .ws-nav { display: flex; gap: 2px; }
+    .sidebar .ws-nav .ws-item { border-inline-start: none !important; border-bottom: 2px solid transparent; }
+    .sidebar .ws-nav .ws-item[aria-current="page"] { border-bottom-color: #C9A66B; }
+    .sidebar .ws-favs { display: none; }
     .sidebar .logout { margin: 0 0 0 auto !important; padding: 9px 10px; white-space: nowrap; }
     .sidebar .org-switcher { margin: 0 6px 0 0 !important; min-width: 130px; }
     .sidebar .org-switcher > div:first-child { display: none; }

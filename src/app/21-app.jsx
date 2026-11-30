@@ -331,7 +331,7 @@ function App(){
       <nav className="sidebar" aria-label={tf("Hauptmenü")} style={{width:210,background:INK,color:"#fff",padding:"22px 14px",flexShrink:0}}>
         <div className="brand" style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:500,letterSpacing:0.3,padding:"0 8px 20px",borderBottom:"1px solid "+(hotel.brand_color||"rgba(201,166,107,0.3)"),marginBottom:16,display:"flex",alignItems:"center",gap:9}}><Logo size={22} color={hotel.brand_color||"#C9A66B"} />Ouverture</div>
         <OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={switchOrg} dark />
-        <SideNav nav={NAV} tab={tab} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} accent={hotel.brand_color||"#C9A66B"} />
+        <WorkspaceNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} accent={hotel.brand_color||"#C9A66B"} />
         <div className="nav-item" {...pressable(leaveHotel)} style={{padding:"9px 10px",borderRadius:7,cursor:"pointer",marginTop:14,fontSize:13,color:"rgba(255,255,255,0.65)"}}>Hotel wechseln</div>
         <div style={{marginTop:18}}><LanguageSwitcher dark withDefault api={api} me={me} onCurrency={()=>setFxTick(x=>x+1)} /></div>
         <div style={{marginTop:8}}><InstallAppButton dark /></div>
@@ -364,6 +364,7 @@ function App(){
           </div>
         </div>
         <div className="page-content" style={{padding:"22px 28px"}}>
+          <WorkspaceTabs nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />
           <SearchPalette open={searchOpen} onClose={()=>setSearchOpen(false)} nav={NAV} tasks={tasks} milestones={milestones} risks={risks} members={members} hotel={hotel} api={api} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />
           {role==="member" && <MobileTabBar nav={NAV} tab={tab} onOpen={(k)=>setTab(k)} />}
           <ServiceButton api={api} orgId={orgId} hotel={hotel} tab={tab} nav={NAV} onOpen={setTab} />

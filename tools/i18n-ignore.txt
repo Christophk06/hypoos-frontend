@@ -228,6 +228,7 @@ mp4
 optionsText
 ouv_partner_v1
 ouv_ref_v1
+ouv_ws_last_v1
 player.vimeo.com
 pos:
 post:

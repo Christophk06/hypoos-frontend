@@ -19,7 +19,7 @@
 <meta name="apple-mobile-web-app-title" content="Ouverture" />
 <script crossorigin src="https://cdn.jsdelivr.net/npm/react@18.3.1/umd/react.production.min.js"></script>
 <script crossorigin src="https://cdn.jsdelivr.net/npm/react-dom@18.3.1/umd/react-dom.production.min.js"></script>
-<script src="i18n.js?v=55581aaa09"></script>
+<script src="i18n.js?v=469afad7dd"></script>
 <script src="payroll.js?v=4b310eb355"></script>
 <script src="holidays.js?v=cb6e74aef2"></script>
 <script src="planning.js?v=1e94a23b2d"></script>
@@ -199,6 +199,10 @@
                overflow-x: auto; position: sticky; top: 0; z-index: 10; -webkit-overflow-scrolling: touch; }
     .sidebar .brand { padding: 0 10px 0 4px !important; border: none !important; margin: 0 !important; }
     .sidebar .nav-item { margin: 0 !important; white-space: nowrap; }
+    .sidebar .ws-nav { display: flex; gap: 2px; }
+    .sidebar .ws-nav .ws-item { border-inline-start: none !important; border-bottom: 2px solid transparent; }
+    .sidebar .ws-nav .ws-item[aria-current="page"] { border-bottom-color: #C9A66B; }
+    .sidebar .ws-favs { display: none; }
     .sidebar .logout { margin: 0 0 0 auto !important; padding: 9px 10px; white-space: nowrap; }
     .sidebar .org-switcher { margin: 0 6px 0 0 !important; min-width: 130px; }
     .sidebar .org-switcher > div:first-child { display: none; }
@@ -218,7 +222,7 @@
 <body>
 <div id="root"></div>
 
-<script>window.__APP_VERSION="c4d23d7";window.__DOCX_SRC="vendor/docx.js?v=a690efce19";window.__LAZY={"event-templates.js":"event-templates.js?v=08eedd9825","doc-templates.js":"doc-templates.js?v=84970721d7"};</script>
-<script src="app.js?v=b9704999b1"></script>
+<script>window.__APP_VERSION="345d02d";window.__DOCX_SRC="vendor/docx.js?v=a690efce19";window.__LAZY={"event-templates.js":"event-templates.js?v=08eedd9825","doc-templates.js":"doc-templates.js?v=84970721d7"};</script>
+<script src="app.js?v=632c7f9c25"></script>
 </body>
 </html>

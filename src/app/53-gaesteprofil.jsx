@@ -25,7 +25,7 @@ function GuestProfilesView({hotel, api, role}){
             <div style={{width:34,height:34,borderRadius:"50%",background:BRASS_SOFT,color:"#7A5A22",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:13,flexShrink:0}} aria-hidden="true">{(g.name||g.email||"?").trim().slice(0,1).toUpperCase()}</div>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontWeight:600}} data-no-i18n="">{g.name || g.email}{g.vip && <span style={{marginInlineStart:8,fontSize:11,padding:"1px 7px",borderRadius:5,background:INK,color:"#fff",fontWeight:500}}>VIP</span>}</div>
-              <div style={{fontSize:12.5,color:INK_MUTED}}><span data-no-i18n="">{g.email || tf("ohne E-Mail")}</span> · {tf("{0} Einträge", g.visits)}{g.last ? " · " + tf("zuletzt {0}", fmtDate(g.last)) : ""}</div>
+              <div style={{fontSize:12.5,color:INK_MUTED}}><span data-no-i18n="">{g.email || tf("ohne E-Mail")}</span> · {g.visits===1 ? tf("1 Eintrag") : tf("{0} Einträge", g.visits)}{g.last ? " · " + tf("zuletzt {0}", fmtDate(g.last)) : ""}</div>
             </div>
             <div style={{display:"flex",gap:6,color:INK_MUTED}}>{Object.keys(g.sources||{}).map(k=>GP_KIND[k] && <span key={k} title={tf(GP_KIND[k].l)}><Icon n={GP_KIND[k].icon} /></span>)}</div>
           </div>))}
@@ -70,7 +70,7 @@ function GuestProfileDetail({hotel, api, role, sel, onBack}){
         <Stat l={tf("Tische")} v={s.tables||0} /><Stat l={tf("Nicht erschienen")} v={s.noshow||0} /><Stat l={tf("Gast seit")} v={s.first ? fmtDate(s.first) : "–"} />
       </div>
       {d.allergies && d.allergies.length>0 && <div role="note" style={{border:`1px solid ${BAD}`,background:"#FBEDEB",color:"#7A2A22",borderRadius:10,padding:"10px 14px",marginBottom:14,fontSize:13.5}}>
-        <b>{tf("Allergien laut Buchungen")}:</b> <span data-no-i18n="">{d.allergies.join(", ")}</span></div>}
+        <b>{tf("Allergien laut Buchungen")}:</b> <span data-no-i18n="">{d.allergies.map(a=>{ const m = ALLERGENS.find(x=>x[0]===String(a).toUpperCase()); return m ? m[0]+" – "+tf(m[1]) : a; }).join(", ")}</span></div>}
       {d.consent && <Card style={{marginBottom:14}}>
         <b>{tf("Vorlieben mit Einwilligung")}</b>
         <div style={{fontSize:13.5,marginTop:4}} data-no-i18n="">{d.consent.preferences || "–"}</div>

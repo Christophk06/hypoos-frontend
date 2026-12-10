@@ -39107,4 +39107,14 @@ I18N.ja["Treffer nur nach Namen (ohne E-Mail) – Gäste mit gleichem Namen kön
 I18N.zh["Treffer nur nach Namen (ohne E-Mail) – Gäste mit gleichem Namen können hier zusammengefasst sein."] = "仅按姓名匹配（无电子邮箱）– 同名客人可能会被合并显示。";
 I18N.ar["Treffer nur nach Namen (ohne E-Mail) – Gäste mit gleichem Namen können hier zusammengefasst sein."] = "مطابقة بالاسم فقط (بدون بريد إلكتروني) – قد يتم دمج ضيوف بنفس الاسم هنا.";
 
+I18N.en["1 Eintrag"] = "1 entry";
+I18N.fr["1 Eintrag"] = "1 entrée";
+I18N.it["1 Eintrag"] = "1 voce";
+I18N.es["1 Eintrag"] = "1 entrada";
+I18N.pt["1 Eintrag"] = "1 entrada";
+I18N.tr["1 Eintrag"] = "1 kayıt";
+I18N.ja["1 Eintrag"] = "1件";
+I18N.zh["1 Eintrag"] = "1 条记录";
+I18N.ar["1 Eintrag"] = "إدخال واحد";
+
 startI18n(initialUiLanguage());

@@ -80,7 +80,16 @@ function GuestProfileDetail({hotel, api, role, sel, onBack}){
         <Card>
           <b>{tf("Vorlieben und Hinweise")}</b>
           {!d.email && <div style={{fontSize:13,color:INK_MUTED,marginTop:6}}>{tf("Notizen lassen sich nur zu Gästen mit E-Mail-Adresse speichern.")}</div>}
-          {d.email && f && <div style={{marginTop:8}}>
+          {d.email && f && d.can_write===false && <div style={{marginTop:8,fontSize:13.5}}>
+            {!d.profile && <div style={{color:INK_MUTED}}>{tf("Noch keine Notizen.")}</div>}
+            {d.profile && <>
+              {(d.profile.tags||[]).length>0 && <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:8}} data-no-i18n="">{d.profile.tags.map(t=><span key={t} style={{fontSize:12,padding:"2px 8px",borderRadius:5,background:BRASS_SOFT}}>{t}</span>)}</div>}
+              <div style={{fontSize:12,color:INK_MUTED}}>{tf("Vorlieben")}</div><div style={{marginBottom:8,whiteSpace:"pre-wrap"}} data-no-i18n="">{d.profile.preferences || "–"}</div>
+              <div style={{fontSize:12,color:INK_MUTED}}>{tf("Interne Hinweise")}</div><div style={{marginBottom:8,whiteSpace:"pre-wrap"}} data-no-i18n="">{d.profile.notes || "–"}</div>
+            </>}
+            <div style={{fontSize:12,color:INK_MUTED}}>{tf("Notizen pflegen Rezeption und Gesamtleitung.")}</div>
+          </div>}
+          {d.email && f && d.can_write!==false && <div style={{marginTop:8}}>
             <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"0 10px"}}>
               <Field label={tf("Name")}><input className="input" value={f.display_name} onChange={e=>setF({...f,display_name:e.target.value})} /></Field>
               <Field label={tf("Telefon")}><input className="input" value={f.phone} onChange={e=>setF({...f,phone:e.target.value})} /></Field>
@@ -92,7 +101,7 @@ function GuestProfileDetail({hotel, api, role, sel, onBack}){
             <div style={{fontSize:12,color:INK_MUTED,marginBottom:10}}>{tf("Keine Gesundheitsangaben eintragen. Der Gast hat ein Recht auf Auskunft – sachlich formulieren. Ohne Aufenthalt werden die Notizen nach 3 Jahren gelöscht.")}</div>
             <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>
               <button className="btn-primary" onClick={save} disabled={busy}>{busy ? tf("Speichert…") : tf("Speichern")}</button>
-              {d.profile && (role==="admin" || role==="manager") && <button style={{...linkBtn,color:BAD}} onClick={del}>{tf("Notizen löschen")}</button>}
+              {d.profile && (d.can_delete!=null ? d.can_delete : (role==="admin" || role==="manager")) && <button style={{...linkBtn,color:BAD}} onClick={del}>{tf("Notizen löschen")}</button>}
             </div>
           </div>}
           {msg && <div style={{marginTop:8,fontSize:13,color:msg.ok?GOOD:BAD}}>{msg.text}</div>}

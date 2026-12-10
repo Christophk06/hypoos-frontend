@@ -2910,9 +2910,9 @@
         [{ kind: "table", day: gg.last, min: 750, title: "", status: "bestätigt", persons: 4 }];
       return ok({ email: gg.email, name: gg.name, phone: anna ? "+43 660 1234567" : null, language: anna ? "de" : null,
         stats: anna ? { stays: 4, nights: 17, spa: 3, tables: 2, noshow: 0, first: "2024-08-10", last: "2026-11-30" } : { stays: 0, nights: 0, spa: 0, tables: 1, noshow: 0, first: null, last: gg.last },
-        by_name: !gg.email, vip: anna, allergies: anna ? ["Nüsse"] : [], profile: gg.email ? (window.__GP.notes[gg.email] || null) : null,
+        by_name: !gg.email, can_write: ROLE === "admin", can_delete: ROLE === "admin", vip: anna, allergies: anna ? ["Nüsse"] : [], profile: gg.email ? (window.__GP.notes[gg.email] || null) : null,
         consent: anna ? { preferences: "Allergiefreie Bettwäsche, Zeitung „Der Standard“", since: "2025-12-27T15:00:00Z", marketing: true } : null, entries: gEntries }); }
-    if (mnSub === "guests/profile" && (m === "PUT" || m === "DELETE")) { if (ROLE === "member") return deny("Gästeprofile pflegt die Rezeption.");
+    if (mnSub === "guests/profile" && (m === "PUT" || m === "DELETE")) { if (ROLE !== "admin") return deny("Gästeprofile pflegt die Rezeption.");
       var pe = String((m === "PUT" ? b.email : q.get("email")) || "").toLowerCase(); if (!pe) return ok({ error: "Bitte E-Mail angeben." }, 400);
       if (m === "DELETE") { delete window.__GP.notes[pe]; return ok({ ok: true }); }
       window.__GP.notes[pe] = { email_norm: pe, display_name: s200(b.display_name, 120), phone: s200(b.phone, 40), vip: b.vip === true,

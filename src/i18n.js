@@ -39117,4 +39117,23 @@ I18N.ja["1 Eintrag"] = "1件";
 I18N.zh["1 Eintrag"] = "1 条记录";
 I18N.ar["1 Eintrag"] = "إدخال واحد";
 
+I18N.en["Noch keine Notizen."] = "No notes yet.";
+I18N.fr["Noch keine Notizen."] = "Pas encore de notes.";
+I18N.it["Noch keine Notizen."] = "Ancora nessuna nota.";
+I18N.es["Noch keine Notizen."] = "Todavía no hay notas.";
+I18N.pt["Noch keine Notizen."] = "Ainda sem notas.";
+I18N.tr["Noch keine Notizen."] = "Henüz not yok.";
+I18N.ja["Noch keine Notizen."] = "メモはまだありません。";
+I18N.zh["Noch keine Notizen."] = "暂无备注。";
+I18N.ar["Noch keine Notizen."] = "لا توجد ملاحظات بعد.";
+I18N.en["Notizen pflegen Rezeption und Gesamtleitung."] = "Notes are maintained by reception and general management.";
+I18N.fr["Notizen pflegen Rezeption und Gesamtleitung."] = "Les notes sont gérées par la réception et la direction générale.";
+I18N.it["Notizen pflegen Rezeption und Gesamtleitung."] = "Le note sono gestite dalla reception e dalla direzione generale.";
+I18N.es["Notizen pflegen Rezeption und Gesamtleitung."] = "Las notas las gestionan la recepción y la dirección general.";
+I18N.pt["Notizen pflegen Rezeption und Gesamtleitung."] = "As notas são geridas pela receção e pela direção geral.";
+I18N.tr["Notizen pflegen Rezeption und Gesamtleitung."] = "Notları resepsiyon ve genel müdürlük yönetir.";
+I18N.ja["Notizen pflegen Rezeption und Gesamtleitung."] = "メモはフロントと総支配人が管理します。";
+I18N.zh["Notizen pflegen Rezeption und Gesamtleitung."] = "备注由前台和总经理维护。";
+I18N.ar["Notizen pflegen Rezeption und Gesamtleitung."] = "تتولى الاستقبال والإدارة العامة إدارة الملاحظات.";
+
 startI18n(initialUiLanguage());

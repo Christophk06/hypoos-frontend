@@ -147,6 +147,28 @@ var q = new URLSearchParams(location.search), token = q.get("t") || "", demo = q
 var state = { info: null, extras: [], eta: "", note: "", sent: false, error: null, busy: false, reg: { companions: [] }, mkt: false, bdD: "", bdM: "", alg: [], algNote: "" };
 var lang = (function () { try { var s = localStorage.getItem("ouv_guest_lang"); if (T[s]) return s; } catch (e) {} var n = (navigator.language || "en").slice(0, 2).toLowerCase(); return T[n] ? n : "en"; })();
 var $ = function (id) { return document.getElementById(id); };
+// Paket 049: Links zu Spa, Tisch und Speisekarte schon vor der Anreise
+var LT = {
+  de: { lkT: "Schon jetzt reservieren", lkSpa: "Spa & Aktivitäten buchen", lkTable: "Tisch im Restaurant reservieren", lkMenu: "Speisekarte ansehen" },
+  en: { lkT: "Reserve in advance", lkSpa: "Book spa & activities", lkTable: "Book a table in the restaurant", lkMenu: "View the menu" },
+  fr: { lkT: "Réserver dès maintenant", lkSpa: "Réserver spa et activités", lkTable: "Réserver une table au restaurant", lkMenu: "Voir la carte" },
+  it: { lkT: "Prenoti già ora", lkSpa: "Prenotare spa e attività", lkTable: "Prenotare un tavolo al ristorante", lkMenu: "Vedere il menù" },
+  es: { lkT: "Reserve ya", lkSpa: "Reservar spa y actividades", lkTable: "Reservar mesa en el restaurante", lkMenu: "Ver la carta" },
+  pt: { lkT: "Reserve já", lkSpa: "Reservar spa e atividades", lkTable: "Reservar mesa no restaurante", lkMenu: "Ver o menu" },
+  tr: { lkT: "Şimdiden rezervasyon yapın", lkSpa: "Spa ve aktivite rezervasyonu", lkTable: "Restoranda masa ayırt", lkMenu: "Menüyü görüntüle" },
+  ja: { lkT: "事前にご予約", lkSpa: "スパ・アクティビティを予約", lkTable: "レストランのテーブルを予約", lkMenu: "メニューを見る" },
+  zh: { lkT: "提前预订", lkSpa: "预订水疗和活动", lkTable: "预订餐厅座位", lkMenu: "查看菜单" },
+  ar: { lkT: "احجزوا مسبقًا", lkSpa: "حجز السبا والأنشطة", lkTable: "حجز طاولة في المطعم", lkMenu: "عرض قائمة الطعام" },
+};
+function lt(k) { return (LT[lang] || LT.en)[k] || LT.en[k]; }
+function linksHtml(i) {
+  var l = i.links || {}, ok = function (x) { return /^[A-Za-z0-9_-]{20,64}$/.test(String(x || "")); }, rows = [];
+  if (ok(l.booking)) rows.push(["buchen.html?h=" + encodeURIComponent(l.booking), lt("lkSpa")]);
+  if (ok(l.dining)) rows.push(["tisch.html?h=" + encodeURIComponent(l.dining), lt("lkTable")]);
+  if (ok(l.menu)) rows.push(["speisekarte.html?h=" + encodeURIComponent(l.menu), lt("lkMenu")]);
+  if (!rows.length) return "";
+  return '<label class="t">' + esc(lt("lkT")) + '</label><div class="box">' + rows.map(function (r) { return '<a class="extra" style="text-decoration:none;color:inherit;justify-content:space-between" href="' + esc(r[0]) + '" target="_blank" rel="noopener"><b>' + esc(r[1]) + '</b><span aria-hidden="true">›</span></a>'; }).join("") + "</div>";
+}
 function t(k, v) { var s = (T[lang] || T.en)[k] || T.en[k]; return s.replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ""; }); }
 function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
 LANGS.forEach(function (l) { var o = document.createElement("option"); o.value = l[0]; o.textContent = l[1]; $("lang").appendChild(o); });
@@ -168,6 +190,7 @@ function render() {
   if (!i) { a.innerHTML = '<div class="sub">' + t("loading") + "</div>"; return; }
   var head = "<h1>" + esc(t("hello", { name: i.guest.name })) + '</h1><div class="sub">' + esc(t("arrival", { date: fmtDate(i.guest.arrival_date), time: i.checkin_time })) + "</div>";
   if (state.sent) { a.innerHTML = head + '<div class="msg ok" role="status">✓ ' + esc(t("saved")) + '</div><button class="send" style="background:#fff;color:var(--ink);border:1px solid var(--border)" id="again">' + esc(t("change")) + "</button>";
+    a.insertAdjacentHTML("beforeend", linksHtml(i));
     $("again").onclick = function () { state.sent = false; render(); }; return; }
   var html = head;
   if (i.info) html += '<div class="box info">' + esc(i.info) + "</div>";
@@ -177,6 +200,7 @@ function render() {
     i.extras.forEach(function (x) { html += '<label class="extra"><input type="checkbox" data-x="' + esc(x.id) + '"' + (state.extras.indexOf(x.id) >= 0 ? " checked" : "") + " /><b>" + esc(x.name) + "</b>" + (x.price != null ? '<span class="price">' + esc(money(x.price, i.hotel.currency)) + "</span>" : "") + "</label>"; });
     html += '</div><div class="note">' + esc(t("payNote")) + "</div>";
   }
+  html += linksHtml(i);
   html += '<label class="t" for="note">' + esc(t("note")) + '</label><textarea id="note" maxlength="1000">' + esc(state.note) + '</textarea><input class="hp" id="website" tabindex="-1" autocomplete="off" aria-hidden="true" />';
   html += algHtml();
   if (i.registration && i.registration.enabled) html += regHtml(i);

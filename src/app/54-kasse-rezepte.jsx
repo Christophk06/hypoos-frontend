@@ -11,10 +11,10 @@ function CashClosingView({hotel, api, role, myDepts}){
   const [month,setMonth] = useState(()=>new Date().toISOString().slice(0,7));
   const [d,setD] = useState(null); const [err,setErr] = useState(""); const [form,setForm] = useState(null);
   const base = "/api/hotels/"+hotel.id;
-  const load = useCallback(()=>{ api(base+"/cash-closings?month="+month).then(r=>{ setD(r); setErr(""); }).catch(e=>setErr(e.message)); },[api, base, month]);
+  const load = useCallback((keepErr)=>{ api(base+"/cash-closings?month="+month).then(r=>{ setD(r); if(!keepErr) setErr(""); }).catch(e=>setErr(e.message)); },[api, base, month]);
   useEffect(()=>{ load(); },[load]);
   const shiftMonth = (n) => { const [y,m] = month.split("-").map(Number); const x = new Date(Date.UTC(y, m-1+n, 1)); setMonth(x.toISOString().slice(0,7)); };
-  const confirm = async (c) => { try { await api("/api/cash-closings/"+c.id+"/confirm","POST",{updated_at:c.updated_at}); load(); } catch(e){ setErr(e.message); load(); } };
+  const confirm = async (c) => { try { await api("/api/cash-closings/"+c.id+"/confirm","POST",{updated_at:c.updated_at}); load(); } catch(e){ setErr(e.message); load(true); } };
   const del = async (c) => { if(!window.confirm(tf("Diesen Kassenabschluss löschen?"))) return; try { await api("/api/cash-closings/"+c.id,"DELETE"); load(); } catch(e){ setErr(e.message); } };
   const list = (d && d.closings) || [];
   const sumDiff = ccR2(list.reduce((a,c)=>a+Number(c.difference||0),0));

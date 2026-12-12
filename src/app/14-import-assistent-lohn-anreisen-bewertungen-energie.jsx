@@ -52,6 +52,35 @@ function StaffImportButton({orgId, api, onDone}){
   );
 }
 
+// ------------------------------------------------------------ Paket 049: Lieferanten aus einer Liste übernehmen
+function SupplierImportButton({hotel, api, existing, onDone}){
+  const [busy,setBusy] = useState(false); const [msg,setMsg] = useState(null);
+  const pick = async (file) => {
+    setBusy(true); setMsg(null);
+    try {
+      const rows = await readSpreadsheet(file);
+      const have = new Set((existing||[]).map(x=>String(x.name||"").trim().toLowerCase()));
+      let added = 0, skipped = 0, failed = 0;
+      for(const r of rows.slice(0,500)){
+        const name = String(colOf(r,["name","lieferant","firma","supplier","company"])).trim();
+        if(!name || have.has(name.toLowerCase())){ skipped++; continue; }
+        const note = [colOf(r,["ansprechpartner","kontakt","contact"]), colOf(r,["kategorie","warengruppe","category"]), colOf(r,["kundennummer","customer number"]) ? tf("Kundennr. {0}", colOf(r,["kundennummer","customer number"])) : ""].map(x=>String(x||"").trim()).filter(Boolean).join(" · ");
+        try { await api("/api/hotels/"+hotel.id+"/suppliers","POST",{name, email:String(colOf(r,["e-mail","email","mail"])).trim(), phone:String(colOf(r,["telefon","phone","tel"])).trim(), note}); have.add(name.toLowerCase()); added++; }
+        catch(e){ failed++; if(failed===1) setMsg({ok:false,text:e.message}); }
+      }
+      setMsg({ok:added>0, text:tf("{0} Lieferanten übernommen.", added) + (skipped ? " "+tf("{0} übersprungen (ohne Namen oder schon vorhanden).", skipped) : "") + (failed ? " "+tf("{0} nicht möglich.", failed) : "")});
+      if(onDone) onDone();
+    } catch(e){ setMsg({ok:false, text:e.message}); }
+    setBusy(false);
+  };
+  return (
+    <div style={{display:"inline-flex",flexDirection:"column",gap:4}}>
+      <FileButton label={tf("Lieferanten importieren (Excel/CSV)")} busy={busy} onFile={pick} title={tf("Spalten: Name, E-Mail, Telefon, Ansprechpartner, Kategorie, Kundennummer")} />
+      {msg && <span style={{fontSize:12.5,color:msg.ok?GOOD:BAD}}>{msg.text}</span>}
+    </div>
+  );
+}
+
 // ------------------------------------------------------------ Lager aus einer Liste übernehmen
 function StockImportButton({hotel, api, dept, onDone, onMsg}){
   const [busy,setBusy] = useState(false);

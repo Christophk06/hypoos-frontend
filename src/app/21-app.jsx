@@ -466,6 +466,8 @@ function App(){
           {tab==="dining" && <DiningView hotel={hotel} api={api} />}
           {tab==="spa" && <SpaView hotel={hotel} api={api} me={me} members={members} />}
           {tab==="menu" && <MenuView hotel={hotel} api={api} />}
+          {tab==="recipes" && <RecipesView hotel={hotel} api={api} role={role} />}
+          {tab==="closing" && <CashClosingView hotel={hotel} api={api} role={role} myDepts={myDepts} />}
           {tab==="vouchers" && <VouchersView hotel={hotel} api={api} />}
           {tab==="staffdocs" && <StaffDocsView orgId={orgId} api={api} members={members} />}
           {tab==="pulse" && <PulseView orgId={orgId} api={api} hotel={hotel} myDepts={myDepts} />}

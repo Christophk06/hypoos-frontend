@@ -769,6 +769,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
                 )}
               </tbody>
             ))}
+            {canManage && <LaborCostFoot hotel={hotel} days={days} shifts={shifts.filter(s=>shownDepts.includes(s.department))} occupied={dayInfo && dayInfo.occupied} />}
           </table>
         </div>}
 
@@ -959,3 +960,26 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
 /* ------------------------- Übergabebuch, Checklisten, Startseite ------------------------- */
 const LOG_KINDS = ["Info","Wichtig","Offen"];
 const LOG_STYLE = {"Info":{color:INK_MUTED,bg:PAPER}, "Wichtig":{color:BAD,bg:BAD_SOFT}, "Offen":{color:WARN_TEXT,bg:WARN_SOFT}};
+
+// Paket 049: Lohnkosten im Dienstplan – geplante Stunden × Personalkosten je Stunde (Lohn-Einstellungen), je Tag und je belegtem Zimmer
+function LaborCostFoot({hotel, days, shifts, occupied}){
+  const rate = Number(hotel.payroll_settings && hotel.payroll_settings.hourly_cost) || 0;
+  const cell = {padding:"6px",fontSize:11.5,verticalAlign:"top",textAlign:"start"};
+  if(!rate) return <tfoot><tr style={{borderTop:`2px solid ${BORDER}`,background:PAPER}}><td colSpan={9} style={{padding:"8px 12px",fontSize:12,color:INK_MUTED}}>{tf("Personalkosten: Hinterlege die Personalkosten je Stunde unter Zeiterfassung → Lohnarten-Export, dann siehst du hier die geplanten Kosten je Tag.")}</td></tr></tfoot>;
+  const money = moneyOf(hotel);
+  const hoursOn = (d) => shifts.filter(s=>s.shift_date===d && WORK_KINDS.includes(s.kind)).reduce((x,s)=>x+shiftHoursOf(s),0);
+  const total = days.reduce((a,d)=>a+hoursOn(d)*rate,0);
+  return (
+    <tfoot>
+      <tr style={{borderTop:`2px solid ${BORDER}`,background:PAPER}}>
+        <th scope="row" style={{...cell,padding:"6px 12px",color:INK_MUTED,fontWeight:600}} title={tf("Geplante Arbeitsstunden × Personalkosten je Stunde – eine Schätzung, keine Lohnabrechnung.")}>{tf("Personalkosten (geplant)")}</th>
+        {days.map(d=>{ const h = hoursOn(d), occ = occupied ? Number(occupied[d])||0 : 0;
+          return <td key={d} style={cell}>
+            <div data-no-i18n="" style={{fontWeight:600}}>{h ? money(h*rate) : "–"}</div>
+            {h>0 && occ>0 && <div style={{color:INK_MUTED}}>{tf("{0} je belegtem Zimmer", money(h*rate/occ))}</div>}
+          </td>; })}
+        <td style={{...cell,textAlign:"end",paddingInlineEnd:12}}><b data-no-i18n="">{money(total)}</b></td>
+      </tr>
+    </tfoot>
+  );
+}

@@ -20,6 +20,7 @@
   function shiftDays(list, fields, n) { (list || []).forEach(function (r) { fields.forEach(function (f) { if (r[f]) r[f] = add(r[f], n); }); }); }
   shiftDays([D.hotel], ["opening_date"], delta);
   if (D.hotel.phase === undefined) D.hotel.phase = "opening"; // Phase des Hotels (Migration 029)
+  D.hotel.payroll_settings = D.hotel.payroll_settings || { hourly_cost: 32 }; // Paket 049: Lohnkosten im Dienstplan
   shiftDays(D.tasks, ["due_date"], delta); shiftDays(D.milestones, ["date"], delta); shiftDays(D.staff, ["start_date"], delta);
   shiftDays(D.logbook, ["entry_date"], delta); shiftDays(D.duties, ["duty_date"], delta); shiftDays(D.availabilities, ["avail_date"], delta);
   shiftDays(D.shifts, ["shift_date"], weekDelta); shiftDays(D.publications, ["week_start"], weekDelta);
@@ -1663,7 +1664,7 @@
     if (p === H + "/day-info") {
       var wf = q.get("from") || todayIso, wt = q.get("to") || add(wf, 8), grp = ["sonnig", "wolkig", "wolkig", "regen", "bedeckt", "gewitter", "sonnig", "nebel", "schnee"], wx = [];
       for (var wi = 0; wi < 9; wi++) { var wd = add(todayIso, wi); if (wd < wf || wd > wt) continue; wx.push({ date: wd, tmax: [17, 15, 14, 11, 12, 16, 18, 9, 2][wi], tmin: [7, 8, 6, 6, 5, 9, 8, 4, -2][wi], rain: [0, 0.2, 0, 6.5, 1.1, 9.8, 0, 0.4, 3.2][wi], group: grp[wi] }); }
-      return ok({ weather: wx, weather_source: "MET Norway", notes: D.cal_notes.filter(function (n) { return n.date_to >= wf && n.date_from <= wt; }), events: [] }); }
+      var occ = {}; for (var od = wf, oi = 0; od <= wt && oi < 62; od = add(od, 1), oi++) occ[od] = 96 + ((oi * 7) % 23); return ok({ weather: wx, weather_source: "MET Norway", notes: D.cal_notes.filter(function (n) { return n.date_to >= wf && n.date_from <= wt; }), events: [], occupied: occ }); }
     if (p === H + "/calendar-notes" && m === "POST") { if (!b.title) return ok({ error: "Bitte einen Titel angeben." }, 400);
       var cn = { id: nid("cn"), date_from: b.date_from || todayIso, date_to: b.date_to || b.date_from || todayIso, title: b.title, kind: b.kind || "Hinweis", note: b.note || null }; D.cal_notes.push(cn); return ok(cn); }
     if ((mm = p.match(/^\/api\/calendar-notes\/([^/]+)$/)) && m === "DELETE") { remove(D.cal_notes, mm[1]); return ok({ ok: true }); }
@@ -2980,6 +2981,75 @@
       VC.red.push({ id: nid("vcr"), voucher_id: vv.id, amount: vamt, note: ({ bookings: "Spa", "table-reservations": "Restaurant", "package-bookings": "Arrangement" }[vkind]) + " · " + vrow.day + " · " + (vrow.guest_name || vrow.name || ""), redeemed_by: ME, redeemed_at: new Date().toISOString() });
       vrow.voucher_id = vv.id; if (vkind !== "table-reservations" && (vrow.price == null || vamt >= Number(vrow.price))) { vrow.payment = "gutschein"; vrow.paid = true; }
       return ok({ ok: true, amount: vamt, open: vrow.price != null ? Math.max(0, spR2(Number(vrow.price) - vamt)) : null, voucher_remaining: vv.remaining, currency: vv.currency }); }
+
+    /* Paket 049: Kassenabschluss + Rezeptkalkulation (routes-closing.js) */
+    var CLR2 = function (n) { return Math.round(Number(n) * 100) / 100; }, CLDEN = ["500", "200", "100", "50", "20", "10", "5", "2", "1", "0.5", "0.2", "0.1", "0.05", "0.02", "0.01"];
+    var clCounted = function (c) { return CLR2(Object.keys(c || {}).reduce(function (a, k) { return a + Number(k) * Number(c[k]); }, 0)); };
+    var clExp = function (x) { return CLR2(Number(x.opening_float || 0) + Number(x.cash_sales || 0) + Number(x.cash_in || 0) - Number(x.cash_out || 0)); };
+    var clDay = function (off) { var dn = Math.max(1, Number(todayIso.slice(8)) - off); return todayIso.slice(0, 8) + String(dn).padStart(2, "0"); };
+    if (!window.__CL) {
+      var clMk = function (dept, off, shift, fl, cs, card, cin, cout, counted, note, by, conf) { var r = { id: nid("cls"), hotel_id: D.hotel.id, department: dept, closing_date: clDay(off), shift: shift, opening_float: fl, cash_sales: cs, card_sales: card, cash_in: cin, cash_out: cout, counted: counted, note: note, created_by: by, created_at: clDay(off) + "T22:30:00Z", confirmed_by: conf || null, confirmed_at: conf ? clDay(off) + "T23:10:00Z" : null };
+        r.counted_total = clCounted(counted); r.expected_total = clExp(r); r.difference = CLR2(r.counted_total - r.expected_total); return r; };
+      window.__CL = { list: [
+        clMk("Food & Beverage", 1, "Restaurant Abend", 200, 842.5, 1310.8, 0, 35, { "500": 1, "200": 2, "50": 2, "5": 1, "2": 1, "0.5": 1 }, null, "u-member", "u-hkm"),
+        clMk("Food & Beverage", 2, "Restaurant Mittag", 200, 318.2, 604.5, 0, 0, { "200": 2, "100": 1, "10": 1, "5": 1, "2": 1, "1": 1, "0.2": 1 }, null, "u-member", null),
+        clMk("Food & Beverage", 1, "Bar Abend", 150, 412.3, 389.9, 0, 20, { "200": 2, "100": 1, "20": 1, "10": 1, "5": 1, "2": 1, "1": 1, "0.5": 1, "0.2": 1, "0.1": 1 }, "Zwei Getränke ohne Bon ausgegeben, Differenz mit dem Team besprochen.", "u-member", "u-hkm"),
+        clMk("Food & Beverage", 3, "Bar Abend", 150, 288.6, 244, 0, 0, { "200": 2, "20": 1, "10": 1, "5": 1, "2": 1, "1": 1, "0.5": 1, "0.1": 1 }, null, "u-member", null),
+        clMk("Rezeption & Empfang", 2, "Früh", 300, 126, 842, 50, 80, { "200": 1, "100": 1, "50": 1, "20": 2, "5": 1, "1": 1 }, null, "u-hkm", "u-admin"),
+        clMk("Rezeption & Empfang", 0, "Spät", 300, 215.4, 508, 0, 0, { "200": 2, "100": 1, "10": 1, "5": 1, "0.2": 2 }, null, "u-member", null)] };
+    }
+    var CLB = window.__CL, clPre = function (date, dept) { var pf = { "Restaurant": [0, 35], "Bar": [0, 20], "Rezeption & Empfang": [50, 80] }[dept] || [0, 0], last = CLB.list.filter(function (x) { return x.department === dept; }).sort(function (a, c) { return a.closing_date < c.closing_date ? 1 : -1; })[0];
+      return { date: date, department: dept, cash_in: pf[0], cash_out: pf[1], opening_float: last ? last.opening_float : null }; };
+    if (p === H + "/cash-closings/prefill" && m === "GET") { var cpd = /^\d{4}-\d{2}-\d{2}$/.test(q.get("date") || "") ? q.get("date") : todayIso; return ok(clPre(cpd, s200(q.get("department"), 80))); }
+    if (p === H + "/cash-closings") {
+      if (m === "POST") { var cdep = s200(b.department, 80), csh = s200(b.shift, 40); if (!cdep) return ok({ error: "Bitte die Kasse bzw. Abteilung angeben." }, 400); if (!csh) return ok({ error: "Bitte die Schicht angeben." }, 400);
+        var cdt = /^\d{4}-\d{2}-\d{2}$/.test(String(b.closing_date || "")) ? b.closing_date : todayIso; if (cdt > todayIso) return ok({ error: "Ein Kassenabschluss kann nicht in der Zukunft liegen." }, 400);
+        var cmn = function (v, what) { if (v === "" || v == null) return 0; var n = CLR2(Number(String(v).replace(",", "."))); return n >= 0 && n <= 1000000 ? n : NaN; };
+        var cof = cmn(b.opening_float), ccs = cmn(b.cash_sales), ccd = b.card_sales === "" || b.card_sales == null ? null : cmn(b.card_sales);
+        if (isNaN(cof)) return ok({ error: "Bitte einen gültigen Betrag für das Wechselgeld angeben." }, 400); if (isNaN(ccs)) return ok({ error: "Bitte einen gültigen Betrag für den Barumsatz angeben." }, 400); if (ccd !== null && isNaN(ccd)) return ok({ error: "Bitte einen gültigen Betrag für den Kartenumsatz angeben." }, 400);
+        var cct = {}; for (var ci = 0; ci < CLDEN.length; ci++) { var cv = b.counted && b.counted[CLDEN[ci]]; if (cv === undefined || cv === null || cv === "") continue; var cn = Number(cv); if (!(cn >= 0 && cn <= 100000 && Math.floor(cn) === cn)) return ok({ error: "Bitte bei der Stückelung ganze Zahlen eingeben." }, 400); if (cn > 0) cct[CLDEN[ci]] = cn; }
+        var cnote = s200(b.note, 500) || null, cpp = clPre(cdt, cdep), crow = { opening_float: cof, cash_sales: ccs, cash_in: cpp.cash_in, cash_out: cpp.cash_out }, cdiff = CLR2(clCounted(cct) - clExp(crow));
+        if (Math.abs(cdiff) >= 1 && !cnote) return ok({ error: "Bitte die Differenz kurz begründen.", difference: cdiff }, 400);
+        if (CLB.list.some(function (x) { return x.department === cdep && x.closing_date === cdt && x.shift === csh; })) return ok({ error: "Für diese Kasse und Schicht gibt es an dem Tag schon einen Abschluss." }, 400);
+        var cnw = { id: nid("cls"), hotel_id: D.hotel.id, department: cdep, closing_date: cdt, shift: csh, opening_float: cof, cash_sales: ccs, card_sales: ccd, cash_in: cpp.cash_in, cash_out: cpp.cash_out, counted: cct, counted_total: clCounted(cct), expected_total: clExp(crow), difference: cdiff, note: cnote, created_by: ME, created_at: new Date().toISOString(), confirmed_by: null, confirmed_at: null };
+        CLB.list.push(cnw); return ok(cnw); }
+      var cmo = /^\d{4}-\d{2}$/.test(q.get("month") || "") ? q.get("month") : todayIso.slice(0, 7);
+      return ok({ month: cmo, closings: CLB.list.filter(function (x) { return x.closing_date.slice(0, 7) === cmo; }).sort(function (a, c) { return a.closing_date < c.closing_date ? 1 : a.closing_date > c.closing_date ? -1 : a.created_at < c.created_at ? 1 : -1; }), denoms: CLDEN }); }
+    if ((mm = p.match(/^\/api\/cash-closings\/([^/]+)(\/confirm)?$/))) { var ccl = byId(CLB.list, mm[1]); if (!ccl) return nf();
+      if (mm[2] && m === "POST") { if (ROLE === "member") return deny("Kassenabschlüsse erfasst das Team der Abteilung; gegenzeichnen darf die Leitung."); if (ccl.confirmed_at) return ok({ error: "Dieser Abschluss ist schon gegengezeichnet." }, 400);
+        if (ccl.created_by === ME) return ok({ error: "Gegenzeichnen muss eine andere Person." }, 400); ccl.confirmed_by = ME; ccl.confirmed_at = new Date().toISOString(); return ok(ccl); }
+      if (!mm[2] && m === "DELETE") { if (ROLE === "member" || ccl.confirmed_at) return deny("Löschen kann nur die Leitung, vor der Gegenzeichnung und innerhalb von 7 Tagen."); remove(CLB.list, mm[1]); return ok({ ok: true }); } }
+
+    var rcCalc = function (item, ings) { var por = Number(item.portions) > 0 ? Number(item.portions) : 1, tot = (ings || []).reduce(function (a, x) { return a + Number(x.quantity) * Number(x.unit_cost); }, 0), cost = Math.round(tot / por * 100) / 100, vat = Number(item.vat_rate == null ? 10 : item.vat_rate),
+        net = item.price == null ? null : Math.round(Number(item.price) / (1 + vat / 100) * 100) / 100, pct = net && net > 0 && ings && ings.length ? Math.round(cost / net * 1000) / 10 : null, tg = item.target_cost_pct == null ? null : Number(item.target_cost_pct);
+      return { cost: cost, net: net, cost_pct: pct, margin: net == null || !ings || !ings.length ? null : Math.round((net - cost) * 100) / 100, over_target: pct != null && tg != null && pct > tg, target_price: tg && ings && ings.length ? Math.round(cost / (tg / 100) * (1 + vat / 100) * 10) / 10 : null }; };
+    if (!window.__RC) {
+      var rcI = function (n, qty, u, uc) { return { name: n, quantity: qty, unit: u, unit_cost: uc, stock_item_id: null }; };
+      window.__RC = { meta: {}, ings: {}, hints: [["Rinderfilet", "kg", 42.9, "Metzgerei Gruber"], ["Kalbfleisch Schnitzel", "kg", 26.5, "Metzgerei Gruber"], ["Tafelspitz", "kg", 15.8, "Metzgerei Gruber"], ["Rehrücken", "kg", 48, "Wild & Co"], ["Butter", "kg", 8.9, "Molkerei Alpenmilch"], ["Butterschmalz", "kg", 9.4, "Molkerei Alpenmilch"], ["Mehl griffig", "kg", 1.2, "Großhandel Metro"], ["Eier (Freiland)", "Stk", 0.32, "Hof Steiner"], ["Kartoffeln festkochend", "kg", 1.6, "Hof Steiner"], ["Milch 3,6 %", "l", 1.35, "Molkerei Alpenmilch"], ["Zucker", "kg", 1.1, "Großhandel Metro"], ["Zwetschken", "kg", 3.8, "Hof Steiner"]] };
+      var RCS = { "mni-3": [10, 30, 1, [rcI("Kalbsschnitzel", 0.16, "kg", 26.5), rcI("Mehl griffig", 0.02, "kg", 1.2), rcI("Eier (Freiland)", 1, "Stk", 0.32), rcI("Semmelbrösel", 0.03, "kg", 2.5), rcI("Butterschmalz", 0.05, "kg", 9.4), rcI("Kartoffeln festkochend", 0.25, "kg", 1.6), rcI("Preiselbeeren", 0.03, "kg", 7)]],
+        "mni-10": [10, 30, 1, [rcI("Tafelspitz", 0.3, "kg", 15.8), rcI("Wurzelgemüse", 0.12, "kg", 2.4), rcI("Apfelkren", 0.04, "kg", 8), rcI("Schnittlauchsauce", 0.05, "kg", 5.5), rcI("Kartoffeln festkochend", 0.25, "kg", 1.6), rcI("Butterschmalz", 0.03, "kg", 9.4)]],
+        "mni-14": [10, 30, 1, [rcI("Mehl griffig", 0.06, "kg", 1.2), rcI("Eier (Freiland)", 3, "Stk", 0.32), rcI("Milch 3,6 %", 0.15, "l", 1.35), rcI("Zucker", 0.03, "kg", 1.1), rcI("Butter", 0.03, "kg", 8.9), rcI("Rosinen", 0.02, "kg", 7), rcI("Zwetschken", 0.1, "kg", 3.8)]],
+        "mni-6": [10, 25, 8, [rcI("Äpfel", 1.6, "kg", 2.2), rcI("Strudelteig", 0.4, "kg", 6), rcI("Butter", 0.1, "kg", 8.9), rcI("Zucker", 0.12, "kg", 1.1), rcI("Rosinen", 0.06, "kg", 7), rcI("Vanillesauce", 0.4, "l", 4.5)]],
+        "mni-11": [10, 32, 1, [rcI("Rehrücken", 0.2, "kg", 48), rcI("Rotkraut", 0.15, "kg", 2.2), rcI("Serviettenknödel", 0.2, "kg", 4.5), rcI("Wacholderjus", 0.08, "l", 12), rcI("Preiselbeeren", 0.03, "kg", 7)]] };
+      Object.keys(RCS).forEach(function (k) { window.__RC.meta[k] = { vat_rate: RCS[k][0], target_cost_pct: RCS[k][1], portions: RCS[k][2] }; window.__RC.ings[k] = RCS[k][3].map(function (x, i) { return Object.assign({ id: nid("ing"), sort: i }, x); }); });
+    }
+    var RCB = window.__RC;
+    if (p === H + "/recipes" && m === "GET") {
+      return ok({ items: MN.items.slice().sort(function (a, c) { return (a.sort || 0) - (c.sort || 0); }).map(function (it) { var mt = RCB.meta[it.id] || {}, ig = RCB.ings[it.id] || [], cd = byId(MN.cards, it.card_id),
+        row = { id: it.id, card_id: it.card_id, section: it.section, name: it.name, price: it.price, vat_rate: mt.vat_rate != null ? mt.vat_rate : ((it.section || "").match(/Getränke|Bier|Wein|Heißgetränke/) ? 20 : 10), target_cost_pct: mt.target_cost_pct != null ? mt.target_cost_pct : null, portions: mt.portions || 1, active: it.active, card: cd ? cd.name : null, ingredients: ig };
+        row.calc = rcCalc(row, ig); return row; }) }); }
+    if (p === H + "/recipes/price-hints" && m === "GET") { var rq = String(q.get("q") || "").toLowerCase().replace(/\s+/g, " ").trim().slice(0, 60); if (rq.length < 2) return ok({ hints: [] });
+      return ok({ hints: RCB.hints.filter(function (h) { return h[0].toLowerCase().indexOf(rq) >= 0; }).slice(0, 8).map(function (h) { return { item_name: h[0], item_key: h[0].toLowerCase(), unit: h[1], unit_price: h[2], observed_on: add(todayIso, -6), supplier_name: h[3] }; }) }); }
+    if ((mm = p.match(/^\/api\/menu-items\/([^/]+)\/recipe$/)) && m === "PUT") { if (ROLE === "member") return deny("Rezepte pflegt, wer die Speisekarte bearbeiten darf."); var rit = byId(MN.items, mm[1]); if (!rit) return nf();
+      var rmt = RCB.meta[rit.id] || (RCB.meta[rit.id] = { vat_rate: 10, target_cost_pct: null, portions: 1 }), rn;
+      if (b.vat_rate !== undefined) { rn = Number(String(b.vat_rate).replace(",", ".")); if (!(rn >= 0 && rn <= 30)) return ok({ error: "Bitte einen Steuersatz zwischen 0 und 30 % angeben." }, 400); rmt.vat_rate = rn; }
+      if (b.target_cost_pct !== undefined) { rn = b.target_cost_pct === "" || b.target_cost_pct == null ? null : Number(String(b.target_cost_pct).replace(",", ".")); if (rn !== null && !(rn >= 1 && rn <= 90)) return ok({ error: "Bitte ein Ziel zwischen 1 und 90 % angeben." }, 400); rmt.target_cost_pct = rn; }
+      if (b.portions !== undefined) { rn = Number(String(b.portions).replace(",", ".")); if (!(rn > 0 && rn <= 1000)) return ok({ error: "Bitte die Anzahl Portionen angeben." }, 400); rmt.portions = rn; }
+      var rnew = [], rli = Array.isArray(b.ingredients) ? b.ingredients : [];
+      for (var ri = 0; ri < rli.length; ri++) { var rx = rli[ri], rnm = s200(rx && rx.name, 120); if (!rnm) continue; var rqt = Math.round(Number(String(rx.quantity).replace(",", ".")) * 1000) / 1000, ruc = Math.round(Number(String(rx.unit_cost).replace(",", ".")) * 10000) / 10000;
+        if (!(rqt > 0 && rqt <= 100000)) return ok({ error: "Bitte eine Menge für „" + rnm + "“ angeben." }, 400); if (!(ruc >= 0 && ruc <= 1000000)) return ok({ error: "Bitte einen Einkaufspreis für „" + rnm + "“ angeben." }, 400);
+        rnew.push({ id: nid("ing"), name: rnm, quantity: rqt, unit: s200(rx.unit, 20) || null, unit_cost: ruc, stock_item_id: null, sort: rnew.length }); }
+      RCB.ings[rit.id] = rnew; return ok({ ok: true }); }
 
     return ok({});
   };

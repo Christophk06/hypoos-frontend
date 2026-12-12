@@ -317,7 +317,7 @@ function OrdersPanel({hotel, api, onStockChanged}){
         {sup.map(s=><div key={s.id} style={{display:"flex",gap:8,alignItems:"center",fontSize:13,padding:"4px 0",borderTop:`1px solid ${BORDER}`}}>
           <b style={{flex:1}} data-no-i18n="">{s.name}</b><span style={{color:INK_MUTED}} data-no-i18n="">{s.email||"–"}</span>
           <button style={linkBtn} onClick={()=>setForm({...s, email:s.email||"", phone:s.phone||""})}>{tf("Bearbeiten")}</button></div>)}
-        {!form && <button style={{...linkBtn,paddingInlineStart:0}} onClick={()=>setForm({name:"",email:"",phone:""})}>{tf("+ Lieferant")}</button>}
+        {!form && <button style={{...linkBtn,paddingInlineStart:0}} onClick={()=>setForm({name:"",email:"",phone:""})}>{tf("+ Lieferant")}</button>}{!form && <div style={{marginTop:6}}><SupplierImportButton hotel={hotel} api={api} existing={sup} onDone={load} /></div>}
         {form && <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end",marginTop:8}}>
           <Field label={tf("Name")}><input className="input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} /></Field>
           <Field label={tf("E-Mail für Bestellungen")}><input className="input" type="email" value={form.email} onChange={e=>setForm({...form,email:e.target.value})} /></Field>

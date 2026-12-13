@@ -6,13 +6,15 @@
     "build": "node tools/build.mjs",
     "check": "node tools/build.mjs --check",
     "test": "node --test tests/*.test.mjs",
-    "i18n": "node tools/i18n.mjs missing"
+    "i18n": "node tools/i18n.mjs missing",
+    "e2e": "node tests/e2e/demo.e2e.mjs"
   },
   "devDependencies": {
     "@babel/parser": "7.24.7",
     "@babel/traverse": "7.24.7",
     "docxtemplater": "3.68.7",
     "esbuild": "0.27.7",
-    "pizzip": "3.2.0"
+    "pizzip": "3.2.0",
+    "playwright-core": "1.49.1"
   }
 }

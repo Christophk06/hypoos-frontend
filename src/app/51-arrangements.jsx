@@ -28,7 +28,7 @@ function SpaPackages({hotel, api, services, canEdit, onChanged}){
   const money = moneyOf(hotel);
   const loadList = useCallback(()=>api("/api/hotels/"+hotel.id+"/package-bookings?from="+todayIso()+"&to="+addDaysIso(todayIso(),60)).then(setList).catch(()=>setList([])),[api, hotel.id]);
   useEffect(()=>{ loadList(); },[loadList]);
-  const run = async (fn, ok) => { setMsg(null); try { await fn(); loadPkgs(); loadList(); onChanged && onChanged(); if(ok) setMsg({ok:true,text:ok}); return true; } catch(e){ setMsg({ok:false,text:e.message}); return false; } };
+  const run = async (fn, ok) => { setMsg(null); try { const r = await fn(); loadPkgs(); loadList(); onChanged && onChanged(); if(r && r.hint) setMsg({ok:false,text:tf("Einzelne Teile (Spa-Termin oder Tisch) konnten mangels Berechtigung nicht mitgeändert werden. Bitte die zuständige Abteilung informieren.")}); else if(ok) setMsg({ok:true,text:ok}); return true; } catch(e){ setMsg({ok:false,text:e.message}); return false; } };
   const svcName = (id) => ((services||[]).find(s=>s.id===id)||{}).name || "?";
   const pkgName = (id) => ((pkgs||[]).find(p=>p.id===id)||{}).name || "";
   const setItem = (i, patch) => { const l = form.items.map(x=>({...x})); l[i] = {...l[i], ...patch}; setForm({...form, items:l}); };

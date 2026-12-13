@@ -144,7 +144,7 @@ function EmergencyView({hotel, api}){
 
 // ------------------------------------------------------------ Steuerberater-Paket (ZIP je Monat: Kassenbuch, Ortstaxe, Rechnungen, Monatsabschluss)
 async function taxAdvisorZip({api, hotel, month, members}){
-  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js");
+  await loadScriptOnce("vendor/jszip-3.10.1.min.js");
   const zip = new window.JSZip(), csv = (rows) => "﻿"+rows.map(r=>r.map(x=>'"'+String(x??"").replace(/"/g,'""')+'"').join(";")).join("\r\n"), dec = (n) => n==null ? "" : String(n).replace(".",",");
   const [cash, tax, inv, close] = await Promise.all([
     api("/api/hotels/"+hotel.id+"/cash?month="+month).catch(()=>null),

@@ -344,7 +344,7 @@ function TeamTime({hotel, api, me, members, role, myDepts, onHotel}){
   const fileName = (ext) => (tf("Lohn-Export")+" "+hotel.name+" "+month+(dept?" "+dept:"")).replace(/[\\/:*?"<>|]+/g,"")+"."+ext;
   const exportXlsx = async () => {
     try {
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const wb = XLSX.utils.book_new();
       const s1 = XLSX.utils.aoa_to_sheet([header, ...exportRows()]); s1["!cols"] = header.map((h,i)=>({wch:i<3?22:12}));
       XLSX.utils.book_append_sheet(wb, s1, tf("Monatsauswertung").slice(0,31));

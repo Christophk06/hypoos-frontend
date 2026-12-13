@@ -1,9 +1,9 @@
 // Ouverture – Service Worker: App-Oberfläche offline verfügbar, Daten immer frisch vom Server.
 // Dateien dieser Seite: erst Netzwerk (neueste Version), bei Funkloch aus dem Speicher.
-// Bibliotheken vom CDN (React): aus dem Speicher, im Hintergrund aktualisiert.
+// Bibliotheken liegen seit 12/2026 selbst gehostet unter vendor/ (gleiche Herkunft).
 // Server-Anfragen (API) werden nie zwischengespeichert.
-const CACHE = "ouverture-v5";
-const SHELL = ["./", "index.html", "i18n.js", "app.js", "payroll.js", "holidays.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/fraunces-latin-600-normal.woff2"];
+const CACHE = "ouverture-v6";
+const SHELL = ["./", "index.html", "i18n.js", "app.js", "payroll.js", "holidays.js", "vendor/react-18.3.1.min.js", "vendor/react-dom-18.3.1.min.js", "manifest.webmanifest", "icon-192.png", "icon-512.png", "fonts/fonts.css", "fonts/inter-latin-400-normal.woff2", "fonts/inter-latin-600-normal.woff2", "fonts/fraunces-latin-600-normal.woff2"];
 
 self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -15,7 +15,7 @@ self.addEventListener("fetch", (e) => {
   const req = e.request;
   if (req.method !== "GET") return;
   const url = new URL(req.url);
-  const cdn = /(^|\.)(jsdelivr\.net|googleapis\.com|gstatic\.com)$/.test(url.hostname);
+  const cdn = /(^|\.)(googleapis\.com|gstatic\.com)$/.test(url.hostname);
   if (url.origin === self.location.origin) {
     e.respondWith(fetch(req).then((res) => {
       if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); }

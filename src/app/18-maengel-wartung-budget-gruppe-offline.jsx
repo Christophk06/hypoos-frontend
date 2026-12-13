@@ -65,7 +65,7 @@ function budgetSheetHtml(hotel, items){
     + line('<b>'+fsT("Summe")+'</b>', tot, "g") + '</tbody></table>' + fsFoot() + '</div>';
 }
 async function budgetXlsx(hotel, items){
-  const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+  const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
   const rows = items.map(b=>({[translateString("Abteilung")]:translateString(b.department), [translateString("Kategorie")]:translateString(b.category), [translateString("Posten")]:b.title,
     [translateString("Plan")]:Number(b.planned||0), [translateString("Ist")]:Number(b.actual||0), [translateString("Beauftragt")]:Number(b.committed||0), [translateString("Noch verfügbar")]:Number(b.planned||0)-Number(b.actual||0)-Number(b.committed||0), [translateString("Notiz")]:b.note||""}));
   const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Budget");

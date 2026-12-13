@@ -172,7 +172,7 @@ function ReportView({hotel, orgName, me, readiness, tasks, milestones, risks, bu
 /* ------------------------------- Excel-Export ------------------------------- */
 // Alle Daten eines Hotels als Excel-Datei mit einem Blatt je Bereich.
 async function exportHotelXlsx({hotel, tasks, milestones, risks, budget, staff, members}){
-  const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+  const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
   const email = (id) => (members.find(m=>m.user_id===id)||{}).email || "";
   const T = translateString, C = (k) => tf(k);
   const sheets = [

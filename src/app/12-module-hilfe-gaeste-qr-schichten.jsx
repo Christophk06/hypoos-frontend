@@ -142,7 +142,7 @@ const appendText = (prev, add) => (prev && !/\s$/.test(prev) ? prev + " " : (pre
 
 // ------------------------------------------------------------ Gäste-QR im Zimmer (Zimmerstatus, Admins)
 async function printQrCards(cards, title){
-  await loadScriptOnce("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js");
+  await loadScriptOnce("vendor/qrcode-generator-1.4.4.js");
   const svg = (txt) => { const q = window.qrcode(0, "M"); q.addData(txt); q.make(); return q.createSvgTag({cellSize:4, margin:1, scalable:true}); };
   const w = window.open("", "_blank"); if(!w) return;
   const esc = (s) => String(s||"").replace(/[<>&]/g, "");

@@ -192,7 +192,7 @@ function FeedbackButton({api, orgId, tab, embedded, initialText, onClose}){
   const capture = async () => {
     setBusy("shot"); setOpen(false);
     try {
-      await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js");
+      await loadScriptOnce("vendor/html2canvas-1.4.1.min.js");
       await new Promise(r=>setTimeout(r,150));
       const c = await window.html2canvas(document.body, {scale:Math.min(1, 1400/document.body.clientWidth), logging:false, useCORS:true, ignoreElements:(el)=>el.classList && el.classList.contains("feedback-ui")});
       setShot(c.toDataURL("image/jpeg", 0.7));

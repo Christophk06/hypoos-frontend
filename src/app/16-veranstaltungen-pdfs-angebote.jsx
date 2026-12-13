@@ -115,7 +115,7 @@ function printSheet(html, title){
 }
 // PDF erzeugen (html2pdf) und herunterladen bzw. am Handy teilen
 async function sheetPdf(html, fileName, share, orientation, asBlob){
-  await loadScriptOnce("https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js");
+  await loadScriptOnce("vendor/html2pdf-0.10.1.bundle.min.js");
   const host = document.createElement("div");
   host.style.cssText = "position:fixed;left:-10000px;top:0;background:#fff";
   host.dir = UI_LANG==="ar" ? "rtl" : "ltr";

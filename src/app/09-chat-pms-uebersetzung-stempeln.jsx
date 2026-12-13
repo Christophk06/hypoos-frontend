@@ -215,7 +215,7 @@ function RoomImportButton({hotel, api, onDone, onMsg}){
     if(!file) return;
     setBusy(true);
     try {
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
       const raw = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:""});
       const keyOf = (h) => { const k = String(h).toLowerCase(); if(/zimmer|room|nr\.?$|^nummer|number/.test(k)) return "number"; if(/belegung|occupancy|res(ervation)?\s*status|anreise|abreise/.test(k)) return "occupancy"; if(/status|housekeeping|reinigung|hk/.test(k)) return "status"; return null; };
@@ -303,7 +303,7 @@ function useLazyScript(file, isReady){
   return ok;
 }
 async function qrSvg(text, cell){
-  await loadScriptOnce("https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js");
+  await loadScriptOnce("vendor/qrcode-generator-1.4.4.js");
   const q = window.qrcode(0, "M"); q.addData(text); q.make();
   return q.createSvgTag({cellSize: cell || 6, margin: 2, scalable: true});
 }

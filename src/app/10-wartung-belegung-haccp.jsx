@@ -162,7 +162,7 @@ function TempView({hotel, api, me, members, role, myDepts}){
     try {
       const m0 = todayIso().slice(0,8)+"01";
       const rows = await api(base+"/temp-readings?from="+addDaysIso(m0,-31)+"&to="+todayIso());
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const head = [tf("Datum"), tf("Uhrzeit"), tf("Messpunkt"), "°C", tf("Bereich"), tf("Abweichung"), tf("Maßnahme"), tf("Gemessen von")];
       const data = rows.map(r=>[toLocalInput(r.taken_at).slice(0,10), fmtClock(r.taken_at), r.point_name, Number(r.value_c), (r.min_c??"")+"–"+(r.max_c??""), r.out_of_range?tf("Ja"):"", r.action||"", memberLabel(members, me, r.taken_by)]);
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet([head, ...data]), "HACCP");

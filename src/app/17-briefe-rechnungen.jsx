@@ -655,7 +655,7 @@ function InvoicesView({hotel, api, role, onHotel}){
   const paidMonth = r2(list.filter(i=>i.status==="bezahlt" && (i.paid_on||"").startsWith(m0)).reduce((s,i)=>s+invDue(i),0));
   const exportXlsx = async () => {
     try {
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const rows = list.slice().reverse().map(i=>({[translateString("Rechnungsnummer")]:i.number, [translateString("Art")]:translateString(INV_KIND_TITLE[i.kind]), [translateString("Rechnungsdatum")]:i.issued_on, [translateString("Rechnungsempfänger")]:String(i.recipient).split("\n")[0],
         [translateString("Summe netto")]:Number(i.net_total), [translateString("Summe USt")]:Number(i.tax_total), [translateString("Gesamtbetrag")]:Number(i.gross_total), [translateString("abzüglich Anzahlungen")]:Number(i.deducted||0), [translateString("Status")]:translateString(i.status), [translateString("Bezahlt am")]:i.paid_on||""}));
       const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(rows), "Rechnungen");

@@ -185,7 +185,7 @@ function ImportPanel({callHotel, refresh, onClose}){
     setError(""); setResult(""); setSheet(null);
     if(!file) return;
     try {
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const wb = XLSX.read(await file.arrayBuffer(), {type:"array"});
       const ws = wb.Sheets[wb.SheetNames[0]];
       const all = XLSX.utils.sheet_to_json(ws, {header:1, raw:true, defval:""}).filter(r=>r.some(c=>String(c).trim()!==""));

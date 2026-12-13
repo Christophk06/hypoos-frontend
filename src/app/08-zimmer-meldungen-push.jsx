@@ -191,7 +191,7 @@ function TicketsView({hotel, api, me, members, role, myDepts, prefill, onPrefill
       {msg && <div style={{color:msg.ok?GOOD:BAD,fontSize:13,marginBottom:10}}>{msg.text}</div>}
       {role!=="member" && list && list.length>0 && <button style={{...smallBtn,marginBottom:14,marginInlineEnd:8}} onClick={async()=>{
         try {
-          const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+          const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
           const rows = list.map(t=>({[tf("Erfasst")]: fmtDateTime(t.created_at), [tf("Art")]: translateString(t.kind||""), [tf("Wo?")]: t.location||"", [tf("Titel")]: t.title,
             [tf("Details")]: t.description||"", [tf("Abteilung")]: translateString(t.department||""), [tf("Dringlichkeit")]: translateString(t.priority||""), [tf("Status")]: translateString(t.status||""),
             [tf("Frist")]: t.due_on ? fmtDate(t.due_on) : "", [tf("Erledigt")]: t.done_at ? fmtDateTime(t.done_at) : ""}));

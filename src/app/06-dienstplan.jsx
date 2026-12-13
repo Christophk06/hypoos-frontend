@@ -448,7 +448,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
   };
   const exportXlsx = async () => {
     try {
-      const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+      const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
       const cell = (list) => list.map(s=>translateString(s.kind)+(s.start_time ? " "+shiftTimes(s) : "")).join(", ");
       const data = [[tf("Abteilung"), tf("Name"), ...days.map(d=>fmtDay(d))]];
       groups.forEach(g=>g.rows.forEach(r=>data.push([translateString(g.dept), r.title || r.name, ...days.map(d=>cell(shiftsFor(r,d)))])));

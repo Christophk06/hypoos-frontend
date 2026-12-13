@@ -3,7 +3,7 @@
 
 // ------------------------------------------------------------ Tabelle (Excel/CSV) lesen
 async function readSpreadsheet(file){
-  const XLSX = await import("https://cdn.jsdelivr.net/npm/xlsx@0.18.5/+esm");
+  const XLSX = await import("./vendor/xlsx-0.18.5.esm.js");
   const wb = XLSX.read(await file.arrayBuffer(), {type:"array", cellDates:false});
   return XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], {defval:"", raw:true});
 }

@@ -652,6 +652,9 @@
     next: "Aufzugsprüfung vor Saisonstart erledigen, Poolreinigung beauftragen, Saisonkräfte bis Ende Februar zusagen.",
     rehire: [{ user_id: "u-ewa", name: "Ewa", rehire: "ja", note: "Sehr zuverlässig, gern wieder." }, { user_id: "u-fb", name: "F&B", rehire: "vielleicht", note: "" }] };
   D.hotel.guest_info = D.hotel.guest_info || {};
+  // Rechtliches für Gästeseiten (Impressum/Datenschutz des Hotels) – Beispiel-Links
+  if (!D.hotel.guest_info.imprint_url) D.hotel.guest_info.imprint_url = "https://www.example.com/impressum";
+  if (!D.hotel.guest_info.privacy_url) D.hotel.guest_info.privacy_url = "https://www.example.com/datenschutz";
   D.hotel.guest_info.offers = D.hotel.guest_info.offers || [
     { key: "late-check-out", title: "Late Check-out bis 14 Uhr", note: "Je nach Verfügbarkeit, Bestätigung durch die Rezeption.", price: 25, needs_date: true },
     { key: "massage", title: "Massage 60 Minuten", note: "Im Wellnessbereich, bitte Wunschtermin angeben.", price: 95, needs_date: true }];

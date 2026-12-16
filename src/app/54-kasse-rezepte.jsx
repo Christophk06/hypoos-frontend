@@ -15,9 +15,9 @@ function CashClosingView({hotel, api, role, myDepts}){
   useEffect(()=>{ load(); },[load]);
   const shiftMonth = (n) => { const [y,m] = month.split("-").map(Number); const x = new Date(Date.UTC(y, m-1+n, 1)); setMonth(x.toISOString().slice(0,7)); };
   const confirm = async (c) => { try { await api("/api/cash-closings/"+c.id+"/confirm","POST",{updated_at:c.updated_at}); load(); } catch(e){ setErr(e.message); load(true); } };
-  const del = async (c) => { if(!window.confirm(tf("Diesen Kassenabschluss löschen?"))) return; try { await api("/api/cash-closings/"+c.id,"DELETE"); load(); } catch(e){ setErr(e.message); } };
+  const voidIt = async (c) => { const why = window.prompt(tf("Kassenabschluss stornieren – bitte den Grund angeben (bleibt als Nachweis sichtbar):")); if(why===null) return; try { await api("/api/cash-closings/"+c.id+"/void","POST",{reason:why}); load(); } catch(e){ setErr(e.message); } };
   const list = (d && d.closings) || [];
-  const sumDiff = ccR2(list.reduce((a,c)=>a+Number(c.difference||0),0));
+  const sumDiff = ccR2(list.filter(c=>!c.voided_at).reduce((a,c)=>a+Number(c.difference||0),0));
   return (
     <div>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:6}}>
@@ -43,15 +43,16 @@ function CashClosingView({hotel, api, role, myDepts}){
             <th scope="col" style={{textAlign:"end"}}>{tf("Soll")}</th><th scope="col" style={{textAlign:"end"}}>{tf("Gezählt")}</th><th scope="col" style={{textAlign:"end"}}>{tf("Differenz")}</th><th scope="col" style={{padding:10,textAlign:"end"}}>{tf("Status")}</th>
           </tr></thead>
           <tbody>{list.map(c=>{ const diff = Number(c.difference||0);
-            return <tr key={c.id} style={{borderTop:`1px solid ${BORDER}`}}>
+            return <tr key={c.id} style={{borderTop:`1px solid ${BORDER}`,opacity:c.voided_at?0.6:1,textDecoration:c.voided_at?"line-through":undefined}}>
               <td style={{padding:10}}>{fmtDate(c.closing_date)}</td><td>{tf(c.department)}</td><td data-no-i18n="">{c.shift}</td>
               <td style={{textAlign:"end"}}>{money(c.expected_total)}</td><td style={{textAlign:"end"}}>{money(c.counted_total)}</td>
               <td style={{textAlign:"end",fontWeight:600,color:Math.abs(diff)>=1?BAD:GOOD_TEXT}} title={c.note||""}>{diff>0?"+":""}{money(diff)}</td>
               <td style={{padding:10,textAlign:"end",whiteSpace:"nowrap"}}>
-                {c.confirmed_at ? <span style={{color:GOOD_TEXT}}>✓ {tf("gegengezeichnet")}</span>
+                {c.voided_at ? <span style={{color:BAD,display:"inline-block",textDecoration:"none"}} title={c.void_reason||""}>{tf("storniert")}{c.void_reason ? ": " : ""}<span data-no-i18n="">{c.void_reason||""}</span></span>
+                : c.confirmed_at ? <span style={{color:GOOD_TEXT}}>✓ {tf("gegengezeichnet")}</span>
                   : <>{lead && <button style={smallBtn} onClick={()=>confirm(c)}>{tf("Gegenzeichnen")}</button>}
                       {!lead && <span style={{color:INK_MUTED}}>{tf("offen")}</span>}
-                      {lead && <button style={{...linkBtn,color:BAD}} onClick={()=>del(c)}>{tf("Löschen")}</button>}</>}
+                      {lead && <button style={{...linkBtn,color:BAD}} onClick={()=>voidIt(c)}>{tf("Stornieren")}</button>}</>}
               </td></tr>; })}</tbody>
         </table></Card>}
     </div>

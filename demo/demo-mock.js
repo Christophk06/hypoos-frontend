@@ -227,6 +227,81 @@
   }
   function byId(list, id) { return list.find(function (x) { return x.id === id; }); }
   function remove(list, id) { var i = list.findIndex(function (x) { return x.id === id; }); if (i >= 0) list.splice(i, 1); }
+  /* ===== Paket 051: PMS (Beispieldaten im Speicher; Logik wie routes-pms.js) ===== */
+  var PMS_ACTIVE = ["angefragt", "bestätigt", "eingecheckt"];
+  function pmsOverlap(a1, d1, a2, d2) { return a1 < d2 && a2 < d1; }
+  function pmsNights(a, b) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000); }
+  function pmsCategoryLoad(list, catId, from, to, exceptId) {
+    var out = {}, d; for (d = from; d < to; d = add(d, 1)) out[d] = 0;
+    list.forEach(function (r) { if (r.id === exceptId || r.category_id !== catId || PMS_ACTIVE.indexOf(r.status) < 0) return;
+      for (var x = r.arrival < from ? from : r.arrival; x < r.departure && x < to; x = add(x, 1)) out[x]++; });
+    return out; }
+  function pmsPickRoom(rooms, list, blocks, res) {
+    var free = rooms.filter(function (rm) { return !res.category_id || rm.category_id === res.category_id; })
+      .filter(function (rm) { return !list.some(function (r) { return r.id !== res.id && r.room_id === rm.id && PMS_ACTIVE.indexOf(r.status) >= 0 && pmsOverlap(r.arrival, r.departure, res.arrival, res.departure); }); })
+      .filter(function (rm) { return !blocks.some(function (bl) { return bl.room_id === rm.id && pmsOverlap(bl.date_from, bl.date_to, res.arrival, res.departure); }); });
+    var rank = function (rm) { return rm.status === "Kontrolliert" || rm.status === "Sauber" ? 0 : rm.status === "Außer Betrieb" ? 2 : 1; };
+    free.sort(function (a, c) { return rank(a) - rank(c) || String(a.number).localeCompare(String(c.number), "de", { numeric: true }); });
+    return free[0] || null; }
+  function pmsEarlyDeparture(r, today) { return r.departure > today ? (today > r.arrival ? today : add(r.arrival, 1)) : r.departure; }
+  var PMS = { cats: [], res: [], blocks: [], refNo: 123 };
+  D.hotel.pms_mode = "intern";
+  (function () {
+    var hid = D.hotel.id, yr = todayIso.slice(0, 4), seed = 20260;
+    function rnd() { seed = (seed * 48271) % 2147483647; return seed / 2147483647; }
+    function pad(n, l) { var s = String(n); while (s.length < l) s = "0" + s; return s; }
+    PMS.nextRef = function () { return "R-" + yr + "-" + pad(PMS.refNo++, 6); };
+    var created0 = new Date().toISOString();
+    PMS.cats = [["EZ", "Einzelzimmer", 1, 0, 109, "Ruhiges Einzelzimmer mit Schreibtisch.", "rc-ez"], ["DZ", "Doppelzimmer", 2, 1, 159, "Doppelzimmer mit Platz für ein Kinderbett.", "rc-dz"],
+      ["DZS", "Doppelzimmer Superior", 2, 2, 199, "Größeres Doppelzimmer mit Balkon und Bergblick.", "rc-dzs"], ["JS", "Junior Suite", 3, 2, 289, "Suite mit separatem Wohnbereich.", "rc-js"]].map(function (c, i) {
+      return { id: c[6], hotel_id: hid, name: c[1], code: c[0], max_adults: c[2], max_children: c[3], base_price: c[4], description: c[5], sort: i, active: true, online: true, created_at: created0 }; });
+    var rest = 0;
+    D.rooms.forEach(function (r) { if (r.room_type === "Suite") { r.category_id = "rc-js"; return; } var k = rest++ % 9; r.category_id = k < 2 ? "rc-ez" : k < 7 ? "rc-dz" : "rc-dzs"; });
+    function ofCat(id) { return D.rooms.filter(function (r) { return r.category_id === id; }); }
+    var dz = ofCat("rc-dz"), dzs = ofCat("rc-dzs");
+    PMS.blocks = [{ id: "rb-1", hotel_id: hid, room_id: dz[Math.min(5, dz.length - 1)].id, date_from: add(todayIso, 2), date_to: add(todayIso, 5), reason: "Renovierung Bad" },
+      { id: "rb-2", hotel_id: hid, room_id: dzs[Math.min(2, dzs.length - 1)].id, date_from: add(todayIso, -1), date_to: add(todayIso, 3), reason: "Wasserschaden – Trocknung" }];
+    var G = [["Anna Berger", "de"], ["Lukas Hofer", "de"], ["Familie Steiner", "de"], ["Katharina Wagner", "de"], ["Jonas Müller", "de"], ["Sarah Collins", "en"], ["James Whitfield", "en"], ["Emily Carter", "en"], ["Oliver Grant", "en"],
+      ["Marie Dubois", "fr"], ["Julien Moreau", "fr"], ["Camille Laurent", "fr"], ["Giulia Rossi", "it"], ["Marco Bianchi", "it"], ["Chiara Ferrari", "it"], ["Lucía Romero", "es"], ["Javier Ortega", "es"], ["Carmen Navarro", "es"],
+      ["João Almeida", "pt"], ["Beatriz Costa", "pt"], ["Ahmet Yılmaz", "tr"], ["Elif Kaya", "tr"], ["Kenji Sato", "ja"], ["Yuki Tanaka", "ja"], ["Wei Zhang", "zh"], ["Li Na", "zh"], ["Omar Haddad", "ar"], ["Layla Mansour", "ar"],
+      ["Pieter de Vries", "en"], ["Ingrid Larsen", "en"], ["Tomasz Kowalski", "de"], ["Eva Novak", "de"], ["Daniel Fischer", "de"], ["Sophie Martin", "fr"], ["Hans Leitner", "de"], ["Nora Weiss", "de"]];
+    var PH = { de: "+43 664 ", en: "+44 7700 ", fr: "+33 6 ", it: "+39 347 ", es: "+34 612 ", pt: "+351 912 ", tr: "+90 532 ", ja: "+81 90 ", zh: "+86 138 ", ar: "+971 50 " };
+    var NOTES = ["Spätanreise ca. 22 Uhr", "Allergie: Nüsse", "Hochzeitstag – Sekt aufs Zimmer", "Babybett benötigt", "Ruhiges Zimmer, bitte", "Glutenfrei beim Frühstück", "Parkplatz in der Tiefgarage"];
+    var SRC = ["online", "online", "telefon", "mail", "hand"];
+    var cancelled = 0, wanted = 110;
+    for (var i = 0; i < 260 && PMS.res.length < wanted; i++) {
+      var off = i < 28 ? Math.round(-3 + rnd() * 6) : Math.round(-7 + rnd() * 28), nn = 1 + Math.floor(rnd() * 6), arr = add(todayIso, off), dep = add(arr, nn);
+      var cr = rnd(), cid = cr < 0.2 ? "rc-ez" : cr < 0.7 ? "rc-dz" : cr < 0.9 ? "rc-dzs" : "rc-js", cat = PMS.cats.find(function (c) { return c.id === cid; });
+      var st, roomId = null, wantCancel = i % 29 === 6 && cancelled < 3 && arr >= todayIso;
+      if (wantCancel) { st = "storniert"; cancelled++; }
+      else if (dep < todayIso) st = "ausgecheckt";
+      else if (dep === todayIso) st = rnd() < 0.5 ? "ausgecheckt" : "eingecheckt";
+      else if (arr < todayIso) st = "eingecheckt";
+      else if (arr === todayIso) st = rnd() < 0.5 ? "eingecheckt" : "bestätigt";
+      else st = rnd() < 0.12 ? "angefragt" : "bestätigt";
+      var g = G[(i * 7 + 3) % G.length], tmp = { id: "rv-" + (i + 1), category_id: cid, arrival: arr, departure: dep };
+      var needRoom = st !== "storniert" && (arr <= todayIso || st === "ausgecheckt" || rnd() > 0.28 && st !== "angefragt");
+      if (needRoom) {
+        var cands = D.rooms.filter(function (rm) { return rm.category_id === cid && rm.status !== "Außer Betrieb"; }).filter(function (rm) {
+          return !PMS.res.some(function (r) { return r.room_id === rm.id && PMS_ACTIVE.concat(["ausgecheckt"]).indexOf(r.status) >= 0 && pmsOverlap(r.arrival, r.departure, arr, dep); })
+            && !PMS.blocks.some(function (bl) { return bl.room_id === rm.id && pmsOverlap(bl.date_from, bl.date_to, arr, dep); }); });
+        if (!cands.length) continue;
+        roomId = cands[Math.floor(rnd() * cands.length)].id;
+      }
+      var ad = cid === "rc-ez" ? 1 : cid === "rc-js" ? 2 + Math.floor(rnd() * 2) : 2, ch = cid === "rc-ez" ? 0 : rnd() < 0.25 ? 1 : 0;
+      var total = cat.base_price * nn, dep0 = st !== "ausgecheckt" && rnd() < 0.4 ? Math.round(total * 0.2) : null;
+      var slug = g[0].normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z]+/g, ".").replace(/^\.|\.$/g, "");
+      var row = { id: "rv-" + (i + 1), hotel_id: hid, ref: PMS.nextRef(), status: st, arrival: arr, departure: dep, guest_name: g[0], email: slug + "@example.com", phone: PH[g[1]] + pad(1000000 + Math.floor(rnd() * 8999999), 7),
+        language: g[1], adults: ad, children: ch, category_id: cid, room_id: roomId, source: SRC[Math.floor(rnd() * SRC.length)], price_total: total, deposit_amount: dep0, deposit_paid: !!dep0 && rnd() < 0.6,
+        notes: rnd() < 0.18 ? NOTES[Math.floor(rnd() * NOTES.length)] : null, arrival_guest_id: null, created_at: add(arr, -(10 + Math.floor(rnd() * 30))) + "T10:00:00.000Z",
+        checked_in_at: null, checked_out_at: null, cancelled_at: null, cancel_reason: null };
+      if (st === "eingecheckt" || st === "ausgecheckt") row.checked_in_at = arr + "T14:" + pad(Math.floor(rnd() * 59), 2) + ":00.000Z";
+      if (st === "ausgecheckt") row.checked_out_at = dep + "T09:" + pad(Math.floor(rnd() * 59), 2) + ":00.000Z";
+      if (st === "storniert") { row.cancelled_at = add(todayIso, -1) + "T09:00:00.000Z"; row.cancel_reason = "Krankheit"; }
+      if (st === "eingecheckt") { var orm = byId(D.rooms, roomId); if (orm) orm.occupancy = "Belegt"; }
+      PMS.res.push(row);
+    }
+  })();
 
   /* Kasse, Schlüssel, Dienstkleidung, Umfrage, Tagesinfo */
   var MON = todayIso.slice(0, 7), nowIso = function (h) { return new Date(now.getTime() - h * 3600000).toISOString(); };
@@ -2780,13 +2855,15 @@
       if (m === "POST") { var vam = Number(String(b.amount == null ? "" : b.amount).replace(",", ".")); if (!(vam > 0 && vam <= 10000)) return ok({ error: "Bitte einen Betrag angeben (bis 10.000)." }, 400); vam = Math.round(vam * 100) / 100;
         if (["bar", "karte", "überweisung", "sonstiges"].indexOf(b.payment_method) < 0) return ok({ error: "Bitte die Zahlungsart wählen." }, 400);
         var vem = String(b.buyer_email || "").trim(); if (vem && !/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(vem)) return ok({ error: "Ungültige E-Mail-Adresse." }, 400);
-        var nvc = { id: nid("vch"), hotel_id: D.hotel.id, code: vcCode(), title: s200(b.title, 120) || VC.settings.title, amount: vam, remaining: vam, currency: D.hotel.currency || "EUR", status: "aktiv", buyer_name: s200(b.buyer_name, 120) || "Rezeption", buyer_email: vem || null,
+        var nvc = { id: nid("vch"), hotel_id: D.hotel.id, code: vcCode(), title: s200(b.title, 120) || VC.settings.title, amount: vam, remaining: vam, currency: D.hotel.currency || "EUR", status: ROLE === "admin" && b.status !== "freigabe" ? "aktiv" : "freigabe", created_by: ME, buyer_name: s200(b.buyer_name, 120) || "Rezeption", buyer_email: vem || null,
           recipient_name: s200(b.recipient_name, 120) || null, message: s200(b.message, 500) || null, valid_until: /^\d{4}-\d{2}-\d{2}$/.test(String(b.valid_until || "")) ? b.valid_until : null, source: "rezeption", payment_method: b.payment_method, paid_at: new Date().toISOString(), created_at: new Date().toISOString() };
         VC.list.unshift(nvc); return ok(nvc); }
       var vcq = String(q.get("code") || "").toUpperCase().replace(/[^A-Z0-9]/g, ""), vst = q.get("status");
       return ok(VC.list.filter(function (v) { return (vcq.length !== 12 || v.code.replace(/-/g, "") === vcq) && (!vst || v.status === vst); }).sort(function (a, c) { return a.created_at < c.created_at ? 1 : -1; })); }
     if ((mm = p.match(/^\/api\/vouchers\/([^/]+)\/redeem$/)) && m === "POST") { var rv = byId(VC.list, mm[1]); if (!rv) return nf();
       var rva = Number(String(b.amount == null ? "" : b.amount).replace(",", ".")); if (!(rva > 0 && rva <= 100000)) return ok({ error: "Bitte einen Betrag angeben." }, 400); rva = Math.round(rva * 100) / 100;
+      if (rv.status === "freigabe") return ok({ error: "Dieser Gutschein wartet noch auf die Freigabe der Leitung." }, 400);
+      if (rv.source !== "online" && rv.created_by && rv.created_by === ME) return ok({ error: "Einlösen muss eine andere Person als die, die den Gutschein angelegt hat." }, 400);
       if (rv.status !== "aktiv") return ok({ error: "Dieser Gutschein ist nicht einlösbar (Status: " + rv.status + ")." }, 400); if (rva > rv.remaining) return ok({ error: "Der Betrag ist höher als der Restwert (" + rv.remaining + ")." }, 400);
       rv.remaining = Math.round((rv.remaining - rva) * 100) / 100; if (rv.remaining <= 0) { rv.remaining = 0; rv.status = "eingelöst"; }
       VC.red.push({ id: nid("vcr"), voucher_id: rv.id, amount: rva, note: s200(b.note, 200) || null, redeemed_by: ME, redeemed_at: new Date().toISOString() }); return ok(rv); }
@@ -2794,7 +2871,11 @@
     if ((mm = p.match(/^\/api\/vouchers\/([^/]+)$/))) {
       if (m === "DELETE") { var dv = byId(VC.list, mm[1]); if (ROLE !== "admin" || !dv || (dv.status !== "storniert" && dv.status !== "ausstehend")) return deny("Löschen können Admins nur stornierte Gutscheine."); remove(VC.list, mm[1]); return ok({ ok: true }); }
       var ev2 = byId(VC.list, mm[1]); if (!ev2) return nf(); if (m === "PATCH") {
-        if (b.status !== undefined) { if (b.status !== "storniert") return ok({ error: "Nur Stornieren ist möglich." }, 400); ev2.status = "storniert"; }
+        if (b.status !== undefined) {
+          if (b.status === "aktiv" && ev2.status === "freigabe") { if (ROLE !== "admin") return deny("Gutscheine gibt nur die Leitung frei."); ev2.status = "aktiv"; }
+          else if (b.status === "storniert" && (ev2.status === "aktiv" || ev2.status === "freigabe")) ev2.status = "storniert";
+          else return ok({ error: "Nur Freigeben oder Stornieren ist möglich." }, 400); }
+        if (b.valid_until !== undefined && ROLE !== "admin") return deny("Die Gültigkeit eines Gutscheins ändert nur die Leitung.");
         ["recipient_name", "message", "title", "buyer_name"].forEach(function (k) { if (b[k] !== undefined) ev2[k] = s200(b[k], k === "message" ? 500 : 120) || null; });
         if (b.valid_until !== undefined) ev2.valid_until = /^\d{4}-\d{2}-\d{2}$/.test(String(b.valid_until || "")) ? b.valid_until : null; }
       return ok(ev2); }
@@ -3018,10 +3099,16 @@
         CLB.list.push(cnw); return ok(cnw); }
       var cmo = /^\d{4}-\d{2}$/.test(q.get("month") || "") ? q.get("month") : todayIso.slice(0, 7);
       return ok({ month: cmo, closings: CLB.list.filter(function (x) { return x.closing_date.slice(0, 7) === cmo; }).sort(function (a, c) { return a.closing_date < c.closing_date ? 1 : a.closing_date > c.closing_date ? -1 : a.created_at < c.created_at ? 1 : -1; }), denoms: CLDEN }); }
+    if ((mm = p.match(/^\/api\/cash-closings\/([^/]+)\/void$/)) && m === "POST") { var vcl = byId(CLB.list, mm[1]); if (!vcl) return nf();
+      if (ROLE === "member") return deny("Kassenabschlüsse storniert nur die Leitung der Abteilung."); if (vcl.voided_at) return ok({ error: "Dieser Kassenabschluss ist schon storniert." }, 400);
+      if (vcl.confirmed_at) return ok({ error: "Gegengezeichnete Kassenabschlüsse können nicht storniert werden." }, 400);
+      var vrs = String(b.reason || "").trim(); if (vrs.length < 3 || vrs.length > 500) return ok({ error: "Bitte einen Grund für das Storno angeben (3 bis 500 Zeichen)." }, 400);
+      vcl.voided_at = new Date().toISOString(); vcl.voided_by = ME; vcl.void_reason = vrs; return ok(vcl); }
     if ((mm = p.match(/^\/api\/cash-closings\/([^/]+)(\/confirm)?$/))) { var ccl = byId(CLB.list, mm[1]); if (!ccl) return nf();
       if (mm[2] && m === "POST") { if (ROLE === "member") return deny("Kassenabschlüsse erfasst das Team der Abteilung; gegenzeichnen darf die Leitung."); if (ccl.confirmed_at) return ok({ error: "Dieser Abschluss ist schon gegengezeichnet." }, 400);
-        if (ccl.created_by === ME) return ok({ error: "Gegenzeichnen muss eine andere Person." }, 400); ccl.confirmed_by = ME; ccl.confirmed_at = new Date().toISOString(); return ok(ccl); }
-      if (!mm[2] && m === "DELETE") { if (ROLE === "member" || ccl.confirmed_at) return deny("Löschen kann nur die Leitung, vor der Gegenzeichnung und innerhalb von 7 Tagen."); remove(CLB.list, mm[1]); return ok({ ok: true }); } }
+        if (ccl.voided_at) return ok({ error: "Stornierte Kassenabschlüsse können nicht gegengezeichnet werden." }, 400);
+        if (ccl.created_by === ME || ccl.updated_by === ME) return ok({ error: "Gegenzeichnen muss eine andere Person als die, die den Abschluss erfasst oder geändert hat." }, 400); ccl.confirmed_by = ME; ccl.confirmed_at = new Date().toISOString(); return ok(ccl); }
+      if (!mm[2] && m === "DELETE") return deny("Kassenabschlüsse lassen sich nicht löschen – bitte mit Grund stornieren."); }
 
     var rcCalc = function (item, ings) { var por = Number(item.portions) > 0 ? Number(item.portions) : 1, tot = (ings || []).reduce(function (a, x) { return a + Number(x.quantity) * Number(x.unit_cost); }, 0), cost = Math.round(tot / por * 100) / 100, vat = Number(item.vat_rate == null ? 10 : item.vat_rate),
         net = item.price == null ? null : Math.round(Number(item.price) / (1 + vat / 100) * 100) / 100, pct = net && net > 0 && ings && ings.length ? Math.round(cost / net * 1000) / 10 : null, tg = item.target_cost_pct == null ? null : Number(item.target_cost_pct);
@@ -3053,6 +3140,141 @@
         if (!(rqt > 0 && rqt <= 100000)) return ok({ error: "Bitte eine Menge für „" + rnm + "“ angeben." }, 400); if (!(ruc >= 0 && ruc <= 1000000)) return ok({ error: "Bitte einen Einkaufspreis für „" + rnm + "“ angeben." }, 400);
         rnew.push({ id: nid("ing"), name: rnm, quantity: rqt, unit: s200(rx.unit, 20) || null, unit_cost: ruc, stock_item_id: null, sort: rnew.length }); }
       RCB.ings[rit.id] = rnew; return ok({ ok: true }); }
+
+    /* ===== Paket 051: PMS (Antworten wie routes-pms.js) ===== */
+    var PMS_DENIED = "Reservierungen pflegt die Rezeption bzw. die Hotelleitung.", pmsW = ROLE === "admin";
+    var pmsInt = function (v, lo, hi, d) { var n = Math.round(Number(v)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+    var pmsTxt = function (v, n) { var s = String(v == null ? "" : v).replace(/[\u0000-\u0008\u000b-\u001f<>]/g, " ").trim().slice(0, n); return s || null; };
+    var pmsMoney = function (v) { if (v === null || v === undefined || v === "") return null; var n = Math.round(Number(String(v).replace(",", ".")) * 100) / 100; return isFinite(n) && n >= 0 && n <= 1e7 ? n : undefined; };
+    var pmsBad = function (msg) { return ok({ error: msg }, 400); };
+    var pmsOrder = function (a, c) { return String(a.number).localeCompare(String(c.number), "de", { numeric: true }); };
+    var pmsClean = function (bb, partial) {
+      var o = {}, has = function (k) { return !partial || bb[k] !== undefined; }, mo;
+      if (has("arrival") || has("departure")) {
+        if (!isoOr(bb.arrival) || !isoOr(bb.departure)) throw new Error("Bitte Anreise und Abreise angeben.");
+        var nn = pmsNights(bb.arrival, bb.departure);
+        if (nn < 1) throw new Error("Die Abreise muss nach der Anreise liegen.");
+        if (nn > 60) throw new Error("Höchstens 60 Nächte je Reservierung.");
+        o.arrival = bb.arrival; o.departure = bb.departure; }
+      if (has("guest_name")) { o.guest_name = pmsTxt(bb.guest_name, 160); if (!o.guest_name) throw new Error("Bitte den Namen des Gastes angeben."); }
+      if (has("email")) { o.email = pmsTxt(bb.email, 200); if (o.email && !/^[^@\s<>"]{1,64}@[^@\s<>"]{1,190}\.[^@\s<>"]{2,}$/.test(o.email)) throw new Error("Ungültige E-Mail-Adresse."); }
+      if (has("phone")) o.phone = pmsTxt(bb.phone, 40);
+      if (has("language")) o.language = /^[a-z]{2}$/.test(String(bb.language || "")) ? bb.language : "de";
+      if (has("adults")) o.adults = pmsInt(bb.adults, 1, 20, 1);
+      if (has("children")) o.children = pmsInt(bb.children, 0, 10, 0);
+      if (has("source")) o.source = ["hand", "telefon", "mail", "online", "pms"].indexOf(bb.source) >= 0 ? bb.source : "hand";
+      if (has("notes")) o.notes = pmsTxt(bb.notes, 2000);
+      if (has("price_total")) { mo = pmsMoney(bb.price_total); if (mo === undefined) throw new Error("Ungültiger Preis."); o.price_total = mo; }
+      if (has("deposit_amount")) { mo = pmsMoney(bb.deposit_amount); if (mo === undefined) throw new Error("Ungültige Anzahlung."); o.deposit_amount = mo; }
+      if (has("deposit_paid")) o.deposit_paid = !!bb.deposit_paid;
+      ["category_id", "room_id"].forEach(function (k) { if (has(k)) o[k] = bb[k] ? String(bb[k]) : null; });
+      return o; };
+    var pmsRefs = function (o) {
+      if (o.category_id && !byId(PMS.cats, o.category_id)) throw new Error("Unbekannte Zimmerkategorie.");
+      if (o.room_id) { var rm = byId(D.rooms, o.room_id); if (!rm) throw new Error("Unbekanntes Zimmer."); if (!o.category_id && rm.category_id) o.category_id = rm.category_id; } };
+    var pmsFull = function (r) {
+      if (!r.category_id) return null;
+      var n = D.rooms.filter(function (x) { return x.category_id === r.category_id; }).length;
+      var list = PMS.res.filter(function (x) { return x.id !== r.id && x.category_id === r.category_id && PMS_ACTIVE.indexOf(x.status) >= 0 && x.arrival < r.departure && x.departure > r.arrival; });
+      var load = pmsCategoryLoad(list.concat([Object.assign({}, r, { id: r.id || "neu", status: "bestätigt" })]), r.category_id, r.arrival, r.departure);
+      var full = Object.keys(load).filter(function (d) { return load[d] > n; }); return full.length ? full : null; };
+    var pmsClash = function (r) {
+      if (!r.room_id || PMS_ACTIVE.indexOf(r.status) < 0) return false;
+      return PMS.res.some(function (x) { return x.id !== r.id && x.room_id === r.room_id && PMS_ACTIVE.indexOf(x.status) >= 0 && pmsOverlap(x.arrival, x.departure, r.arrival, r.departure); })
+        || PMS.blocks.some(function (bl) { return bl.room_id === r.room_id && pmsOverlap(bl.date_from, bl.date_to, r.arrival, r.departure); }); };
+    var PMS_CLASH_MSG = "Das Zimmer ist in diesem Zeitraum schon belegt oder gesperrt.";
+    var pmsCat = function (bb, partial) {
+      var o = {}, has = function (k) { return !partial || bb[k] !== undefined; };
+      if (has("name")) { o.name = pmsTxt(bb.name, 60); if (!o.name) throw new Error("Bitte einen Namen angeben."); }
+      if (has("code")) o.code = pmsTxt(bb.code, 10);
+      if (has("max_adults")) o.max_adults = pmsInt(bb.max_adults, 1, 20, 2);
+      if (has("max_children")) o.max_children = pmsInt(bb.max_children, 0, 10, 0);
+      if (has("base_price")) { var mo = pmsMoney(bb.base_price); if (mo === undefined) throw new Error("Ungültiger Preis."); o.base_price = mo; }
+      if (has("description")) o.description = pmsTxt(bb.description, 1000);
+      if (has("sort")) o.sort = pmsInt(bb.sort, 0, 999, 0);
+      if (has("active")) o.active = bb.active !== false;
+      if (has("online")) o.online = !!bb.online;
+      return o; };
+    if (p === H + "/room-categories") {
+      if (m === "POST") { if (!pmsW) return deny(PMS_DENIED); var pco; try { pco = pmsCat(b, false); } catch (e) { return pmsBad(e.message); }
+        var pcn = Object.assign({ id: nid("rc"), hotel_id: D.hotel.id, code: null, max_adults: 2, max_children: 0, base_price: null, description: null, sort: 0, active: true, online: false, created_at: new Date().toISOString() }, pco); PMS.cats.push(pcn); return ok(pcn); }
+      return ok(PMS.cats.slice().sort(function (a, c) { return (a.sort || 0) - (c.sort || 0) || String(a.name).localeCompare(String(c.name)); })); }
+    if (p === H + "/room-categories/assign-rooms" && m === "POST") {
+      if (!pmsW) return deny(PMS_DENIED);
+      var pids = (Array.isArray(b.room_ids) ? b.room_ids : []).slice(0, 500), pcat = b.category_id || null;
+      if (!pids.length) return pmsBad("Bitte Zimmer auswählen.");
+      if (pcat && !byId(PMS.cats, pcat)) return pmsBad("Unbekannte Zimmerkategorie.");
+      var pup = 0; D.rooms.forEach(function (r) { if (pids.indexOf(r.id) >= 0) { r.category_id = pcat; pup++; } }); return ok({ updated: pup }); }
+    if ((mm = p.match(/^\/api\/room-categories\/([^/]+)$/)) && (m === "PATCH" || m === "DELETE")) {
+      var pcc = byId(PMS.cats, mm[1]); if (!pcc) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      if (m === "DELETE") {
+        if (PMS.res.some(function (r) { return r.category_id === pcc.id && PMS_ACTIVE.indexOf(r.status) >= 0; })) return pmsBad("Die Kategorie hat noch offene Reservierungen. Bitte stattdessen ausblenden.");
+        remove(PMS.cats, pcc.id); D.rooms.forEach(function (r) { if (r.category_id === pcc.id) r.category_id = null; }); return ok({ ok: true }); }
+      try { Object.assign(pcc, pmsCat(b, true)); } catch (e2) { return pmsBad(e2.message); } return ok(pcc); }
+    if (p === H + "/pms/grid") {
+      var pfrom = isoOr(q.get("from")) || todayIso, pdays = pmsInt(q.get("days"), 1, 31, 14), pto = add(pfrom, pdays);
+      return ok({ from: pfrom, days: pdays, pms_mode: D.hotel.pms_mode || "extern",
+        rooms: D.rooms.map(function (r) { return { id: r.id, number: r.number, floor: r.floor, room_type: r.room_type, status: r.status, occupancy: r.occupancy, category_id: r.category_id || null }; }).sort(pmsOrder),
+        categories: PMS.cats.slice().sort(function (a, c) { return (a.sort || 0) - (c.sort || 0) || String(a.name).localeCompare(String(c.name)); }).map(function (c) { return { id: c.id, name: c.name, code: c.code, sort: c.sort, active: c.active, max_adults: c.max_adults, max_children: c.max_children, base_price: c.base_price }; }),
+        reservations: PMS.res.filter(function (r) { return r.arrival < pto && r.departure > pfrom && r.status !== "storniert"; }).sort(function (a, c) { return a.arrival < c.arrival ? -1 : a.arrival > c.arrival ? 1 : 0; })
+          .map(function (r) { return { id: r.id, ref: r.ref, status: r.status, arrival: r.arrival, departure: r.departure, guest_name: r.guest_name, adults: r.adults, children: r.children, category_id: r.category_id, room_id: r.room_id, source: r.source, notes: r.notes, price_total: r.price_total, deposit_paid: r.deposit_paid }; }),
+        blocks: PMS.blocks.filter(function (bl) { return bl.date_from < pto && bl.date_to > pfrom; }).map(function (bl) { return { id: bl.id, room_id: bl.room_id, date_from: bl.date_from, date_to: bl.date_to, reason: bl.reason }; }) }); }
+    if (p === H + "/reservations") {
+      if (m === "POST") {
+        if (!pmsW) return deny(PMS_DENIED);
+        if (D.hotel.pms_mode !== "intern") return pmsBad("Reservierungen in Ouverture sind für dieses Hotel nicht eingeschaltet (Hotel bearbeiten → PMS).");
+        var pro; try { pro = pmsClean(b, false); pmsRefs(pro); } catch (e3) { return pmsBad(e3.message); }
+        pro.status = b.status === "angefragt" ? "angefragt" : "bestätigt";
+        if (!b.force) { var pfl = pmsFull(pro); if (pfl) return ok({ error: "Die Kategorie ist an diesen Tagen ausgebucht.", overbooked: pfl, can_force: true }, 409); }
+        if (pmsClash(pro)) return ok({ error: PMS_CLASH_MSG }, 409);
+        var prn = Object.assign({ id: nid("rv"), hotel_id: D.hotel.id, ref: PMS.nextRef(), email: null, phone: null, language: "de", adults: 1, children: 0, category_id: null, room_id: null, source: "hand", price_total: null, deposit_amount: null, deposit_paid: false, notes: null,
+          arrival_guest_id: null, created_at: new Date().toISOString(), checked_in_at: null, checked_out_at: null, cancelled_at: null, cancel_reason: null }, pro);
+        PMS.res.push(prn); return ok(prn); }
+      var pq = String(pmsTxt(q.get("q"), 60) || "").toLowerCase(), pst = q.get("status");
+      return ok(PMS.res.filter(function (r) { return (!isoOr(q.get("from")) || r.departure >= q.get("from")) && (!isoOr(q.get("to")) || r.arrival <= q.get("to")) && (!pst || r.status === pst)
+        && (!pq || (r.guest_name + " " + r.ref + " " + (r.email || "")).toLowerCase().indexOf(pq) >= 0); })
+        .sort(function (a, c) { return a.arrival < c.arrival ? -1 : a.arrival > c.arrival ? 1 : 0; }).slice(0, 500)); }
+    if ((mm = p.match(/^\/api\/reservations\/([^/]+)(?:\/(assign|checkin|checkout))?$/)) && (m === "PATCH" || m === "POST")) {
+      var prc = byId(PMS.res, mm[1]); if (!prc) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      if (!mm[2] && m === "PATCH") {
+        if (["ausgecheckt", "storniert", "no_show"].indexOf(prc.status) >= 0 && !(b.status === "bestätigt" && prc.status !== "ausgecheckt")) return pmsBad("Abgeschlossene Reservierungen können nicht mehr geändert werden.");
+        var pu; try { pu = pmsClean(Object.assign({}, b, { arrival: b.arrival != null ? b.arrival : (b.departure !== undefined ? prc.arrival : undefined), departure: b.departure != null ? b.departure : (b.arrival !== undefined ? prc.departure : undefined) }), true); pmsRefs(pu); } catch (e4) { return pmsBad(e4.message); }
+        if (b.status !== undefined) {
+          if (["angefragt", "bestätigt", "storniert", "no_show"].indexOf(b.status) < 0) return pmsBad("Check-in und Check-out bitte über die eigenen Knöpfe.");
+          if (prc.status === "eingecheckt" && b.status !== "eingecheckt") return pmsBad("Der Gast ist eingecheckt. Bitte auschecken.");
+          pu.status = b.status; if (b.status === "storniert") { pu.cancelled_at = new Date().toISOString(); pu.cancel_reason = pmsTxt(b.cancel_reason, 300); } }
+        if (prc.status === "eingecheckt" && pu.arrival && pu.arrival !== prc.arrival) return pmsBad("Die Anreise eines eingecheckten Gastes kann nicht verschoben werden.");
+        var pnx = Object.assign({}, prc, pu);
+        if (!b.force && PMS_ACTIVE.indexOf(pnx.status) >= 0 && (pu.arrival || pu.category_id !== undefined || pu.status === "bestätigt")) { var pfl2 = pmsFull(pnx); if (pfl2) return ok({ error: "Die Kategorie ist an diesen Tagen ausgebucht.", overbooked: pfl2, can_force: true }, 409); }
+        if (pmsClash(pnx)) return ok({ error: PMS_CLASH_MSG }, 409);
+        Object.assign(prc, pu); return ok(prc); }
+      if (mm[2] === "assign" && m === "POST") {
+        if (PMS_ACTIVE.indexOf(prc.status) < 0) return pmsBad("Nur offene Reservierungen bekommen ein Zimmer.");
+        var prm = pmsPickRoom(D.rooms, PMS.res.filter(function (r) { return PMS_ACTIVE.indexOf(r.status) >= 0; }), PMS.blocks, prc);
+        if (!prm) return ok({ error: prc.category_id ? "In dieser Kategorie ist kein Zimmer frei." : "Kein Zimmer frei." }, 409);
+        prc.room_id = prm.id; return ok(Object.assign({}, prc, { room_number: prm.number })); }
+      if (mm[2] === "checkin" && m === "POST") {
+        if (["angefragt", "bestätigt"].indexOf(prc.status) < 0) return pmsBad("Diese Reservierung kann nicht eingecheckt werden.");
+        if (!prc.room_id) return pmsBad("Bitte zuerst ein Zimmer zuteilen.");
+        if (prc.arrival > todayIso) return pmsBad("Einchecken ist erst am Anreisetag möglich.");
+        var pci = byId(D.rooms, prc.room_id), pwarn = pci && ["Sauber", "Kontrolliert"].indexOf(pci.status) < 0 ? "Achtung: Das Zimmer ist noch nicht als sauber gemeldet." : null;
+        if (!prc.arrival_guest_id) { var pag = { id: nid("ar"), hotel_id: D.hotel.id, guest_name: prc.guest_name, language: prc.language || "de", arrival_date: prc.arrival, departure_date: prc.departure, email: prc.email, room_type: null, source: "hand", reservation_ref: prc.ref, mail_sent_at: null, answered_at: null, eta: null, extras: [], guest_note: null }; D.arrivals.push(pag); prc.arrival_guest_id = pag.id; }
+        prc.status = "eingecheckt"; prc.checked_in_at = new Date().toISOString(); if (pci) pci.occupancy = "Belegt";
+        return ok(Object.assign({}, prc, { warning: pwarn })); }
+      if (mm[2] === "checkout" && m === "POST") {
+        if (prc.status !== "eingecheckt") return pmsBad("Nur eingecheckte Gäste können auschecken.");
+        prc.departure = pmsEarlyDeparture(prc, todayIso); prc.status = "ausgecheckt"; prc.checked_out_at = new Date().toISOString();
+        var pco2 = prc.room_id ? byId(D.rooms, prc.room_id) : null; if (pco2) { pco2.status = "Schmutzig"; pco2.occupancy = "Unbelegt"; }
+        return ok(Object.assign({}, prc, { room_number: pco2 ? pco2.number : null })); } }
+    if (p === H + "/room-blocks" && m === "POST") {
+      if (!pmsW) return deny(PMS_DENIED);
+      if (!byId(D.rooms, b.room_id) || !isoOr(b.date_from) || !isoOr(b.date_to) || b.date_to <= b.date_from) return pmsBad("Bitte Zimmer und Zeitraum angeben.");
+      if (pmsNights(b.date_from, b.date_to) > 366) return pmsBad("Höchstens ein Jahr je Sperre.");
+      var pbn = { id: nid("rb"), hotel_id: D.hotel.id, room_id: b.room_id, date_from: b.date_from, date_to: b.date_to, reason: pmsTxt(b.reason, 200), created_at: new Date().toISOString() }; PMS.blocks.push(pbn); return ok(pbn); }
+    if ((mm = p.match(/^\/api\/room-blocks\/([^/]+)$/)) && m === "DELETE") { if (!byId(PMS.blocks, mm[1])) return pmsW ? ok({ ok: true }) : deny(PMS_DENIED); if (!pmsW) return deny(PMS_DENIED); remove(PMS.blocks, mm[1]); return ok({ ok: true }); }
+    if (p === H + "/pms-mode" && m === "PUT") {
+      if (!pmsW) return deny("Nur die Hotelleitung kann das PMS umstellen.");
+      D.hotel.pms_mode = b.mode === "intern" ? "intern" : "extern"; return ok({ id: D.hotel.id, pms_mode: D.hotel.pms_mode }); }
 
     return ok({});
   };

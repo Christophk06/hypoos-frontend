@@ -1,7 +1,7 @@
 // ============================================================ Paket 044 (3): Gutscheine – Verkauf online (gutschein.html, eigenes Stripe-Konto des Hotels)
 // und an der Rezeption, Einlösen in Teilbeträgen, Druck als PDF. Rechte prüft die Datenbank (Rezeption, F&B, Finanzen; Einstellungen nur Admin).
 
-const VC_STATUS = {"ausstehend":[INK_MUTED,PAPER,"Zahlung offen"], "aktiv":[GOOD_TEXT,GOOD_SOFT,"Aktiv"], "eingelöst":[INK_MUTED,PAPER,"Eingelöst"], "storniert":[BAD,BAD_SOFT,"Storniert"]};
+const VC_STATUS = {"ausstehend":[INK_MUTED,PAPER,"Zahlung offen"], "freigabe":[WARN_TEXT,WARN_SOFT,"Wartet auf Freigabe"], "aktiv":[GOOD_TEXT,GOOD_SOFT,"Aktiv"], "eingelöst":[INK_MUTED,PAPER,"Eingelöst"], "storniert":[BAD,BAD_SOFT,"Storniert"]};
 const VC_METHODS = [["bar","Bar"],["karte","Karte"],["überweisung","Überweisung"],["sonstiges","Sonstiges"]];
 const vcPublicUrl = (q) => { try { return new URL("gutschein.html?"+q, location.href).href; } catch(e){ return "gutschein.html?"+q; } };
 const vcMoney = (v, cur) => v==null ? "–" : Number(v).toLocaleString(UI_LOCALE,{style:"currency",currency:cur||"EUR"});
@@ -68,10 +68,11 @@ function VouchersView({hotel, api}){
             </div>
             <div style={{fontSize:12.5,color:INK_MUTED,marginTop:4}}>{tf("Verkauft am {0}", fmtDate(v.paid_at||v.created_at))}{v.payment_method ? " · "+tf((VC_METHODS.find(m=>m[0]===v.payment_method)||[0,v.payment_method==="stripe"?"Online (Stripe)":v.payment_method])[1]) : ""}{v.valid_until ? " · "+tf("gültig bis {0}", fmtDate(v.valid_until)) : ""}</div>
             <div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:6}}>
+              {v.status==="freigabe" && <button style={linkBtn} onClick={()=>run(()=>api("/api/vouchers/"+v.id,"PATCH",{status:"aktiv"}), tf("Gutschein freigegeben."))}>{tf("Freigeben")}</button>}
               {v.status==="aktiv" && !expired && <button style={linkBtn} onClick={()=>setRedeem({v, amount:String(v.remaining), note:""})}>{tf("Einlösen")}</button>}
-              {v.status!=="ausstehend" && <button style={linkBtn} onClick={()=>pdf(v)}>{tf("PDF")}</button>}
+              {!["ausstehend","freigabe"].includes(v.status) && <button style={linkBtn} onClick={()=>pdf(v)}>{tf("PDF")}</button>}
               <button style={linkBtn} onClick={()=>api("/api/vouchers/"+v.id+"/redemptions").then(l=>setHist({v, l})).catch(opErr(setMsg))}>{tf("Verlauf")}</button>
-              {v.status==="aktiv" && <button style={linkBtn} onClick={()=>{ if(window.confirm(tf("Gutschein {0} stornieren? Eine Erstattung an den Käufer machst du selbst (bei Online-Kauf im Stripe-Konto).", v.code))) run(()=>api("/api/vouchers/"+v.id,"PATCH",{status:"storniert"}), tf("Storniert.")); }}>{tf("Stornieren")}</button>}
+              {(v.status==="aktiv"||v.status==="freigabe") && <button style={linkBtn} onClick={()=>{ if(window.confirm(tf("Gutschein {0} stornieren? Eine Erstattung an den Käufer machst du selbst (bei Online-Kauf im Stripe-Konto).", v.code))) run(()=>api("/api/vouchers/"+v.id,"PATCH",{status:"storniert"}), tf("Storniert.")); }}>{tf("Stornieren")}</button>}
               {isAdmin && v.status==="storniert" && Number(v.remaining)===Number(v.amount) && <button style={linkBtn} onClick={()=>{ if(window.confirm(tf("Gutschein endgültig löschen?"))) run(()=>api("/api/vouchers/"+v.id,"DELETE")); }}>{tf("Löschen")}</button>}
             </div>
           </Card>); })}
@@ -88,7 +89,8 @@ function VouchersView({hotel, api}){
         <Field label={tf("Für (Name auf dem Gutschein)")}><input className="input" value={sell.recipient_name} onChange={e=>setSell({...sell,recipient_name:e.target.value})} /></Field>
         <Field label={tf("Persönliche Nachricht")}><textarea className="input" rows={2} value={sell.message} onChange={e=>setSell({...sell,message:e.target.value})} /></Field>
         <div style={{fontSize:12,color:INK_MUTED,marginBottom:8}}>{tf("Der Gutschein ist sofort gültig. Den Betrag im Kassenbuch oder in der Kasse wie gewohnt buchen.")}</div>
-        <div style={{display:"flex",gap:8}}><button className="btn-primary" disabled={!String(sell.amount).trim()} onClick={()=>run(async()=>{ const v = await api("/api/hotels/"+hotel.id+"/vouchers","POST",sell); setSell(null); pdf(v); }, tf("Gutschein angelegt."))}>{tf("Anlegen und PDF")}</button><button style={btnLine} onClick={()=>setSell(null)}>{tf("Abbrechen")}</button></div>
+        <div style={{display:"flex",gap:8}}><button className="btn-primary" disabled={!String(sell.amount).trim()} onClick={async()=>{ setMsg(null); try { const v = await api("/api/hotels/"+hotel.id+"/vouchers","POST",sell); setSell(null); load();
+          if(v.status==="freigabe") setMsg({ok:true,text:tf("Gutschein angelegt. Er wird aktiv, sobald die Leitung ihn freigibt – danach kannst du das PDF drucken.")}); else { setMsg({ok:true,text:tf("Gutschein angelegt.")}); pdf(v); } } catch(e){ setMsg({ok:false,text:e.message}); } }}>{tf("Anlegen und PDF")}</button><button style={btnLine} onClick={()=>setSell(null)}>{tf("Abbrechen")}</button></div>
       </Overlay>}
       {redeem && <Overlay onClose={()=>setRedeem(null)} width={420} label={tf("Gutschein einlösen")}>
         <b>{tf("Gutschein einlösen")}</b> <span style={{fontFamily:"monospace"}} data-no-i18n="">{redeem.v.code}</span>

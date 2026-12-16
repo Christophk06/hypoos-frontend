@@ -462,6 +462,9 @@ function App(){
           {tab==="breakfast" && <BreakfastView hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="housing" && <HousingView hotel={hotel} api={api} members={members} />}
           {tab==="rates" && <RatesView hotel={hotel} api={api} />}
+          {tab==="pmsplan" && <PmsPlanView hotel={hotel} api={api} role={role} myDepts={myDepts} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
+          {tab==="reservations" && <PmsReservationsView hotel={hotel} api={api} role={role} myDepts={myDepts} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
+          {tab==="roomcats" && <PmsCategoriesView hotel={hotel} api={api} role={role} myDepts={myDepts} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="guestprofiles" && <GuestProfilesView hotel={hotel} api={api} role={role} />}
           {tab==="dining" && <DiningView hotel={hotel} api={api} />}
           {tab==="spa" && <SpaView hotel={hotel} api={api} me={me} members={members} />}

@@ -332,6 +332,10 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
           </tr>)}</tbody>
         </table>
       </Card>}
+      {role==="admin" && <div style={{marginTop:18,fontSize:13,color:INK_MUTED}}>
+        <button style={{...linkBtn,color:BAD,paddingInlineStart:0}} onClick={async()=>{ if(!window.confirm(tf("Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."))) return;
+          try { const r = await api("/api/hotels/"+hotel.id+"/pms-mode","PUT",{mode:"extern"}); onHotel && onHotel({...hotel, pms_mode:r.pms_mode}); } catch(e){ setErr(e.message); } }}>{tf("Ouverture als PMS ausschalten")}</button>
+      </div>}
       {lead && rooms.length>0 && cats && cats.length>0 && <Card>
         <div style={{fontWeight:600,marginBottom:6}}>{tf("Zimmer zuordnen")}</div>
         <div style={{fontSize:13,color:INK_MUTED,marginBottom:8}}>{tf("Zimmer anhaken, dann die Kategorie wählen.")}</div>

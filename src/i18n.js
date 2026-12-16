@@ -40301,4 +40301,23 @@ I18N.ja["– ohne –"] = "－ なし －";
 I18N.zh["– ohne –"] = "– 无 –";
 I18N.ar["– ohne –"] = "– بدون –";
 
+I18N.en["Ouverture als PMS ausschalten"] = "Turn off Ouverture as PMS";
+I18N.fr["Ouverture als PMS ausschalten"] = "Désactiver Ouverture comme PMS";
+I18N.it["Ouverture als PMS ausschalten"] = "Disattiva Ouverture come PMS";
+I18N.es["Ouverture als PMS ausschalten"] = "Desactivar Ouverture como PMS";
+I18N.pt["Ouverture als PMS ausschalten"] = "Desativar o Ouverture como PMS";
+I18N.tr["Ouverture als PMS ausschalten"] = "Ouverture'ı PMS olarak kapat";
+I18N.ja["Ouverture als PMS ausschalten"] = "OuvertureのPMS機能をオフにする";
+I18N.zh["Ouverture als PMS ausschalten"] = "关闭 Ouverture 的 PMS 功能";
+I18N.ar["Ouverture als PMS ausschalten"] = "إيقاف Ouverture كنظام إدارة فندقي";
+I18N.en["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "Turn off Ouverture as PMS for this hotel? Reservations stay saved; the sections will be hidden.";
+I18N.fr["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "Désactiver Ouverture comme PMS pour cet hôtel ? Les réservations restent enregistrées, les rubriques seront masquées.";
+I18N.it["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "Disattivare Ouverture come PMS per questo hotel? Le prenotazioni restano salvate, le sezioni vengono nascoste.";
+I18N.es["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "¿Desactivar Ouverture como PMS para este hotel? Las reservas se conservan y las secciones se ocultan.";
+I18N.pt["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "Desativar o Ouverture como PMS para este hotel? As reservas ficam guardadas e as secções serão ocultadas.";
+I18N.tr["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "Bu otel için Ouverture PMS kapatılsın mı? Rezervasyonlar kayıtlı kalır, bölümler gizlenir.";
+I18N.ja["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "このホテルでOuvertureのPMS機能をオフにしますか？予約は保存されたまま、各画面は非表示になります。";
+I18N.zh["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "要为此酒店关闭 Ouverture 的 PMS 功能吗？预订会保留，相关页面将被隐藏。";
+I18N.ar["Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."] = "هل تريد إيقاف Ouverture كنظام إدارة فندقي لهذا الفندق؟ تبقى الحجوزات محفوظة وتُخفى الأقسام.";
+
 startI18n(initialUiLanguage());

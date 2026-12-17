@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Ouverture</title>
+<link rel="icon" href="icon-192.png" />
+<style>
+  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#626976; --good:#3F7A5C; --warn:#8A5F14; --bad:#A23B32; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
+  .w { max-width: 600px; margin: 0 auto; padding: 22px 16px 40px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header img { height: 40px; max-width: 120px; object-fit: contain; }
+  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  select, input, textarea { font: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fff; color: var(--ink); width: 100%; min-height: 44px; }
+  select.lang { width: auto; padding: 5px 6px; font-size: 13px; }
+  label.f { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
+  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
+  .sub { color: var(--muted); font-size: 14.5px; margin-bottom: 14px; white-space: pre-wrap; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 10px; }
+  .cat { display: block; width: 100%; text-align: start; background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; cursor: pointer; font: inherit; color: var(--ink); }
+  .cat[aria-pressed="true"] { border: 2px solid var(--ink); }
+  .cat[disabled] { opacity: .55; cursor: default; }
+  .cat b { font-size: 15.5px; } .cat .meta { color: var(--muted); font-size: 13px; margin-top: 2px; } .cat .d { font-size: 13.5px; margin-top: 6px; color: #374151; white-space: pre-wrap; }
+  .cat .p { float: inline-end; font-weight: 700; }
+  .chk { display: flex; gap: 8px; align-items: flex-start; font-size: 14px; margin: 10px 0; } .chk input { width: auto; min-height: 0; margin-top: 3px; }
+  button.main { background: var(--ink); color: #fff; border: none; border-radius: 10px; padding: 13px 18px; font: inherit; font-weight: 700; width: 100%; min-height: 48px; cursor: pointer; margin-top: 16px; }
+  button.main:disabled { opacity: .5; }
+  button.sec { background: #fff; color: var(--bad); border: 1px solid var(--bad); border-radius: 10px; padding: 12px 16px; font: inherit; font-weight: 600; min-height: 44px; cursor: pointer; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
+  .msg { padding: 14px; border-radius: 10px; font-size: 15px; margin-bottom: 12px; }
+  .err { background: #F5E1DE; color: var(--bad); } .ok { background: #E3F0E8; color: var(--good); } .wait { background: #F7EBD3; color: var(--warn); }
+  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
+  dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 14px; font-size: 15px; }
+  dt { color: var(--muted); } dd { margin: 0; font-weight: 600; }
+  footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header><img id="logo" alt="" hidden /><div class="hotel" id="hotel">…</div><select class="lang" id="lang" aria-label="Language"></select></header>
+  <main id="app" aria-live="polite"></main>
+  <footer>Ouverture</footer>
+</div>
+<script src="legal-footer.js"></script>
+<script>
+var API = "https://hpoos-backend-1.onrender.com";
+var LANGS = [["de","Deutsch"],["en","English"],["fr","Français"],["it","Italiano"],["es","Español"],["pt","Português"],["tr","Türkçe"],["ja","日本語"],["zh","中文"],["ar","العربية"]];
+var K = ["title","your","arrival","departure","adults","children","search","nights","perNight","total","available","few","full","noCats","name","email","phone","wishes","terms","request","confirmMail","confirmed","confirmBtn","cancelBtn","cancelAsk","cancelled","cancelNote","ref","stay","room","guests","price","loading","invalid","error","pending","maxGuests","note"];
+var T = {
+  de: ["Zimmer buchen","Ihre Buchung","Anreise","Abreise","Erwachsene","Kinder","Verfügbarkeit prüfen","{n} Nächte","pro Nacht","gesamt","verfügbar","nur noch wenige frei","ausgebucht","Für diesen Zeitraum ist online leider nichts frei. Bitte wenden Sie sich direkt an das Hotel.","Name","E-Mail","Telefon (optional)","Wünsche (optional)","Ich akzeptiere die Buchungsbedingungen.","Unverbindlich anfragen","Fast geschafft: Wir haben Ihnen eine E-Mail geschickt. Bitte bestätigen Sie die Anfrage innerhalb von 45 Minuten über den Link.","Ihre Buchung ist bestätigt.","Buchung bestätigen","Buchung stornieren","Buchung wirklich stornieren?","Die Buchung wurde storniert.","Kostenlos stornierbar bis {d} Tage vor Anreise.","Buchungsnummer","Aufenthalt","Zimmer","Personen","Preis","Lädt…","Dieser Link ist ungültig oder die Online-Buchung ist nicht aktiv.","Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut.","Wartet auf Ihre Bestätigung","bis {a} Erwachsene, {c} Kinder","Hinweis des Hotels"],
+  en: ["Book a room","Your booking","Arrival","Departure","Adults","Children","Check availability","{n} nights","per night","total","available","only a few left","fully booked","Unfortunately nothing is available online for these dates. Please contact the hotel directly.","Name","Email","Phone (optional)","Requests (optional)","I accept the booking terms.","Send request","Almost done: we have sent you an email. Please confirm your request within 45 minutes using the link.","Your booking is confirmed.","Confirm booking","Cancel booking","Really cancel this booking?","The booking has been cancelled.","Free cancellation up to {d} days before arrival.","Booking number","Stay","Room","Guests","Price","Loading…","This link is invalid or online booking is not active.","Something went wrong. Please try again.","Awaiting your confirmation","up to {a} adults, {c} children","Note from the hotel"],
+  fr: ["Réserver une chambre","Votre réservation","Arrivée","Départ","Adultes","Enfants","Vérifier la disponibilité","{n} nuits","par nuit","total","disponible","plus que quelques chambres","complet","Malheureusement, rien n’est disponible en ligne pour ces dates. Veuillez contacter directement l’hôtel.","Nom","E-mail","Téléphone (facultatif)","Souhaits (facultatif)","J’accepte les conditions de réservation.","Envoyer la demande","Presque terminé : nous vous avons envoyé un e-mail. Veuillez confirmer votre demande dans les 45 minutes via le lien.","Votre réservation est confirmée.","Confirmer la réservation","Annuler la réservation","Voulez-vous vraiment annuler cette réservation ?","La réservation a été annulée.","Annulation gratuite jusqu’à {d} jours avant l’arrivée.","Numéro de réservation","Séjour","Chambre","Personnes","Prix","Chargement…","Ce lien n’est pas valide ou la réservation en ligne n’est pas active.","Une erreur s’est produite. Veuillez réessayer.","En attente de votre confirmation","jusqu’à {a} adultes, {c} enfants","Note de l’hôtel"],
+  it: ["Prenota una camera","La tua prenotazione","Arrivo","Partenza","Adulti","Bambini","Verifica disponibilità","{n} notti","a notte","totale","disponibile","solo poche camere libere","al completo","Purtroppo per queste date non c’è disponibilità online. Contatta direttamente l’hotel.","Nome","E-mail","Telefono (facoltativo)","Richieste (facoltativo)","Accetto le condizioni di prenotazione.","Invia richiesta","Quasi fatto: ti abbiamo inviato un’e-mail. Conferma la richiesta entro 45 minuti tramite il link.","La tua prenotazione è confermata.","Conferma prenotazione","Annulla prenotazione","Vuoi davvero annullare la prenotazione?","La prenotazione è stata annullata.","Cancellazione gratuita fino a {d} giorni prima dell’arrivo.","Numero di prenotazione","Soggiorno","Camera","Persone","Prezzo","Caricamento…","Questo link non è valido o la prenotazione online non è attiva.","Qualcosa è andato storto. Riprova.","In attesa della tua conferma","fino a {a} adulti, {c} bambini","Nota dell’hotel"],
+  es: ["Reservar habitación","Tu reserva","Llegada","Salida","Adultos","Niños","Comprobar disponibilidad","{n} noches","por noche","total","disponible","quedan pocas","completo","Lamentablemente no hay disponibilidad online para estas fechas. Ponte en contacto directamente con el hotel.","Nombre","Correo electrónico","Teléfono (opcional)","Peticiones (opcional)","Acepto las condiciones de reserva.","Enviar solicitud","Casi listo: te hemos enviado un correo. Confirma la solicitud en 45 minutos mediante el enlace.","Tu reserva está confirmada.","Confirmar reserva","Cancelar reserva","¿Seguro que quieres cancelar la reserva?","La reserva se ha cancelado.","Cancelación gratuita hasta {d} días antes de la llegada.","Número de reserva","Estancia","Habitación","Personas","Precio","Cargando…","Este enlace no es válido o la reserva online no está activa.","Algo ha salido mal. Inténtalo de nuevo.","Pendiente de tu confirmación","hasta {a} adultos, {c} niños","Nota del hotel"],
+  pt: ["Reservar quarto","A sua reserva","Chegada","Partida","Adultos","Crianças","Ver disponibilidade","{n} noites","por noite","total","disponível","restam poucos","esgotado","Infelizmente não há disponibilidade online para estas datas. Contacte diretamente o hotel.","Nome","E-mail","Telefone (opcional)","Pedidos (opcional)","Aceito as condições de reserva.","Enviar pedido","Quase pronto: enviámos-lhe um e-mail. Confirme o pedido em 45 minutos através do link.","A sua reserva está confirmada.","Confirmar reserva","Cancelar reserva","Quer mesmo cancelar a reserva?","A reserva foi cancelada.","Cancelamento gratuito até {d} dias antes da chegada.","Número da reserva","Estadia","Quarto","Pessoas","Preço","A carregar…","Este link é inválido ou a reserva online não está ativa.","Algo correu mal. Tente novamente.","A aguardar a sua confirmação","até {a} adultos, {c} crianças","Nota do hotel"],
+  tr: ["Oda rezervasyonu","Rezervasyonunuz","Giriş","Çıkış","Yetişkin","Çocuk","Müsaitliği kontrol et","{n} gece","gecelik","toplam","müsait","son birkaç oda","dolu","Bu tarihler için çevrimiçi müsaitlik yok. Lütfen doğrudan otelle iletişime geçin.","Ad Soyad","E-posta","Telefon (isteğe bağlı)","İstekler (isteğe bağlı)","Rezervasyon koşullarını kabul ediyorum.","Talep gönder","Neredeyse bitti: size bir e-posta gönderdik. Lütfen talebinizi 45 dakika içinde bağlantı ile onaylayın.","Rezervasyonunuz onaylandı.","Rezervasyonu onayla","Rezervasyonu iptal et","Rezervasyon gerçekten iptal edilsin mi?","Rezervasyon iptal edildi.","Girişten {d} gün öncesine kadar ücretsiz iptal.","Rezervasyon numarası","Konaklama","Oda","Kişi","Fiyat","Yükleniyor…","Bu bağlantı geçersiz veya çevrimiçi rezervasyon etkin değil.","Bir sorun oluştu. Lütfen tekrar deneyin.","Onayınız bekleniyor","en fazla {a} yetişkin, {c} çocuk","Otelin notu"],
+  ja: ["客室を予約","ご予約","チェックイン","チェックアウト","大人","子ども","空室を確認","{n}泊","1泊あたり","合計","空室あり","残りわずか","満室","この日程はオンラインでご予約いただけません。ホテルへ直接お問い合わせください。","お名前","メールアドレス","電話番号（任意）","ご要望（任意）","予約条件に同意します。","リクエストを送信","あと少しです：メールをお送りしました。45分以内にリンクからリクエストを確定してください。","ご予約が確定しました。","予約を確定","予約をキャンセル","本当に予約をキャンセルしますか？","予約はキャンセルされました。","チェックインの{d}日前まで無料でキャンセルできます。","予約番号","ご滞在","客室","人数","料金","読み込み中…","このリンクは無効か、オンライン予約が有効になっていません。","エラーが発生しました。もう一度お試しください。","確認待ち","大人{a}名・子ども{c}名まで","ホテルからのお知らせ"],
+  zh: ["预订客房","您的预订","入住","退房","成人","儿童","查询空房","{n} 晚","每晚","总计","有房","仅剩少量","已订满","很抱歉，该日期在线已无空房。请直接联系酒店。","姓名","电子邮件","电话（可选）","特殊要求（可选）","我接受预订条款。","发送请求","即将完成：我们已向您发送电子邮件。请在 45 分钟内通过链接确认请求。","您的预订已确认。","确认预订","取消预订","确定要取消预订吗？","预订已取消。","入住前 {d} 天可免费取消。","预订编号","入住期间","客房","人数","价格","加载中…","此链接无效或在线预订未开启。","出现错误，请重试。","等待您确认","最多 {a} 位成人、{c} 位儿童","酒店提示"],
+  ar: ["حجز غرفة","حجزك","الوصول","المغادرة","البالغون","الأطفال","التحقق من التوفر","{n} ليالٍ","لليلة","الإجمالي","متاح","بقي القليل","محجوز بالكامل","للأسف لا يتوفر شيء عبر الإنترنت لهذه التواريخ. يرجى التواصل مع الفندق مباشرة.","الاسم","البريد الإلكتروني","الهاتف (اختياري)","الطلبات (اختياري)","أوافق على شروط الحجز.","إرسال الطلب","اقتربت من الانتهاء: أرسلنا إليك بريدًا إلكترونيًا. يرجى تأكيد طلبك خلال 45 دقيقة عبر الرابط.","تم تأكيد حجزك.","تأكيد الحجز","إلغاء الحجز","هل تريد فعلًا إلغاء الحجز؟","تم إلغاء الحجز.","الإلغاء مجاني حتى {d} أيام قبل الوصول.","رقم الحجز","الإقامة","الغرفة","الأشخاص","السعر","جارٍ التحميل…","هذا الرابط غير صالح أو أن الحجز عبر الإنترنت غير مفعّل.","حدث خطأ. يرجى المحاولة مرة أخرى.","بانتظار تأكيدك","حتى {a} بالغين و{c} أطفال","ملاحظة من الفندق"]
+};
+var $ = function (id) { return document.getElementById(id); };
+var Q = new URLSearchParams(location.search), token = Q.get("h"), manage = Q.get("m"), demo = Q.get("demo") === "1";
+var lang = (function () { try { var s = localStorage.getItem("ouv_guest_lang"); if (T[s]) return s; } catch (e) {} var n = (navigator.language || "en").slice(0, 2).toLowerCase(); return T[n] ? n : "en"; })();
+function t(k, v) { var i = K.indexOf(k), L = T[lang] || T.en, s = L[i] != null ? L[i] : T.en[i]; return String(s || "").replace(/\{(\w+)\}/g, function (_, x) { return v && v[x] != null ? v[x] : ""; }); }
+function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+LANGS.forEach(function (l) { var o = document.createElement("option"); o.value = l[0]; o.textContent = l[1]; $("lang").appendChild(o); });
+$("lang").value = lang;
+$("lang").onchange = function () { readForm(); lang = this.value; try { localStorage.setItem("ouv_guest_lang", lang); } catch (e) {} render(); };
+function addDays(iso, n) { var d = new Date(iso + "T12:00:00Z"); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function fmtDay(iso, opt) { try { return new Intl.DateTimeFormat(lang === "en" ? "en-GB" : lang, Object.assign({ timeZone: "UTC" }, opt || { weekday: "short", day: "numeric", month: "short", year: "numeric" })).format(new Date(iso + "T12:00:00Z")); } catch (e) { return iso; } }
+function money(n, cur) { var c = cur || (state.info && state.info.currency) || "EUR"; try { return new Intl.NumberFormat(lang === "en" ? "en-GB" : lang, { style: "currency", currency: c }).format(n); } catch (e) { return n + " " + c; } }
+function brand(h) {
+  $("hotel").textContent = h.name || "";
+  if (h.logo && /^data:image\/(png|jpeg|webp|svg\+xml);/.test(h.logo)) { $("logo").src = h.logo; $("logo").hidden = false; }
+  if (h.color && /^#[0-9a-fA-F]{3,8}$/.test(h.color)) document.documentElement.style.setProperty("--ink", h.color);
+}
+function call(method, path, body) {
+  return fetch(API + path, { method: method, headers: { "Content-Type": "application/json", "Accept-Language": lang }, body: body ? JSON.stringify(body) : undefined })
+    .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(r.status === 404 ? t("invalid") : j.error || t("error")); return j; }); });
+}
+var base = function () { return "/api/public/rooms/" + encodeURIComponent(token || ""); };
+// Demo (Website/Präsentation): feste Beispieldaten, nichts wird gesendet
+var DEMO_INFO = { hotel: { name: "Beispielhotel Alpenblick" }, currency: "EUR", min_nights: 1, max_nights: 14, max_days: 365, lead_days: 0, cancel_days: 3, terms: "Check-in ab 15 Uhr, Check-out bis 11 Uhr. Haustiere auf Anfrage.", note: "", today: new Date().toISOString().slice(0, 10) };
+var DEMO_CATS = [
+  { id: "c1", name: "Einzelzimmer", description: "18 m², Bergblick, Regendusche", max_adults: 1, max_children: 0, price_night: 109 },
+  { id: "c2", name: "Doppelzimmer", description: "24 m², Balkon, Regendusche", max_adults: 2, max_children: 1, price_night: 159 },
+  { id: "c3", name: "Doppelzimmer Superior", description: "30 m², Balkon mit Südblick, Sitzecke", max_adults: 2, max_children: 2, price_night: 199 },
+  { id: "c4", name: "Junior Suite", description: "42 m², eigener Wohnbereich, Badewanne", max_adults: 3, max_children: 2, price_night: 289 } ];
+var state = { info: null, error: null, arrival: null, departure: null, adults: 2, children: 0, result: null, cat: null, form: { name: "", email: "", phone: "", wishes: "", terms: false }, done: null, busy: false, man: null };
+function readForm() {
+  var g = function (id) { var e = $(id); return e ? e.value : null; };
+  if ($("arr")) { state.arrival = g("arr"); state.departure = g("dep"); state.adults = +g("ad") || 1; state.children = +g("ch") || 0; }
+  if ($("nm")) { state.form = { name: g("nm"), email: g("em"), phone: g("ph"), wishes: g("wi"), terms: $("tc") ? $("tc").checked : false }; }
+}
+function search() {
+  readForm(); state.result = null; state.cat = null; state.error = null; state.busy = true; render();
+  var n = Math.round((Date.parse(state.departure) - Date.parse(state.arrival)) / 86400000);
+  var p = demo ? Promise.resolve({ nights: n, categories: DEMO_CATS.filter(function (c) { return c.max_adults >= state.adults && c.max_children >= state.children; }).map(function (c, i) { return Object.assign({}, c, { price_total: c.price_night * n, available: i !== 0 || n < 5, few: i === 3 }); }) })
+    : call("GET", base() + "?arrival=" + state.arrival + "&departure=" + state.departure + "&adults=" + state.adults + "&children=" + state.children);
+  p.then(function (r) { state.result = r; state.busy = false; render(); }).catch(function (e) { state.error = e.message; state.busy = false; render(); });
+}
+function send() {
+  readForm(); state.error = null; state.busy = true; render();
+  var body = { arrival: state.arrival, departure: state.departure, adults: state.adults, children: state.children, category_id: state.cat.id, guest_name: state.form.name, email: state.form.email, phone: state.form.phone, wishes: state.form.wishes, terms_ok: !!state.form.terms, lang: lang, website: $("hp") ? $("hp").value : "" };
+  var p = demo ? Promise.resolve({ ok: true, status: "angefragt", ref: "R-2026-000123" }) : call("POST", base(), body);
+  p.then(function (r) { state.done = r; state.busy = false; render(); }).catch(function (e) { state.error = e.message; state.busy = false; render(); });
+}
+function render() {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
+  var hn = $("hotel").textContent; document.title = (hn && hn !== "…" ? hn + " · " : "") + t(manage ? "your" : "title");
+  var a = $("app");
+  if (manage) return renderManage(a);
+  if (state.error && !state.info) { a.innerHTML = '<div class="msg err" role="alert">' + esc(state.error) + "</div>"; return; }
+  if (!state.info) { a.innerHTML = '<div class="sub">' + esc(t("loading")) + "</div>"; return; }
+  var i = state.info, h = "<h1>" + esc(t("title")) + "</h1>";
+  if (state.done) {
+    h += '<div class="msg wait" role="status">' + esc(t("confirmMail")) + "</div>"
+      + '<div class="box"><dl><dt>' + esc(t("ref")) + "</dt><dd>" + esc(state.done.ref || "") + "</dd><dt>" + esc(t("stay")) + "</dt><dd>" + esc(fmtDay(state.arrival)) + " – " + esc(fmtDay(state.departure)) + "</dd><dt>" + esc(t("room")) + "</dt><dd>" + esc(state.cat.name) + "</dd>"
+      + (state.cat.price_total != null ? "<dt>" + esc(t("price")) + "</dt><dd>" + esc(money(state.cat.price_total)) + "</dd>" : "") + "</dl></div>";
+    a.innerHTML = h; return;
+  }
+  if (i.note) h += '<div class="box"><div class="note" style="margin:0 0 4px">' + esc(t("note")) + '</div><div class="sub" style="margin:0">' + esc(i.note) + "</div></div>";
+  var minA = addDays(i.today, i.lead_days || 0), maxA = addDays(i.today, i.max_days || 365);
+  var arr = state.arrival || minA, dep = state.departure && state.departure > arr ? state.departure : addDays(arr, Math.max(1, i.min_nights || 1));
+  h += '<div class="grid"><div><label class="f" for="arr">' + esc(t("arrival")) + '</label><input type="date" id="arr" min="' + minA + '" max="' + maxA + '" value="' + arr + '" /></div>'
+    + '<div><label class="f" for="dep">' + esc(t("departure")) + '</label><input type="date" id="dep" min="' + addDays(arr, i.min_nights || 1) + '" max="' + addDays(arr, i.max_nights || 14) + '" value="' + dep + '" /></div>'
+    + '<div><label class="f" for="ad">' + esc(t("adults")) + '</label><select id="ad">' + [1, 2, 3, 4, 5, 6].map(function (n) { return "<option" + (n === state.adults ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select></div>"
+    + '<div><label class="f" for="ch">' + esc(t("children")) + '</label><select id="ch">' + [0, 1, 2, 3, 4].map(function (n) { return "<option" + (n === state.children ? " selected" : "") + ">" + n + "</option>"; }).join("") + "</select></div></div>"
+    + '<button class="main" id="go"' + (state.busy ? " disabled" : "") + ">" + esc(t("search")) + "</button>";
+  if (state.error) h += '<div class="msg err" role="alert" style="margin-top:12px">' + esc(state.error) + "</div>";
+  var r = state.result;
+  if (r) {
+    h += '<div class="sub" style="margin-top:16px">' + esc(t("nights", { n: r.nights })) + "</div>";
+    var cats = r.categories || [];
+    if (!cats.some(function (c) { return c.available; })) h += '<div class="msg wait">' + esc(t("noCats")) + "</div>";
+    cats.forEach(function (c) {
+      h += '<button class="cat" data-cat="' + esc(c.id) + '" aria-pressed="' + (state.cat && state.cat.id === c.id) + '"' + (c.available ? "" : " disabled") + ">"
+        + (c.price_total != null ? '<span class="p">' + esc(money(c.price_total)) + "</span>" : "") + "<b>" + esc(c.name) + "</b>"
+        + '<div class="meta">' + esc(t("maxGuests", { a: c.max_adults, c: c.max_children })) + (c.price_night != null ? " · " + esc(money(c.price_night)) + " " + esc(t("perNight")) : "") + " · "
+        + esc(c.available ? (c.few ? t("few") : t("available")) : t("full")) + "</div>" + (c.description ? '<div class="d">' + esc(c.description) + "</div>" : "") + "</button>";
+    });
+  }
+  if (state.cat) {
+    var f = state.form;
+    h += '<div class="box" style="margin-top:8px"><label class="f" for="nm">' + esc(t("name")) + '</label><input id="nm" autocomplete="name" value="' + esc(f.name) + '" />'
+      + '<label class="f" for="em">' + esc(t("email")) + '</label><input id="em" type="email" autocomplete="email" value="' + esc(f.email) + '" />'
+      + '<label class="f" for="ph">' + esc(t("phone")) + '</label><input id="ph" type="tel" autocomplete="tel" value="' + esc(f.phone) + '" />'
+      + '<label class="f" for="wi">' + esc(t("wishes")) + '</label><textarea id="wi" rows="2">' + esc(f.wishes) + "</textarea>"
+      + '<input class="hp" id="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />'
+      + (i.terms ? '<div class="sub" style="margin-top:12px">' + esc(i.terms) + '</div><label class="chk"><input type="checkbox" id="tc"' + (f.terms ? " checked" : "") + " /> " + esc(t("terms")) + "</label>" : "")
+      + (i.cancel_days != null ? '<div class="note">' + esc(t("cancelNote", { d: i.cancel_days })) + "</div>" : "")
+      + '<button class="main" id="send"' + (state.busy ? " disabled" : "") + ">" + esc(t("request")) + "</button></div>";
+  }
+  a.innerHTML = h;
+  $("go").onclick = search;
+  $("arr").onchange = function () { readForm(); if (state.departure <= state.arrival) state.departure = addDays(state.arrival, i.min_nights || 1); state.result = null; state.cat = null; render(); };
+  [].forEach.call(a.querySelectorAll(".cat"), function (b) { b.onclick = function () { readForm(); state.cat = (r.categories || []).find(function (c) { return c.id === b.getAttribute("data-cat"); }); render(); var n = $("nm"); if (n) n.focus(); }; });
+  if ($("send")) $("send").onclick = send;
+}
+function renderManage(a) {
+  var m = state.man;
+  if (state.error && !m) { a.innerHTML = '<div class="msg err" role="alert">' + esc(state.error) + "</div>"; return; }
+  if (!m) { a.innerHTML = '<div class="sub">' + esc(t("loading")) + "</div>"; return; }
+  var st = m.status === "bestätigt" ? '<div class="msg ok" role="status">' + esc(t("confirmed")) + "</div>" : m.status === "storniert" ? '<div class="msg err" role="status">' + esc(t("cancelled")) + "</div>" : m.status === "angefragt" ? '<div class="msg wait" role="status">' + esc(t("pending")) + "</div>" : "";
+  var h = "<h1>" + esc(t("your")) + "</h1>" + st + (state.error ? '<div class="msg err" role="alert">' + esc(state.error) + "</div>" : "")
+    + '<div class="box"><dl><dt>' + esc(t("ref")) + "</dt><dd>" + esc(m.ref) + "</dd><dt>" + esc(t("stay")) + "</dt><dd>" + esc(fmtDay(m.arrival)) + " – " + esc(fmtDay(m.departure)) + " (" + esc(t("nights", { n: m.nights })) + ")</dd>"
+    + "<dt>" + esc(t("room")) + "</dt><dd>" + esc(m.category) + "</dd><dt>" + esc(t("guests")) + "</dt><dd>" + (m.adults + (m.children || 0)) + "</dd>"
+    + (m.price_total != null ? "<dt>" + esc(t("price")) + "</dt><dd>" + esc(money(m.price_total, m.currency)) + "</dd>" : "") + "</dl></div>";
+  if (m.needs_confirm) h += '<button class="main" id="conf">' + esc(t("confirmBtn")) + "</button>";
+  if (m.can_cancel) h += '<div style="margin-top:14px"><button class="sec" id="canc">' + esc(t("cancelBtn")) + "</button>" + (m.cancel_days != null ? '<div class="note">' + esc(t("cancelNote", { d: m.cancel_days })) + "</div>" : "") + "</div>";
+  a.innerHTML = h;
+  var mp = "/api/public/rooms/manage/" + encodeURIComponent(manage);
+  if ($("conf")) $("conf").onclick = function () { this.disabled = true; call("POST", mp + "/confirm").then(loadManage).catch(function (e) { state.error = e.message; render(); }); };
+  if ($("canc")) $("canc").onclick = function () { if (!confirm(t("cancelAsk"))) return; call("DELETE", mp).then(loadManage).catch(function (e) { state.error = e.message; render(); }); };
+}
+function loadManage() {
+  if (demo) { state.man = { ref: "R-2026-000123", status: "angefragt", arrival: addDays(new Date().toISOString().slice(0, 10), 14), departure: addDays(new Date().toISOString().slice(0, 10), 17), nights: 3, adults: 2, children: 0, category: "Doppelzimmer", price_total: 477, currency: "EUR", cancel_days: 3, needs_confirm: true, can_cancel: true }; brand(DEMO_INFO.hotel); render(); return; }
+  call("GET", "/api/public/rooms/manage/" + encodeURIComponent(manage)).then(function (m) { state.man = m; state.error = null; brand(m.hotel || {}); render(); }).catch(function (e) { state.error = e.message; render(); });
+}
+if (manage) loadManage();
+else if (demo) { state.info = DEMO_INFO; brand(DEMO_INFO.hotel); render(); }
+else if (!token) { state.error = t("invalid"); render(); }
+else call("GET", base()).then(function (i) { state.info = i; brand(i.hotel || {}); render(); }).catch(function (e) { state.error = e.message; render(); });
+render();
+</script>
+</body>
+</html>

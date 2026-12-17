@@ -286,7 +286,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
   const [cats,setCats] = useState(null); const [rooms,setRooms] = useState([]); const [err,setErr] = useState(""); const [msg,setMsg] = useState("");
   const [form,setForm] = useState(null); const [pick,setPick] = useState({});
   const lead = pmsLead(role, myDepts), money = moneyOf(hotel);
-  const load = useCallback(()=>{ api("/api/hotels/"+hotel.id+"/pms/grid?days=1").then(r=>{ setCats(r.categories); setRooms(r.rooms); setErr(""); }).catch(e=>setErr(e.message)); },[api, hotel.id]);
+  const load = useCallback(()=>{ Promise.all([api("/api/hotels/"+hotel.id+"/room-categories"), api("/api/hotels/"+hotel.id+"/pms/grid?days=1")]).then(([c,r])=>{ setCats(c); setRooms(r.rooms); setErr(""); }).catch(e=>setErr(e.message)); },[api, hotel.id]);
   useEffect(()=>{ if(hotel.pms_mode==="intern") load(); },[load, hotel.pms_mode]);
   const save = async () => {
     setErr(""); setMsg("");
@@ -316,6 +316,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
         </div>
         <Field label={tf("Beschreibung")}><textarea className="input" rows={2} value={form.description||""} onChange={e=>setForm({...form,description:e.target.value})} /></Field>
         <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,marginBottom:10}}><input type="checkbox" checked={form.active!==false} onChange={e=>setForm({...form,active:e.target.checked})} /> {tf("Aktiv (für neue Reservierungen wählbar)")}</label>
+        <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,marginBottom:10}}><input type="checkbox" checked={!!form.online} onChange={e=>setForm({...form,online:e.target.checked})} /> {tf("Online buchbar (Website)")}</label>
         <div style={{display:"flex",gap:8}}><button className="btn-primary" disabled={!String(form.name||"").trim()} onClick={save}>{tf("Speichern")}</button><button style={smallBtn} onClick={()=>setForm(null)}>{tf("Abbrechen")}</button></div>
       </Card>}
       {cats && !cats.length && !form && <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:12}}>{tf("Noch keine Kategorien. Lege z. B. Einzelzimmer, Doppelzimmer und Suite an und ordne dann die Zimmer zu.")}</div>}
@@ -324,7 +325,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
           <caption className="sr-only">{tf("Zimmerkategorien")}</caption>
           <thead><tr style={{background:PAPER}}>{["Kategorie","Zimmer","Belegung","Richtpreis",""].map(h=><th key={h} scope="col" style={{padding:"8px 10px",textAlign:"start",fontWeight:600}}>{h ? tf(h) : <span className="sr-only">{tf("Aktionen")}</span>}</th>)}</tr></thead>
           <tbody>{cats.map(c=><tr key={c.id} style={{borderTop:`1px solid ${BORDER}`,opacity:c.active===false?0.55:1}}>
-            <td style={{padding:"8px 10px"}}><b data-no-i18n="">{c.name}</b>{c.code ? <span style={{color:INK_MUTED}} data-no-i18n=""> · {c.code}</span> : null}</td>
+            <td style={{padding:"8px 10px"}}><b data-no-i18n="">{c.name}</b>{c.code ? <span style={{color:INK_MUTED}} data-no-i18n=""> · {c.code}</span> : null}{c.online ? <> <Pill color={GOOD_TEXT} bg={GOOD_SOFT}>{tf("online")}</Pill></> : null}</td>
             <td style={{padding:"8px 10px"}}>{count(c.id)}</td>
             <td style={{padding:"8px 10px"}}>{tf("bis {0} Erw.", c.max_adults)}{c.max_children ? " + "+tf("{0} Kinder", c.max_children) : ""}</td>
             <td style={{padding:"8px 10px"}}>{c.base_price!=null ? money(c.base_price) : "–"}</td>
@@ -332,6 +333,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
           </tr>)}</tbody>
         </table>
       </Card>}
+      <PmsOnlineBookingCard hotel={hotel} api={api} cats={cats||[]} />
       {role==="admin" && <div style={{marginTop:18,fontSize:13,color:INK_MUTED}}>
         <button style={{...linkBtn,color:BAD,paddingInlineStart:0}} onClick={async()=>{ if(!window.confirm(tf("Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."))) return;
           try { const r = await api("/api/hotels/"+hotel.id+"/pms-mode","PUT",{mode:"extern"}); onHotel && onHotel({...hotel, pms_mode:r.pms_mode}); } catch(e){ setErr(e.message); } }}>{tf("Ouverture als PMS ausschalten")}</button>
@@ -351,5 +353,44 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
         </div>
       </Card>}
     </PmsGate>
+  );
+}
+
+// Online-Zimmerbuchung (zimmer.html): Einstellungen für die Leitung der Rezeption
+function PmsOnlineBookingCard({hotel, api, cats}){
+  const [s,setS] = useState(null); const [msg,setMsg] = useState(null);
+  useEffect(()=>{ api("/api/hotels/"+hotel.id+"/room-booking-settings").then(setS).catch(e=>setMsg({ok:false,text:e.message})); },[api, hotel.id]);
+  if(!s) return msg ? <ErrorText>{msg.text}</ErrorText> : null;
+  const set = (k,v) => setS({...s,[k]:v});
+  const save = async () => { setMsg(null); try { setS(await api("/api/hotels/"+hotel.id+"/room-booking-settings","PUT",s)); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
+  const link = s.token ? location.origin + location.pathname.replace(/[^/]*$/,"") + (/[?&]demo/.test(location.search) ? "zimmer.html?demo=1" : "zimmer.html?h=" + s.token) : "";
+  const online = cats.filter(c=>c.online && c.active!==false).length;
+  return (
+    <Card style={{marginTop:14}}>
+      <div style={{fontWeight:600,marginBottom:4}}>{tf("Online-Zimmerbuchung")}</div>
+      <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}}>{tf("Gäste fragen auf deiner Website ein Zimmer an und bestätigen per E-Mail-Link. Die Reservierung erscheint danach als „Bestätigt“ im Belegungsplan, das Zimmer teilst du zu. Buchbar sind Kategorien mit „Online buchbar“ und Richtpreis.")}</div>
+      {!s.can_edit && <div style={{fontSize:13,color:INK_MUTED}}>{s.enabled ? tf("Online-Buchung ist eingeschaltet.") : tf("Online-Buchung ist ausgeschaltet.")} {tf("Einstellungen ändert die Leitung der Rezeption.")}</div>}
+      {s.can_edit && <>
+        <label style={{display:"flex",gap:8,alignItems:"center",fontSize:14,marginBottom:8}}><input type="checkbox" checked={!!s.enabled} onChange={e=>set("enabled",e.target.checked)} /> {tf("Online-Zimmerbuchung einschalten")}</label>
+        {s.enabled && !online && <div style={{fontSize:13,color:WARN_TEXT,marginBottom:8}}>{tf("Noch keine Kategorie ist online buchbar – bitte oben bei einer Kategorie „Online buchbar“ anhaken.")}</div>}
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:"0 12px"}}>
+          <Field label={tf("Mindestaufenthalt (Nächte)")}><input className="input" type="number" min="1" max="30" value={s.min_nights} onChange={e=>set("min_nights",e.target.value)} /></Field>
+          <Field label={tf("Höchstens Nächte online")}><input className="input" type="number" min="1" max="60" value={s.max_nights} onChange={e=>set("max_nights",e.target.value)} /></Field>
+          <Field label={tf("Buchbar bis Tage im Voraus")}><input className="input" type="number" min="7" max="730" value={s.max_days} onChange={e=>set("max_days",e.target.value)} /></Field>
+          <Field label={tf("Vorlauf (Tage)")}><input className="input" type="number" min="0" max="30" value={s.lead_days} onChange={e=>set("lead_days",e.target.value)} /></Field>
+          <Field label={tf("Kostenlos stornierbar bis Tage vor Anreise")}><input className="input" type="number" min="0" max="60" value={s.cancel_days} onChange={e=>set("cancel_days",e.target.value)} /></Field>
+        </div>
+        <Field label={tf("Buchungsbedingungen (Gäste bestätigen sie)")}><textarea className="input" rows={3} value={s.terms||""} onChange={e=>set("terms",e.target.value)} placeholder={tf("z. B. Check-in ab 15 Uhr, Check-out bis 11 Uhr. Haustiere auf Anfrage.")} /></Field>
+        <Field label={tf("Hinweis auf der Buchungsseite (optional)")}><input className="input" value={s.note||""} onChange={e=>set("note",e.target.value)} /></Field>
+        <button className="btn-primary" onClick={save}>{tf("Speichern")}</button>
+      </>}
+      {msg && <div style={{fontSize:13,marginTop:8,color:msg.ok?GOOD_TEXT:BAD}}>{msg.text}</div>}
+      {s.enabled && link && <div style={{marginTop:12,fontSize:13}}>
+        <div style={{color:INK_MUTED,marginBottom:4}}>{tf("Link für deine Website (Button „Zimmer buchen“):")}</div>
+        <div style={{display:"flex",gap:6,alignItems:"center",flexWrap:"wrap"}}><code style={{background:PAPER,padding:"6px 8px",borderRadius:6,wordBreak:"break-all",flex:"1 1 260px"}} data-no-i18n="">{link}</code>
+          <button style={smallBtn} onClick={()=>{ try { navigator.clipboard.writeText(link); setMsg({ok:true,text:tf("Link kopiert.")}); } catch(e){} }}>{tf("Kopieren")}</button>
+          <a style={smallBtn} href={link} target="_blank" rel="noopener noreferrer">{tf("Ansehen")}</a></div>
+      </div>}
+    </Card>
   );
 }

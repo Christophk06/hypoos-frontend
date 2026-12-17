@@ -3272,6 +3272,21 @@
       if (pmsNights(b.date_from, b.date_to) > 366) return pmsBad("Höchstens ein Jahr je Sperre.");
       var pbn = { id: nid("rb"), hotel_id: D.hotel.id, room_id: b.room_id, date_from: b.date_from, date_to: b.date_to, reason: pmsTxt(b.reason, 200), created_at: new Date().toISOString() }; PMS.blocks.push(pbn); return ok(pbn); }
     if ((mm = p.match(/^\/api\/room-blocks\/([^/]+)$/)) && m === "DELETE") { if (!byId(PMS.blocks, mm[1])) return pmsW ? ok({ ok: true }) : deny(PMS_DENIED); if (!pmsW) return deny(PMS_DENIED); remove(PMS.blocks, mm[1]); return ok({ ok: true }); }
+    if (p === H + "/pms/overnights") {
+      var oy = Number(q.get("year")) || new Date().getFullYear(), om = {};
+      for (var mi = 1; mi <= 12; mi++) om[oy + "-" + String(mi).padStart(2, "0")] = { stays: 0, children: 0, guests: 0 };
+      PMS.res.forEach(function (r) { if (r.status !== "eingecheckt" && r.status !== "ausgecheckt") return; var per = (r.adults || 0) + (r.children || 0);
+        for (var dd = r.arrival; dd < r.departure; dd = add(dd, 1)) { var kk = dd.slice(0, 7); if (om[kk]) { om[kk].stays += per; om[kk].children += r.children || 0; } }
+        if (om[r.arrival.slice(0, 7)]) om[r.arrival.slice(0, 7)].guests += per; });
+      return ok({ year: oy, pms_mode: D.hotel.pms_mode, months: om }); }
+    // Paket 052: Online-Zimmerbuchung (Einstellungen; die Gästeseite zimmer.html hat einen eigenen Demo-Modus)
+    if (p === H + "/room-booking-settings") {
+      PMS.rb = PMS.rb || { enabled: true, min_nights: 1, max_nights: 14, max_days: 365, lead_days: 0, cancel_days: 3, terms: "Check-in ab 15 Uhr, Check-out bis 11 Uhr. Haustiere auf Anfrage.", note: null };
+      var rbLead = ROLE === "admin";
+      if (m === "PUT") { if (!rbLead) return deny("Die Online-Zimmerbuchung stellt die Leitung der Rezeption bzw. die Hotelleitung ein.");
+        var ri = function (v, lo, hi, d) { var n = Math.round(Number(v)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
+        PMS.rb = { enabled: !!b.enabled, min_nights: ri(b.min_nights, 1, 30, 1), max_nights: ri(b.max_nights, 1, 60, 14), max_days: ri(b.max_days, 7, 730, 365), lead_days: ri(b.lead_days, 0, 30, 0), cancel_days: ri(b.cancel_days, 0, 60, 3), terms: s200(b.terms, 2000) || null, note: s200(b.note, 500) || null }; }
+      return ok(Object.assign({}, PMS.rb, { token: rbLead ? "demo" : null, can_edit: rbLead })); }
     if (p === H + "/pms-mode" && m === "PUT") {
       if (!pmsW) return deny("Nur die Hotelleitung kann das PMS umstellen.");
       D.hotel.pms_mode = b.mode === "intern" ? "intern" : "extern"; return ok({ id: D.hotel.id, pms_mode: D.hotel.pms_mode }); }

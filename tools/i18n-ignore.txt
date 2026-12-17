@@ -287,6 +287,8 @@ youtu.be
 youtube-nocookie.com
 youtube.com
 zh-CN
+zimmer.html?demo=1
+zimmer.html?h=
 zuständig
 { "date": "2026-10-24", "outlet": "Restaurant", "net": 3120.50, "gross": 3577.80, "tax": 457.30, "cash": 812.00, "card": 2765.80, "covers": 96 }
 {notes}

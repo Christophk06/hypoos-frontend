@@ -354,11 +354,17 @@ function TourismTaxView({hotel, api, onHotel}){
   const [rate,setRate] = useState(String((hotel.tourism_tax && hotel.tourism_tax.rate_per_night) || ""));
   const load = useCallback(()=>api("/api/hotels/"+hotel.id+"/tourism-tax?year="+year).then(setData).catch(e=>setMsg({ok:false,text:e.message})),[hotel.id, year]);
   useEffect(()=>{ load(); },[load]);
+  // Paket 052: mit Ouverture als PMS Nächtigungen aus den Reservierungen vorschlagen
+  const pms = hotel.pms_mode==="intern";
+  const [sug,setSug] = useState(null); const [ver,setVer] = useState(0);
+  useEffect(()=>{ if(pms) api("/api/hotels/"+hotel.id+"/pms/overnights?year="+year).then(x=>setSug(x.months)).catch(()=>setSug(null)); },[api, hotel.id, year, pms]);
   const r = Number(String(rate).replace(",",".")) || 0;
   const cur = hotel.currency || "EUR";
   const money = (n) => Number(n||0).toLocaleString(UI_LOCALE,{style:"currency",currency:cur});
   const row = (m) => (data && data.months.find(x=>x.month.slice(0,7)===m)) || {overnight_stays:0, exempt_stays:0};
   const months = Array.from({length:12},(_,i)=>year+"-"+String(i+1).padStart(2,"0"));
+  const takeOver = async (m) => { const x = sug && sug[m]; if(!x) return;
+    try { await api("/api/hotels/"+hotel.id+"/tourism-tax","PUT",{month:m, overnight_stays:x.stays, exempt_stays:Math.min(row(m).exempt_stays||0, x.stays)}); await load(); setVer(v=>v+1); setMsg({ok:true,text:tf("Nächtigungen übernommen. Befreiungen (z. B. Kinder) bitte selbst eintragen.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
   const saveMonth = async (m, k, v) => { const cur = row(m); const body = {month:m, overnight_stays:cur.overnight_stays, exempt_stays:cur.exempt_stays, [k]: Math.max(0, parseInt(v,10)||0)};
     try { await api("/api/hotels/"+hotel.id+"/tourism-tax","PUT",body); load(); } catch(e){ setMsg({ok:false,text:e.message}); } };
   const saveRate = async () => { try { onHotel(await api("/api/hotels/"+hotel.id,"PATCH",{tourism_tax:{...(hotel.tourism_tax||{}), rate_per_night:r}})); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
@@ -373,16 +379,19 @@ function TourismTaxView({hotel, api, onHotel}){
         <Field label={tf("Jahr")}><select className="input" value={year} onChange={e=>setYear(Number(e.target.value))}>{[year-1, year, year+1].map(y=><option key={y} value={y}>{y}</option>)}</select></Field>
       </Card>
       <Card style={{padding:0,overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13.5,minWidth:520}}>
-        <thead><tr style={{color:INK_MUTED,fontSize:12}}><th style={{textAlign:"start",padding:10}}>{tf("Monat")}</th><th>{tf("Nächtigungen")}</th><th>{tf("davon befreit")}</th><th>{tf("Abgabepflichtig")}</th><th style={{textAlign:"end",paddingInlineEnd:10}}>{tf("Betrag")}</th></tr></thead>
+        <thead><tr style={{color:INK_MUTED,fontSize:12}}><th style={{textAlign:"start",padding:10}}>{tf("Monat")}</th><th>{tf("Nächtigungen")}</th>{pms && <th>{tf("laut Reservierungen")}</th>}<th>{tf("davon befreit")}</th><th>{tf("Abgabepflichtig")}</th><th style={{textAlign:"end",paddingInlineEnd:10}}>{tf("Betrag")}</th></tr></thead>
         <tbody>{months.map(m=>{ const x = row(m), due = Math.max(0, x.overnight_stays - x.exempt_stays); return (
-          <tr key={m+(data?data.months.length:0)} style={{borderTop:`1px solid ${BORDER}`}}>
+          <tr key={m+(data?data.months.length:0)+"-"+ver} style={{borderTop:`1px solid ${BORDER}`}}>
             <td style={{padding:10}}>{new Date(m+"-01T12:00:00Z").toLocaleDateString(UI_LOCALE,{month:"long"})}</td>
             <td style={{textAlign:"center"}}><input className="input" style={{width:90}} inputMode="numeric" defaultValue={x.overnight_stays||""} onBlur={e=>saveMonth(m,"overnight_stays",e.target.value)} aria-label={tf("Nächtigungen")} /></td>
+            {pms && <td style={{textAlign:"center",fontSize:13}}>{sug && sug[m] && sug[m].stays ? <>
+              <span title={tf("davon Kinder: {0}", sug[m].children)}>{sug[m].stays}</span>
+              {sug[m].stays!==x.overnight_stays && <button style={{...linkBtn,marginInlineStart:4}} onClick={()=>takeOver(m)}>{tf("übernehmen")}</button>}</> : <span style={{color:INK_MUTED}}>–</span>}</td>}
             <td style={{textAlign:"center"}}><input className="input" style={{width:90}} inputMode="numeric" defaultValue={x.exempt_stays||""} onBlur={e=>saveMonth(m,"exempt_stays",e.target.value)} aria-label={tf("davon befreit")} /></td>
             <td style={{textAlign:"center"}}>{due}</td>
             <td style={{textAlign:"end",paddingInlineEnd:10}}>{r ? money(due*r) : "–"}</td>
           </tr>); })}
-          <tr style={{borderTop:`2px solid ${INK}`,fontWeight:700}}><td style={{padding:10}}>{tf("Summe")}</td><td></td><td></td><td style={{textAlign:"center"}}>{total}</td><td style={{textAlign:"end",paddingInlineEnd:10}}>{r ? money(total*r) : "–"}</td></tr>
+          <tr style={{borderTop:`2px solid ${INK}`,fontWeight:700}}><td style={{padding:10}}>{tf("Summe")}</td><td></td>{pms && <td></td>}<td></td><td style={{textAlign:"center"}}>{total}</td><td style={{textAlign:"end",paddingInlineEnd:10}}>{r ? money(total*r) : "–"}</td></tr>
         </tbody></table></Card>
     </div>
   );

@@ -20,6 +20,8 @@ function monthCloseHtml(d, hotel, nameOf){
       + '<tr class="g"><td>'+fsT("Saldo im Monat")+'</td><td class="r">'+fsEsc(money(d.cash.total_in - d.cash.total_out))+'</td></tr></tbody></table>' : '<div style="font-size:11px;color:#6B7280">'+fsT("Keine Einträge in diesem Monat.")+'</div>');
   h += '<h3 style="font-size:13px;margin:14px 0 4px">'+fsT("Ortstaxe")+'</h3>'
     + (d.tourism_tax ? '<table class="t"><tbody><tr><td>'+fsT("Nächtigungen")+'</td><td class="r">'+d.tourism_tax.stays+'</td></tr><tr><td>'+fsT("davon befreit")+'</td><td class="r">'+d.tourism_tax.exempt+'</td></tr>'
+      + (d.tourism_tax.parts||[]).filter(p=>p.kind==="prozent" && p.base_net!=null).map(p=>'<tr><td>'+fsT("Nächtigungsentgelt netto")+' ('+fsEsc(ctPct(p.value))+')</td><td class="r">'+fsEsc(money(p.base_net))+'</td></tr>').join("")
+      + (d.tourism_tax.amount==null ? '<tr><td colspan="2">'+fsT("Betrag nicht berechenbar: Satz oder Nächtigungsentgelt fehlt.")+'</td></tr>' : '')
       + (d.tourism_tax.amount!=null ? '<tr class="g"><td>'+fsT("Betrag")+'</td><td class="r">'+fsEsc(money(d.tourism_tax.amount))+'</td></tr>' : '')+'</tbody></table>'
       : '<div style="font-size:11px;color:#6B7280">'+fsT("Für diesen Monat noch nicht erfasst.")+'</div>');
   h += '<div style="font-size:10px;color:#6B7280;margin-top:10px">'+fsT("Stunden = gestempelte Zeit abzüglich Pausen. Krankentage aus Krankmeldungen und Dienstplan, Urlaubstage aus dem Dienstplan.")+'</div>';

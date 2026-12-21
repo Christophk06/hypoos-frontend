@@ -207,8 +207,95 @@
   var yr0 = Number(todayIso.slice(0, 4)), curM = Number(todayIso.slice(5, 7));
   D.tax_months = [];
   for (var tm = 1; tm <= curM; tm++) { var ns = [1650, 1500, 1980, 2300, 2650, 3100, 3500, 3380, 2900, 2450, 1900, 2800][tm - 1];
-    D.tax_months.push({ id: "tt-" + tm, hotel_id: AH, month: yr0 + "-" + String(tm).padStart(2, "0") + "-01", overnight_stays: ns, exempt_stays: Math.round(ns * 0.05), note: null }); }
+    D.tax_months.push({ id: "tt-" + tm, hotel_id: AH, month: yr0 + "-" + String(tm).padStart(2, "0") + "-01", overnight_stays: ns, exempt_stays: Math.round(ns * 0.05), base_amount: null, base_mode: "netto", parts: [], note: null }); }
+  // Ortstaxe-Sätze (Paket 052): bisheriger Satz, aktueller Satz seit Jahresbeginn, neuer Satz ab nächstem Monatsersten (Hinweis „Neuer Satz“)
+  D.tax_rules = [{ id: "ctr-0", hotel_id: AH, kind: "betrag", value: 2.6, valid_from: "2000-01-01", vat_rate: 10, min_age: 15, note: "Bisheriger Satz (Beispieldaten)", source_url: null },
+    { id: "ctr-1", hotel_id: AH, kind: "betrag", value: 3, valid_from: yr0 + "-01-01", vat_rate: 10, min_age: 15, note: "Beispiel für die Demo. Satz und Befreiungen bitte bei der Gemeinde bestätigen lassen.", source_url: null },
+    { id: "ctr-2", hotel_id: AH, kind: "betrag", value: 3.2, valid_from: new Date(Date.UTC(yr0, curM, 1)).toISOString().slice(0, 10), vat_rate: 10, min_age: 15, note: "Beispiel: Satzänderung im nächsten Monat", source_url: null }];
   function nid(p) { return "demo-" + p + "-" + (nextId++); }
+  // --- Ortstaxe: Rechenstelle wie city-tax.js im Server
+  function ctR2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
+  function ctIsDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v + "T12:00:00Z")) && new Date(v + "T12:00:00Z").toISOString().slice(0, 10) === v; }
+  function ctNum(v) { return v === "" || v == null ? NaN : Number(String(v).replace(",", ".")); }
+  function ctTxt(v, n) { return String(v == null ? "" : v).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, n) || null; }
+  function ctSorted(rules) { return rules.filter(function (r) { return r && r.valid_from; }).slice().sort(function (a, c) { return String(a.valid_from).localeCompare(String(c.valid_from)); }); }
+  function ctRuleFor(rules, day) { var hit = null; ctSorted(rules).forEach(function (r) { if (r.valid_from <= day) hit = r; }); return hit; }
+  function ctPeriods(rules, from, to) {
+    var cuts = [from]; ctSorted(rules).forEach(function (r) { if (r.valid_from > from && r.valid_from <= to && cuts.indexOf(r.valid_from) < 0) cuts.push(r.valid_from); });
+    return cuts.map(function (start, i) { return { from: start, to: i + 1 < cuts.length ? add(cuts[i + 1], -1) : to, rule: ctRuleFor(rules, start) }; }); }
+  function ctMonthEnd(m0) { var d = new Date(m0.slice(0, 7) + "-01T12:00:00Z"); d.setUTCMonth(d.getUTCMonth() + 1); d.setUTCDate(0); return d.toISOString().slice(0, 10); }
+  function ctSplitGross(gross, rule) { var g = ctR2(gross), rate = rule && rule.kind === "prozent" ? Number(rule.value) : 0, vat = rule && rule.vat_rate != null ? Number(rule.vat_rate) : 10, sum = 100 + rate + vat;
+    var tax = ctR2(g * rate / sum), va = ctR2(g * vat / sum); return { net: ctR2(g - tax - va), vat: va, tax: tax, gross: g }; }
+  function ctMonthTax(month, row, rules) {
+    var m0 = month.slice(0, 7) + "-01", list = ctPeriods(rules, m0, ctMonthEnd(m0)), split = list.length > 1, stored = {};
+    (row && Array.isArray(row.parts) ? row.parts : []).forEach(function (x) { stored[x.from] = x; });
+    var matched = list.reduce(function (s, x) { return s + (Number((stored[x.from] || {}).overnight_stays) || 0); }, 0), needs = split && !!row && matched !== (Number(row.overnight_stays) || 0);
+    var out = list.map(function (x) {
+      var v = split ? stored[x.from] || {} : row || {}, stays = Number(v.overnight_stays) || 0, exempt = Math.min(stays, Number(v.exempt_stays) || 0);
+      var raw = v.base_amount == null || v.base_amount === "" ? null : Number(v.base_amount), endp = row && row.base_mode === "endpreis";
+      var base = raw == null ? null : endp ? ctSplitGross(raw, x.rule).net : ctR2(raw), amount = null;
+      if (x.rule && x.rule.kind === "betrag") amount = ctR2((stays - exempt) * x.rule.value);
+      else if (x.rule && x.rule.kind === "prozent" && base != null) amount = endp ? ctSplitGross(raw, x.rule).tax : ctR2(base * x.rule.value / 100);
+      else if (x.rule && x.rule.kind === "prozent" && !stays) amount = 0;
+      return { from: x.from, to: x.to, kind: x.rule ? x.rule.kind : null, value: x.rule ? Number(x.rule.value) : null, overnight_stays: stays, exempt_stays: exempt, base_amount: raw, base_net: base, amount: amount }; });
+    var known = !needs && out.every(function (x) { return x.amount != null; });
+    return { split: split, needs_split: needs, parts: out, stays: Number(row && row.overnight_stays) || 0, exempt: Number(row && row.exempt_stays) || 0, amount: known ? ctR2(out.reduce(function (s, x) { return s + x.amount; }, 0)) : null }; }
+  function ctCleanMonth(b, rules) {
+    var month = /^\d{4}-(0[1-9]|1[0-2])$/.test((b && b.month) || "") ? b.month + "-01" : null; if (!month) throw new Error("Bitte einen gültigen Monat angeben.");
+    function one(v) { var stays = Number((v && v.overnight_stays) || 0), exempt = Number((v && v.exempt_stays) || 0);
+      if (!Number.isInteger(stays) || stays < 0 || stays > 1000000 || !Number.isInteger(exempt) || exempt < 0 || exempt > stays) throw new Error("Bitte gültige Werte angeben (befreite Nächtigungen höchstens so viele wie alle).");
+      var raw = !v || v.base_amount === "" || v.base_amount == null ? null : ctNum(v.base_amount);
+      if (raw !== null && (!isFinite(raw) || raw < 0 || raw > 1e9)) throw new Error("Bitte einen gültigen Betrag angeben.");
+      return { overnight_stays: stays, exempt_stays: exempt, base_amount: raw === null ? null : ctR2(raw) }; }
+    var list = ctPeriods(rules, month, ctMonthEnd(month)), mode = b.base_mode === "endpreis" ? "endpreis" : "netto", note = ctTxt(b.note, 500);
+    if (list.length < 2) return Object.assign({ month: month }, one(b), { base_mode: mode, parts: [], note: note });
+    var given = {}; (Array.isArray(b.parts) ? b.parts : []).forEach(function (x) { if (x) given[x.from] = x; });
+    var parts = list.map(function (x) { return Object.assign({ from: x.from }, one(given[x.from])); });
+    function sum(k) { return parts.reduce(function (s, x) { return s + (x[k] || 0); }, 0); }
+    return { month: month, overnight_stays: sum("overnight_stays"), exempt_stays: sum("exempt_stays"), base_amount: parts.some(function (x) { return x.base_amount != null; }) ? ctR2(sum("base_amount")) : null, base_mode: mode, parts: parts, note: note }; }
+  function ctCleanRule(b) {
+    var o = b && typeof b === "object" ? b : {}, kind = o.kind === "prozent" ? "prozent" : o.kind === "betrag" ? "betrag" : null; if (!kind) throw new Error("Bitte die Art der Ortstaxe wählen.");
+    var value = ctNum(o.value); if (!isFinite(value) || value < 0 || value > (kind === "prozent" ? 30 : 50)) throw new Error(kind === "prozent" ? "Bitte einen Prozentsatz zwischen 0 und 30 angeben." : "Bitte einen Betrag zwischen 0 und 50 angeben.");
+    if (!ctIsDay(o.valid_from)) throw new Error("Bitte angeben, ab wann der Satz gilt.");
+    var vat = o.vat_rate === undefined || o.vat_rate === "" || o.vat_rate === null ? 10 : ctNum(o.vat_rate); if (!isFinite(vat) || vat < 0 || vat > 30) throw new Error("Bitte einen gültigen Umsatzsteuersatz angeben.");
+    var age = o.min_age === undefined || o.min_age === "" || o.min_age === null ? null : Math.round(ctNum(o.min_age)); if (age !== null && (!isFinite(age) || age < 0 || age > 25)) throw new Error("Bitte eine gültige Altersgrenze angeben.");
+    var url = String(o.source_url || "").trim().slice(0, 300); if (url && !/^https:\/\/[^\s<>"']+$/i.test(url)) throw new Error("Der Link zur Quelle muss mit https:// beginnen.");
+    return { kind: kind, value: Math.round(value * 10000) / 10000, valid_from: o.valid_from, vat_rate: ctR2(vat), min_age: age, note: ctTxt(o.note, 500), source_url: url || null }; }
+  function ctClose(mo) { var row = D.tax_months.find(function (x) { return String(x.month).slice(0, 7) === mo; }); if (!row) return null; var c = ctMonthTax(mo, row, D.tax_rules); return { stays: c.stays, exempt: c.exempt, amount: c.amount, parts: c.parts }; }
+  // --- Gästeverzeichnis Österreich: Stand je Anreise
+  // Gästeverzeichnis: Eingaben prüfen wie guest-register.js (cleanEntry)
+  function grClean(b, g) {
+    function cc(v) { var c = String(v || "").trim().toUpperCase(); return /^[A-Z]{2}$/.test(c) ? c : null; }
+    function day(v, lo, hi) { return ctIsDay(v) && v >= (lo || "1900-01-01") && v <= (hi || todayIso) ? v : null; }
+    var DOCS = ["Reisepass", "Personalausweis", "Sonstiges"], GEN = ["männlich", "weiblich", "divers", "inter", "offen", "unbekannt"];
+    if (String(g.arrival_date) > todayIso) throw new Error("Die Anmeldung ist erst nach der Ankunft möglich.");
+    var o = { first_name: ctTxt(b.first_name, 80), last_name: ctTxt(b.last_name, 80), birth_date: day(b.birth_date), gender: GEN.indexOf(b.gender) >= 0 ? b.gender : null, nationality: cc(b.nationality), street: ctTxt(b.street, 160), zip: ctTxt(b.zip, 20), city: ctTxt(b.city, 100), address_country: cc(b.address_country) };
+    o.origin_country = cc(b.origin_country) || o.address_country;
+    if (!o.first_name || !o.last_name) throw new Error("Bitte Vorname und Familienname angeben.");
+    if (!o.birth_date) throw new Error("Bitte das Geburtsdatum angeben.");
+    if (!o.gender) throw new Error("Bitte das Geschlecht angeben.");
+    if (!o.nationality) throw new Error("Bitte die Staatsangehörigkeit angeben.");
+    if (!o.street || !o.zip || !o.city || !o.address_country) throw new Error("Bitte die vollständige Adresse angeben.");
+    if (o.nationality === "AT") { o.id_doc_type = o.id_doc_number = o.id_doc_issued_on = o.id_doc_authority = null; }
+    else { o.id_doc_type = DOCS.indexOf(b.id_doc_type) >= 0 ? b.id_doc_type : null; o.id_doc_number = ctTxt(b.id_doc_number, 40); o.id_doc_issued_on = day(b.id_doc_issued_on, "1950-01-01"); o.id_doc_authority = ctTxt(b.id_doc_authority, 120);
+      if (!o.id_doc_type || !o.id_doc_number || !o.id_doc_issued_on || !o.id_doc_authority) throw new Error("Bitte Art, Nummer, Ausstellungsdatum und ausstellende Behörde des Reisedokuments angeben."); }
+    var kind = b.kind === "gruppe" ? "gruppe" : "einzel", dep = ctIsDay(b.departure_date) ? b.departure_date : g.departure_date || null, comp;
+    if (dep && dep < g.arrival_date) throw new Error("Die Abreise muss nach der Anreise liegen.");
+    if (kind === "gruppe") {
+      comp = (Array.isArray(b.companions) ? b.companions : []).slice(0, 80).map(function (c, i) { var r = { name: ctTxt(c && c.name, 160), nationality: cc(c && c.nationality), id_doc_type: DOCS.indexOf(c && c.id_doc_type) >= 0 ? c.id_doc_type : null, id_doc_number: ctTxt(c && c.id_doc_number, 40), id_doc_authority: ctTxt(c && c.id_doc_authority, 120) };
+        if (!r.name || !r.nationality) throw new Error("Sammelliste, Zeile " + (i + 1) + ": Bitte Name und Staatsangehörigkeit (Ländercode) angeben.");
+        if (r.nationality === "AT") r.id_doc_type = r.id_doc_number = r.id_doc_authority = null; else if (!r.id_doc_type || !r.id_doc_number || !r.id_doc_authority) throw new Error("Sammelliste, Zeile " + (i + 1) + ": Bitte Art, Nummer und Behörde des Reisedokuments angeben.");
+        return r; });
+      if (comp.length + 1 < 8) throw new Error("Eine Sammelliste ist erst ab acht Gästen möglich. Bitte einzeln anmelden.");
+      if (!dep || Math.round((Date.parse(dep) - Date.parse(g.arrival_date)) / 86400000) > 14) throw new Error("Eine Sammelliste gilt für höchstens zwei Wochen. Bitte die Abreise angeben oder einzeln anmelden.");
+    } else comp = (Array.isArray(b.companions) ? b.companions : []).slice(0, 20).map(function (c) { return { name: ctTxt(c && c.name, 160), birth_date: day(c && c.birth_date), nationality: cc(c && c.nationality) }; }).filter(function (c) { return c.name || c.birth_date; })
+      .map(function (c) { if (!c.name || !c.birth_date) throw new Error("Bitte Name und Geburtsdatum aller Mitreisenden angeben."); return c; });
+    var sig = String(b.signature_data || "");
+    if (!/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(sig) || sig.length < 200) throw new Error("Bitte den Gast unterschreiben lassen.");
+    if (sig.length > 200000) throw new Error("Die Unterschrift ist zu groß. Bitte noch einmal unterschreiben.");
+    return Object.assign(o, { kind: kind === "gruppe" ? kind : comp.length ? "familie" : "einzel", companions: comp, arrival_date: g.arrival_date, departure_date: dep, room: ctTxt(b.room != null ? b.room : g.assigned_room, 20), signature_data: sig }); }
+  function regStatus(gid) { var list = (D.register || []).filter(function (r) { return r.arrival_guest_id === gid; }), rep = {}; (D.register || []).forEach(function (r) { if (r.replaces_id) rep[r.replaces_id] = 1; });
+    var s = null; list.forEach(function (r) { if (rep[r.id]) return; s = s || { count: 0, nos: [], open: 0 }; s.count++; s.nos.push(r.register_no); if (!r.departed_on) s.open++; }); return s; }
   function canSee(dept) { return ROLE === "admin" || MYDEPTS.indexOf(dept) >= 0; }
   function published(dept, date) {
     var d = new Date(date + "T00:00:00Z"); var mon = add(date, -((d.getUTCDay() + 6) % 7));
@@ -739,7 +826,7 @@
     { id: "gp-2", _email: "gast2@example.com", display_name: "Lucía Romero", preferences: "Tee statt Kaffee aufs Zimmer, Spätanreise ist üblich.", consent_at: new Date(now.getTime() - 200 * 86400000).toISOString(), consent_source: "rezeption", updated_at: new Date(now.getTime() - 60 * 86400000).toISOString() }];
   function profileOut(p) { return { id: p.id, display_name: p.display_name, preferences: p.preferences, consent_at: p.consent_at, consent_source: p.consent_source, updated_at: p.updated_at }; }
   function arrivalOut(g) { var pr = D.guest_profiles.find(function (p) { return g.email && p._email === String(g.email).toLowerCase(); });
-    return Object.assign({ vip: false, first_impression: {}, country: null, adults: null, children: null }, g, { profile: pr ? profileOut(pr) : null }); }
+    return Object.assign({ vip: false, first_impression: {}, country: null, adults: null, children: null }, g, { profile: pr ? profileOut(pr) : null, register: regStatus(g.id) }); }
   [["DE", 2, 2], ["GB", 2, 0], ["ES", 2, 0], ["JP", 1, 0], ["TR", 2, 1], ["FR", 2, 0]].forEach(function (c, i) {
     var g = D.arrivals[i]; if (g) { g.country = c[0]; g.adults = c[1]; g.children = c[2]; g.vip = false; g.first_impression = {}; } });
 
@@ -988,6 +1075,18 @@
     Object.assign(w, { has_registration: true, birth_date: "1984-03-12", nationality: "DE", street: "Lindenstraße 14", zip: "80331", city: "München", address_country: "DE", id_doc_type: null, id_doc_number: null, registration_at: nowIso(20),
       companions: [{ name: "Anja Weber", birth_date: "1986-07-02", nationality: "DE" }, { name: "Mia Weber", birth_date: "2015-05-20", nationality: "DE" }, { name: "Ben Weber", birth_date: "2018-01-09", nationality: "DE" }] });
     Object.assign(c, { has_registration: true, birth_date: "1979-11-30", nationality: "GB", street: "14 Mill Lane", zip: "OX2 6AE", city: "Oxford", address_country: "GB", id_doc_type: "Reisepass", id_doc_number: "5321****", registration_at: nowIso(5), companions: [{ name: "James Collins", birth_date: "1977-02-14", nationality: "GB" }] });
+  })();
+  // --- Gästeverzeichnis Österreich (Paket 052): Familie Weber ist angemeldet, Frau Weiss hat Vorab-Angaben (Unterschrift fehlt), zwei ältere Eintragungen
+  D.register_log = [{ id: "grl-1", user_id: "u-admin", at: nowIso(24 * 9), date_from: add(todayIso, -40), date_to: add(todayIso, -10), entries: 0, reason: "Beispiel: Anfrage der Gemeinde" }];
+  (function () {
+    var base = { hotel_id: HID, replaces_id: null, departed_on: null, id_doc_type: null, id_doc_number: null, id_doc_issued_on: null, id_doc_authority: null, companions: [], signature_data: null, origin_country: null };
+    D.register = [
+      Object.assign({}, base, { id: "gr-1", register_no: 1, arrival_guest_id: null, kind: "einzel", arrival_date: add(todayIso, -6), departure_date: add(todayIso, -3), departed_on: add(todayIso, -3), first_name: "Lena", last_name: "Hofer", birth_date: "1991-08-04", gender: "weiblich", nationality: "AT", origin_country: "AT", street: "Gartenweg 3", zip: "6020", city: "Innsbruck", address_country: "AT", room: "108", signed_at: nowIso(24 * 6) }),
+      Object.assign({}, base, { id: "gr-2", register_no: 2, arrival_guest_id: null, kind: "einzel", arrival_date: add(todayIso, -5), departure_date: add(todayIso, -2), departed_on: add(todayIso, -2), first_name: "Pieter", last_name: "de Vries", birth_date: "1975-02-19", gender: "männlich", nationality: "NL", origin_country: "NL", street: "Kerkstraat 21", zip: "3511", city: "Utrecht", address_country: "NL", id_doc_type: "Reisepass", id_doc_number: "NX12****", id_doc_issued_on: "2021-06-14", id_doc_authority: "Gemeente Utrecht", room: "212", signed_at: nowIso(24 * 5) }),
+      Object.assign({}, base, { id: "gr-3", register_no: 3, arrival_guest_id: "ar-t0", kind: "familie", arrival_date: todayIso, departure_date: add(todayIso, 2), first_name: "Thomas", last_name: "Weber", birth_date: "1984-03-12", gender: "männlich", nationality: "DE", origin_country: "DE", street: "Lindenstraße 14", zip: "80331", city: "München", address_country: "DE", room: "214", signed_at: nowIso(20),
+        companions: [{ name: "Anja Weber", birth_date: "1986-07-02", nationality: "DE" }, { name: "Mia Weber", birth_date: "2015-05-20", nationality: "DE" }, { name: "Ben Weber", birth_date: "2018-01-09", nationality: "DE" }] })];
+    D.arrivals[0].has_registration = false; // Vorab-Angaben werden mit der Unterschrift gelöscht
+    D.reg_drafts = { "ar-t1": { arrival_guest_id: "ar-t1", first_name: "Hannah", last_name: "Weiss", birth_date: "1979-11-30", gender: "weiblich", nationality: "GB", street: "14 Mill Lane", zip: "OX2 6AE", city: "Oxford", address_country: "GB", origin_country: "GB", id_doc_type: "Reisepass", id_doc_number: "5321****", id_doc_issued_on: "2022-03-01", id_doc_authority: "HM Passport Office", companions: [{ name: "James Collins", birth_date: "1977-02-14", nationality: "GB" }] } };
   })();
 
   // --- Warteschlange Restaurant/Spa (3 Gäste)
@@ -1263,7 +1362,7 @@
         { user_id: "u-member", departments: ["Housekeeping", "Rezeption"], hours: 120.5, shifts: 16, sick_days: 0, leave_days: 4 },
         { user_id: "u-admin", departments: ["Rezeption"], hours: 160, shifts: 20, sick_days: 0, leave_days: 0 }],
         cash: { total_in: Math.round(cin * 100) / 100, total_out: Math.round(cout * 100) / 100, by_category: byc, count: cnt },
-        tourism_tax: { stays: 412, exempt: 38, rate: 2.5, amount: 935 }, room_nights: 1286 });
+        tourism_tax: ctClose(mo), room_nights: 1286 });
     }
     if (p === H + "/inventory") {
       if (m === "POST") { var inv = { id: nid("inv"), hotel_id: D.hotel.id, department: b.department, started_at: new Date().toISOString(), finished_at: null, note: null, lines: [] }; D.inventories.unshift(inv); return ok(invOut(inv)); }
@@ -1678,11 +1777,41 @@
       var fixed = { "u-hkm": 12, "u-ewa": 7, "u-member": 3, "u-fb": 15, "u-admin": 9 };
       D.members.forEach(function (x) { if (!used[x.user_id] && lyr === yr0) used[x.user_id] = fixed[x.user_id] !== undefined ? fixed[x.user_id] : 5; });
       return ok({ year: lyr, balances: D.members.filter(function (x) { return D.leave_bal[x.user_id]; }).map(function (x) { var lb = D.leave_bal[x.user_id]; return { organization_id: mm[1], user_id: x.user_id, year: lyr, entitlement_days: lb.entitlement_days, carried_over_days: lb.carried_over_days }; }), used: used }); }
+    // Ortstaxe (Paket 052): Sätze, Monatswerte, Berechnung wie im Server
     if (p === H + "/tourism-tax") {
-      if (m === "PUT") { var tmo = /^\d{4}-\d{2}$/.test(b.month || "") ? b.month + "-01" : null; if (!tmo) return ok({ error: "Bitte gültige Werte angeben (befreite Nächtigungen höchstens so viele wie alle)." }, 400);
-        var tr = D.tax_months.find(function (x) { return x.month === tmo; }); if (!tr) { tr = { id: nid("tt"), hotel_id: D.hotel.id, month: tmo }; D.tax_months.push(tr); }
-        tr.overnight_stays = Number(b.overnight_stays); tr.exempt_stays = Number(b.exempt_stays || 0); tr.note = b.note || null; return ok(tr); }
-      var tyr = Number(q.get("year")) || yr0; return ok({ year: tyr, months: D.tax_months.filter(function (x) { return x.month.slice(0, 4) === String(tyr); }).sort(function (a, c) { return a.month < c.month ? -1 : 1; }) }); }
+      if (m === "PUT") { var trow; try { trow = ctCleanMonth(b || {}, D.tax_rules); } catch (e1) { return ok({ error: e1.message }, 400); }
+        var ttr = D.tax_months.find(function (x) { return x.month === trow.month; }); if (!ttr) { ttr = { id: nid("tt"), hotel_id: D.hotel.id }; D.tax_months.push(ttr); }
+        Object.assign(ttr, trow); return ok(Object.assign({}, ttr, { calc: ctMonthTax(trow.month, trow, D.tax_rules) })); }
+      var tyr = Math.min(2100, Math.max(2000, Math.round(Number(q.get("year"))) || yr0));
+      var tcalc = []; for (var ti = 1; ti <= 12; ti++) { var tmk = tyr + "-" + String(ti).padStart(2, "0"), trw = D.tax_months.find(function (x) { return String(x.month).slice(0, 7) === tmk; }) || null;
+        tcalc.push(Object.assign({ month: tmk, saved: !!trw, base_mode: trw ? trw.base_mode || "netto" : "netto", note: trw ? trw.note || null : null }, ctMonthTax(tmk, trw, D.tax_rules))); }
+      var tup = ctSorted(D.tax_rules).find(function (r) { return r.valid_from > todayIso && r.valid_from <= add(todayIso, 60); }) || null;
+      return ok({ year: tyr, rules: ctSorted(D.tax_rules), months: D.tax_months.filter(function (x) { return String(x.month).slice(0, 4) === String(tyr); }).sort(function (a, c) { return a.month < c.month ? -1 : 1; }), calc: tcalc, upcoming: tup,
+        preset: /^(wien|vienna|vienne)\b/i.test(String(D.hotel.city || "").trim()) ? { name: "Wien", source_url: "https://www.wien.gv.at/pdf/ma06/ortstaxe-faq.pdf", checked: "2026-12-16", rules: [{ kind: "prozent", value: 5, valid_from: "2026-07-01" }, { kind: "prozent", value: 8, valid_from: "2027-07-01" }] } : null }); }
+    if (p === H + "/city-tax-rules" && m === "POST") { var nrule; try { nrule = ctCleanRule(b); } catch (e2) { return ok({ error: e2.message }, 400); }
+      if (D.tax_rules.some(function (r) { return r.valid_from === nrule.valid_from; })) return ok({ error: "Für diesen Tag gibt es schon einen Satz." }, 400);
+      nrule = Object.assign({ id: nid("ctr"), hotel_id: D.hotel.id }, nrule); D.tax_rules.push(nrule); return ok(nrule); }
+    if ((mm = p.match(/^\/api\/city-tax-rules\/([^/]+)$/)) && m === "DELETE") { if (!byId(D.tax_rules, mm[1])) return ok({ error: "Die Ortstaxe pflegt die Leitung von Rezeption oder Finanzen." }, 403); remove(D.tax_rules, mm[1]); return ok({ ok: true }); }
+    // Gästeverzeichnis Österreich (Paket 052)
+    if ((mm = p.match(/^\/api\/arrivals\/([^/]+)\/register$/))) { var rga = byId(D.arrivals, mm[1]); if (!rga) return ok({ error: "Nicht gefunden." }, 404);
+      if (m === "POST") { var rrow; try { rrow = grClean(b || {}, rga); } catch (e3) { return ok({ error: e3.message }, 400); }
+        if (!(D.hotel.registration_settings || {}).enabled) return ok({ error: "Das Gästeverzeichnis ist für dieses Hotel nicht eingeschaltet." }, 400);
+        var rno = D.register.reduce(function (s, r) { return Math.max(s, r.register_no); }, 0) + 1, rent = Object.assign({ id: nid("gr"), register_no: rno, hotel_id: D.hotel.id, arrival_guest_id: rga.id, replaces_id: b.replaces_id || null, departed_on: null, signed_at: new Date().toISOString() }, rrow);
+        D.register.push(rent); delete D.reg_drafts[rga.id]; rga.has_registration = false; rga.country = rrow.origin_country;
+        return ok({ id: rent.id, register_no: rent.register_no, signed_at: rent.signed_at }); }
+      return ok({ entries: D.register.filter(function (r) { return r.arrival_guest_id === rga.id; }).sort(function (a, c) { return a.register_no - c.register_no; }), draft: D.reg_drafts[rga.id] || null }); }
+    if ((mm = p.match(/^\/api\/guest-register\/([^/]+)\/departure$/)) && m === "PATCH") { var dd0 = b && b.departed_on;
+      if (!(dd0 === null || ctIsDay(dd0))) return ok({ error: "Bitte ein gültiges Abreisedatum angeben." }, 400);
+      var gre = byId(D.register, mm[1]); if (!gre) return ok({ error: "Nicht gefunden." }, 404); gre.departed_on = dd0; return ok({ id: gre.id, departed_on: gre.departed_on }); }
+    if (p === H + "/guest-register/export" && m === "POST") { var gx = b || {}, gxr = ctTxt(gx.reason, 200);
+      if (!ctIsDay(gx.from) || !ctIsDay(gx.to) || gx.to < gx.from || gx.to > add(gx.from, 366)) return ok({ error: "Bitte einen Zeitraum von höchstens einem Jahr wählen." }, 400);
+      if (!gxr) return ok({ error: "Bitte den Grund der Ausgabe angeben." }, 400);
+      if (ROLE === "member") return ok({ error: "Meldescheine sieht die Rezeption." }, 403);
+      var gxl = D.register.filter(function (r) { return r.arrival_date >= gx.from && r.arrival_date <= gx.to; }).sort(function (a, c) { return a.register_no - c.register_no; }), gxrep = {}, gxno = {};
+      gxl.forEach(function (r) { if (r.replaces_id) gxrep[r.replaces_id] = 1; gxno[r.id] = r.register_no; });
+      D.register_log.unshift({ id: nid("grl"), user_id: ME, at: new Date().toISOString(), date_from: gx.from, date_to: gx.to, entries: gxl.length, reason: gxr });
+      return ok(gxl.map(function (r) { var o = Object.assign({}, r); delete o.arrival_guest_id; delete o.signature_data; delete o.hotel_id; o.superseded = !!gxrep[r.id]; o.replaces_no = r.replaces_id ? gxno[r.replaces_id] || null : null; return o; })); }
+    if (p === H + "/guest-register/log") return ok(D.register_log.slice(0, 50));
     if (p === H + "/room-credits" && m === "PUT") { var rcn = 0, rct = b.room_type || null; D.rooms.forEach(function (r) { if ((r.room_type || null) === rct) { r.cleaning_credits = Math.round(Number(b.credits) * 10) / 10; rcn++; } }); return ok({ updated: rcn }); }
     if (p === "/api/me/export") return ok({ exported_at: new Date().toISOString(), user: { id: ME, email: meRow.email }, memberships: [{ organization_id: "demo-org", role: ROLE, departments: MYDEPTS }], time_entries: TIMES.filter(function (e) { return e.user_id === ME; }).length, shifts: D.shifts.filter(function (s) { return s.user_id === ME; }).length, sick_notes: D.sick_notes.filter(function (s) { return s.user_id === ME; }) });
     if (p === H + "/guest-qr/rotate" && m === "POST") return ok({ rotated: D.rooms.length });

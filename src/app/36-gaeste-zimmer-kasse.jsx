@@ -54,6 +54,10 @@ function gsRegistrationSheetHtml(g, hotel){
 // Meldedaten liegen in guest_registrations (nur Admin, Gesamtleitung, Rezeption) und werden erst beim Druck geladen.
 // guest.has_registration kommt aus GET /arrivals.
 function GsRegistrationPanel({guest, hotel, api}){
+  if((hotel.registration_settings||{}).enabled && grAustria(hotel)) return <GrPanel guest={guest} hotel={hotel} api={api} />; // Österreich: Gästeverzeichnis (56)
+  return <GsRegistrationPanelBasic guest={guest} hotel={hotel} api={api} />;
+}
+function GsRegistrationPanelBasic({guest, hotel, api}){
   const [busy,setBusy] = useState(false); const [msg,setMsg] = useState(null);
   if(!(hotel.registration_settings||{}).enabled) return null;
   const done = !!guest.has_registration;
@@ -77,7 +81,7 @@ function GsRegistrationCard({hotel, api, role, onHotel}){
   const s0 = hotel.registration_settings || {};
   const [s,setS] = useState({enabled:!!s0.enabled, require_id:!!s0.require_id});
   const [range,setRange] = useState({from:addDaysIso(todayIso(),-31), to:todayIso()});
-  const [msg,setMsg] = useState(null); const [busy,setBusy] = useState(false);
+  const [msg,setMsg] = useState(null); const [busy,setBusy] = useState(false); const at = grAustria(hotel);
   const save = async () => { setMsg(null); try { await gsSave(api, hotel, {registration_settings:s}, onHotel); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
   const exportCsv = async () => {
     setMsg(null); setBusy(true);
@@ -93,22 +97,25 @@ function GsRegistrationCard({hotel, api, role, onHotel}){
   };
   return (
     <GsFold title={tf("Digitaler Meldeschein")} status={s0.enabled ? tf("Eingeschaltet") : tf("Aus")}>
-      <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}}>{tf("Gäste füllen den Meldeschein schon vor der Anreise auf der Anreise-Seite aus (Geburtsdatum, Staatsangehörigkeit, Adresse, auf Wunsch Ausweis, Mitreisende). Beim Check-in druckst du das Gästeblatt und lässt es unterschreiben. Das Herkunftsland wird für die Statistik übernommen.")}</div>
+      {at ? <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}}>{tf("Gäste geben ihre Daten schon vor der Anreise ein. Bei der Ankunft prüfst du sie und lässt auf dem Bildschirm unterschreiben. Jede Anmeldung bekommt eine laufende Nummer und kann danach nicht mehr geändert, nur korrigiert werden.")}</div>
+        : <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}}>{tf("Gäste füllen den Meldeschein schon vor der Anreise auf der Anreise-Seite aus (Geburtsdatum, Staatsangehörigkeit, Adresse, auf Wunsch Ausweis, Mitreisende). Beim Check-in druckst du das Gästeblatt und lässt es unterschreiben. Das Herkunftsland wird für die Statistik übernommen.")}</div>}
       {role==="admin" && <div style={{marginBottom:12}}>
         <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,minHeight:44,cursor:"pointer"}}><input type="checkbox" checked={s.enabled} onChange={e=>setS({...s,enabled:e.target.checked})} /> <b>{tf("Meldeschein auf der Anreise-Seite abfragen")}</b></label>
-        <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,minHeight:44,cursor:"pointer"}}><input type="checkbox" checked={s.require_id} disabled={!s.enabled} onChange={e=>setS({...s,require_id:e.target.checked})} /> {tf("Ausweisart und -nummer verlangen")}</label>
+        {!at && <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,minHeight:44,cursor:"pointer"}}><input type="checkbox" checked={s.require_id} disabled={!s.enabled} onChange={e=>setS({...s,require_id:e.target.checked})} /> {tf("Ausweisart und -nummer verlangen")}</label>}
+        {at && <div style={{fontSize:12.5,color:INK_MUTED,marginBottom:8}}>{tf("Österreich: Von ausländischen Gästen wird das Reisedokument immer verlangt, von österreichischen nie.")}</div>}
+        {!hotel.country && !at && <div style={{fontSize:12.5,color:WARN_TEXT,marginBottom:8}}>{tf("Beim Hotel ist kein Land eingetragen. Für das österreichische Gästeverzeichnis bitte unter „Hotel bearbeiten“ das Land „Österreich“ eintragen.")}</div>}
         <button className="btn-primary" style={gsMain} onClick={save}>{tf("Speichern")}</button>
       </div>}
-      <div className="field-label">{tf("Export als CSV")}</div>
+      {at ? <GrExport hotel={hotel} api={api} /> : <React.Fragment><div className="field-label">{tf("Export als CSV")}</div>
       <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end"}}>
         <Field label={tf("Von")}><input className="input" type="date" value={range.from} onChange={e=>setRange({...range,from:e.target.value})} /></Field>
         <Field label={tf("Bis")}><input className="input" type="date" value={range.to} onChange={e=>setRange({...range,to:e.target.value})} /></Field>
         <button style={{...gsBtn,marginBottom:14}} disabled={busy} onClick={exportCsv}>{busy ? "…" : tf("CSV herunterladen")}</button>
-      </div>
+      </div></React.Fragment>}
       {gsMsg(msg)}
       <div style={{fontSize:12.5,color:INK_MUTED,background:PAPER,borderRadius:8,padding:"8px 10px",lineHeight:1.5}}>
         <div>{tf("Ehrlicher Hinweis: Die elektronische Übermittlung an die Gemeinde bzw. Meldebehörde ist nicht angebunden. Bitte die CSV-Datei in das Programm der Gemeinde übernehmen oder die Gästeblätter wie bisher abgeben.")}</div>
-        <div style={{marginTop:6}}>{tf("Aufbewahrung: In Österreich Gästeblätter 7 Jahre aufbewahren (Meldegesetz). In Deutschland 1 Jahr ab Abreise aufbewahren und danach innerhalb von 3 Monaten vernichten (Bundesmeldegesetz). Ouverture löscht nicht automatisch.")}</div>
+        <div style={{marginTop:6}}>{tf("Aufbewahrung: In Österreich Gästeblätter 7 Jahre aufbewahren (Meldegesetz). In Deutschland 1 Jahr ab Abreise aufbewahren und danach innerhalb von 3 Monaten vernichten (Bundesmeldegesetz). Ouverture löscht die Daten nach Ablauf dieser Fristen automatisch.")}</div>
       </div>
     </GsFold>
   );

@@ -5,11 +5,13 @@
 %PDF
 &after=
 &amp;
+&arrival=
 &body=
 &day=
 &days=
 &department=
 &department=Housekeeping
+&departure=
 &gt;
 &holidays=
 &ignore=
@@ -31,6 +33,7 @@
 (display-mode: standalone)
 (prefers-color-scheme: dark)
 )</span>
+)</td><td class="r">
 -0.16em
 0 KB
 0 auto
@@ -301,5 +304,3 @@ zuständig
 “</div>
 📄 PDF
 📘 Word
-&arrival=
-&departure=

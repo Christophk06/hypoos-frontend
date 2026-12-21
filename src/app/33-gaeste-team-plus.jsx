@@ -7,7 +7,9 @@ const gtMsg = (msg) => msg ? <div role={msg.ok?"status":"alert"} style={{color:m
 const gtMonday = (iso) => { const d = new Date(iso+"T12:00:00Z"); const wd = (d.getUTCDay()+6)%7; d.setUTCDate(d.getUTCDate()-wd); return d.toISOString().slice(0,10); };
 const gtMinutes = (m) => m==null ? "–" : m<90 ? tf("{0} Min.", Math.round(m)) : tf("{0} Std.", fmtNum(m/60,1));
 const gtCsvDownload = (rows, fileName) => {
-  const text = "﻿"+rows.map(r=>r.map(x=>'"'+String(x==null?"":x).replace(/"/g,'""')+'"').join(";")).join("\r\n");
+  // Werte mit führendem = + - @ (oder Tab/CR) entschärfen: Tabellenprogramme würden sie sonst als Formel ausführen
+  const cell = (x) => { let v = String(x==null?"":x); if(/^[=+\-@\t\r]/.test(v) && !/^-?\d+([.,]\d+)?$/.test(v)) v = "'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  const text = "﻿"+rows.map(r=>r.map(cell).join(";")).join("\r\n");
   downloadBlob(new Blob([text],{type:"text/csv;charset=utf-8"}), fileName);
 };
 // Die häufigsten Herkunftsländer für Hotels in Österreich (ISO-2)

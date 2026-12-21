@@ -3272,6 +3272,23 @@
       if (pmsNights(b.date_from, b.date_to) > 366) return pmsBad("Höchstens ein Jahr je Sperre.");
       var pbn = { id: nid("rb"), hotel_id: D.hotel.id, room_id: b.room_id, date_from: b.date_from, date_to: b.date_to, reason: pmsTxt(b.reason, 200), created_at: new Date().toISOString() }; PMS.blocks.push(pbn); return ok(pbn); }
     if ((mm = p.match(/^\/api\/room-blocks\/([^/]+)$/)) && m === "DELETE") { if (!byId(PMS.blocks, mm[1])) return pmsW ? ok({ ok: true }) : deny(PMS_DENIED); if (!pmsW) return deny(PMS_DENIED); remove(PMS.blocks, mm[1]); return ok({ ok: true }); }
+    // Paket 053: Zimmerpreise (Saisons, Wochenende) und Preisvorschlag
+    if (!PMS.rates) { var t0 = new Date().toISOString().slice(0, 10), y0 = t0.slice(0, 4);
+      PMS.rates = { weekend_pct: 10, seasons: [{ name: "Wintersaison", from: y0 + "-12-19", to: (Number(y0) + 1) + "-03-29", pct: 25, min_nights: 2, prices: {} }, { name: "Weihnachten & Silvester", from: y0 + "-12-24", to: (Number(y0) + 1) + "-01-02", pct: 60, min_nights: 4, prices: { "rc-js": 520 } }] }; }
+    var dmNight = function (cat, day) { var se = PMS.rates.seasons.slice().reverse().find(function (x) { return x.from <= day && day < x.to && ((x.prices && x.prices[cat.id] != null) || x.pct); });
+      var pr = se && se.prices && se.prices[cat.id] != null ? Number(se.prices[cat.id]) : cat.base_price != null ? Number(cat.base_price) * (1 + (se ? se.pct : 0) / 100) : null;
+      if (pr == null) return null; var wd = new Date(day + "T12:00:00Z").getUTCDay(); if ((wd === 5 || wd === 6) && PMS.rates.weekend_pct) pr = pr * (1 + PMS.rates.weekend_pct / 100); return Math.round(pr * 100) / 100; };
+    if (p === H + "/room-rates") {
+      if (m === "PUT") { if (ROLE !== "admin") return deny("Zimmerpreise pflegt die Leitung der Rezeption bzw. die Hotelleitung.");
+        PMS.rates = { weekend_pct: Math.max(-50, Math.min(200, Math.round(Number(b.weekend_pct) || 0))), seasons: (b.seasons || []).slice(0, 50).filter(function (x) { return x && x.from && x.to && x.to > x.from; }).map(function (x) {
+          var pr = {}; Object.keys(x.prices || {}).forEach(function (k) { var v = Number(String(x.prices[k]).replace(",", ".")); if (isFinite(v) && v >= 0) pr[k] = Math.round(v * 100) / 100; });
+          return { name: s200(x.name, 40) || "Saison", from: x.from, to: x.to, pct: Math.max(-50, Math.min(300, Math.round(Number(x.pct) || 0))), min_nights: Math.max(1, Math.min(30, Math.round(Number(x.min_nights) || 1))), prices: pr }; }) }; }
+      return ok(Object.assign({}, PMS.rates, { can_edit: ROLE === "admin" })); }
+    if (p === H + "/pms/quote") {
+      var qc = byId(PMS.cats, q.get("category")), qa = q.get("arrival"), qd = q.get("departure"); if (!qc || !qa || !qd || qd <= qa) return ok({ error: "Bitte Kategorie, Anreise und Abreise angeben." }, 400);
+      var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
+      var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
+      return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
     if (p === H + "/pms/overnights") {
       var oy = Number(q.get("year")) || new Date().getFullYear(), om = {};
       for (var mi = 1; mi <= 12; mi++) om[oy + "-" + String(mi).padStart(2, "0")] = { stays: 0, children: 0, guests: 0 };

@@ -59,7 +59,11 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
       setErr(e.message);
     } finally { setBusy(false); }
   };
-  const priceHint = cat && cat.base_price && n>0 ? tf("Richtpreis: {0} × {1} Nächte = {2}", moneyOf(hotel)(cat.base_price), n, moneyOf(hotel)(cat.base_price*n)) : null;
+  // Preisvorschlag aus Richtpreis, Saisons und Wochenend-Aufschlag (Server rechnet)
+  const [quote,setQuote] = useState(null);
+  useEffect(()=>{ setQuote(null); if(!f.category_id || !f.arrival || !f.departure || f.departure<=f.arrival) return;
+    const t = setTimeout(()=>api("/api/hotels/"+hotel.id+"/pms/quote?category="+f.category_id+"&arrival="+f.arrival+"&departure="+f.departure).then(setQuote).catch(()=>{}), 250); return ()=>clearTimeout(t); },[api, hotel.id, f.category_id, f.arrival, f.departure]);
+  const priceHint = quote && quote.total!=null ? tf("Preis laut Preisliste: {0}", moneyOf(hotel)(quote.total)) + (quote.min_nights>1 && n<quote.min_nights ? " · "+tf("Mindestaufenthalt in dieser Saison: {0} Nächte", quote.min_nights) : "") : null;
   return (
     <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(20,24,31,0.45)",zIndex:200,display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"6vh 14px 14px",overflowY:"auto"}}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={isNew ? tf("Neue Reservierung") : tf("Reservierung bearbeiten")} tabIndex={-1} onClick={e=>e.stopPropagation()}
@@ -77,7 +81,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
             <option value="">{tf("– ohne –")}</option>{categories.filter(c=>c.active!==false || c.id===f.category_id).map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>
           <Field label={tf("Zimmer")}><select className="input" value={f.room_id||""} onChange={e=>set("room_id",e.target.value)}>
             <option value="">{tf("– noch nicht zugeteilt –")}</option>{roomChoices.map(r=><option key={r.id} value={r.id}>{tf("Zimmer {0}", r.number)}</option>)}</select></Field>
-          <Field label={tf("Preis gesamt")}><input className="input" inputMode="decimal" value={f.price_total} onChange={e=>set("price_total",e.target.value)} placeholder={cat && cat.base_price && n>0 ? String(cat.base_price*n) : ""} /></Field>
+          <Field label={tf("Preis gesamt")}><input className="input" inputMode="decimal" value={f.price_total} onChange={e=>set("price_total",e.target.value)} placeholder={quote && quote.total!=null ? String(quote.total) : ""} /></Field>
           <Field label={tf("Anzahlung")}><input className="input" inputMode="decimal" value={f.deposit_amount} onChange={e=>set("deposit_amount",e.target.value)} /></Field>
           <Field label={tf("Herkunft")}><select className="input" value={f.source} onChange={e=>set("source",e.target.value)}>
             {[["telefon","Telefon"],["mail","E-Mail"],["hand","Persönlich"],["online","Online"]].map(([v,l])=><option key={v} value={v}>{tf(l)}</option>)}</select></Field>
@@ -86,7 +90,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
         </div>
         <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,margin:"2px 0 10px"}}><input type="checkbox" checked={!!f.deposit_paid} onChange={e=>set("deposit_paid",e.target.checked)} /> {tf("Anzahlung erhalten")}</label>
         <Field label={tf("Notizen")}><textarea className="input" rows={2} value={f.notes||""} onChange={e=>set("notes",e.target.value)} /></Field>
-        {n>0 && <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tf("{0} Nächte", n)}{priceHint ? " · "+priceHint : ""}</div>}
+        {n>0 && <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tf("{0} Nächte", n)}{priceHint ? " · "+priceHint : ""}{quote && quote.total!=null && String(f.price_total||"").trim()==="" ? <> · <button type="button" style={{...linkBtn,padding:0}} onClick={()=>set("price_total",String(quote.total))}>{tf("übernehmen")}</button></> : null}</div>}
         {err && <ErrorText>{err}</ErrorText>}
         <div style={{display:"flex",gap:8,justifyContent:"flex-end",marginTop:8}}>
           <button style={smallBtn} onClick={onClose}>{tf("Abbrechen")}</button>
@@ -333,6 +337,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
           </tr>)}</tbody>
         </table>
       </Card>}
+      <PmsRatesCard hotel={hotel} api={api} cats={cats||[]} />
       <PmsOnlineBookingCard hotel={hotel} api={api} cats={cats||[]} />
       {role==="admin" && <div style={{marginTop:18,fontSize:13,color:INK_MUTED}}>
         <button style={{...linkBtn,color:BAD,paddingInlineStart:0}} onClick={async()=>{ if(!window.confirm(tf("Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."))) return;
@@ -391,6 +396,47 @@ function PmsOnlineBookingCard({hotel, api, cats}){
           <button style={smallBtn} onClick={()=>{ try { navigator.clipboard.writeText(link); setMsg({ok:true,text:tf("Link kopiert.")}); } catch(e){} }}>{tf("Kopieren")}</button>
           <a style={smallBtn} href={link} target="_blank" rel="noopener noreferrer">{tf("Ansehen")}</a></div>
       </div>}
+    </Card>
+  );
+}
+
+// Zimmerpreise: Wochenend-Aufschlag und Saisons (fester Preis je Kategorie oder Prozent auf den Richtpreis, Mindestaufenthalt)
+function PmsRatesCard({hotel, api, cats}){
+  const [r,setR] = useState(null); const [msg,setMsg] = useState(null);
+  useEffect(()=>{ api("/api/hotels/"+hotel.id+"/room-rates").then(x=>setR({...x, seasons:(x.seasons||[]).map(se=>({...se, until:pmsAddDays(se.to,-1)}))})).catch(e=>setMsg({ok:false,text:e.message})); },[api, hotel.id]);
+  if(!r) return msg ? <ErrorText>{msg.text}</ErrorText> : null;
+  const money = moneyOf(hotel), ed = r.can_edit;
+  const setS = (i, k, v) => setR({...r, seasons:r.seasons.map((x,j)=>j===i?{...x,[k]:v}:x)});
+  const setP = (i, cid, v) => setR({...r, seasons:r.seasons.map((x,j)=>j===i?{...x,prices:{...(x.prices||{}),[cid]:v}}:x)});
+  const add = () => { const t = pmsToday(); setR({...r, seasons:[...r.seasons, {name:tf("Hauptsaison"), from:t, until:pmsAddDays(t,30), pct:0, min_nights:1, prices:{}}]}); };
+  const save = async () => { setMsg(null);
+    const body = {weekend_pct:r.weekend_pct, seasons:r.seasons.map(x=>({name:x.name, from:x.from, to:x.until?pmsAddDays(x.until,1):x.to, pct:x.pct, min_nights:x.min_nights,
+      prices:Object.fromEntries(Object.entries(x.prices||{}).filter(([,v])=>String(v).trim()!==""))}))};
+    const bad = body.seasons.find(x=>!x.from || !x.to || x.to<=x.from); if(bad) return setMsg({ok:false,text:tf("Bitte bei jeder Saison ein gültiges Von- und Bis-Datum angeben.")});
+    try { const x = await api("/api/hotels/"+hotel.id+"/room-rates","PUT",body); setR({...x, seasons:x.seasons.map(se=>({...se, until:pmsAddDays(se.to,-1)}))}); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
+  const active = cats.filter(c=>c.active!==false);
+  return (
+    <Card style={{marginTop:14}}>
+      <div style={{fontWeight:600,marginBottom:4}}>{tf("Preise & Saisons")}</div>
+      <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}}>{tf("Grundlage ist der Richtpreis je Kategorie. Saisons ändern ihn um einen Prozentsatz oder setzen einen festen Preis je Kategorie; liegen Saisons übereinander, gilt die untere in der Liste. Der Wochenend-Aufschlag gilt für die Nächte von Freitag und Samstag. Online-Buchung und Reservierungen rechnen damit.")}</div>
+      <Field label={tf("Wochenend-Aufschlag (%)")}><input className="input" style={{width:120}} type="number" min="-50" max="200" disabled={!ed} value={r.weekend_pct} onChange={e=>setR({...r,weekend_pct:e.target.value})} /></Field>
+      {r.seasons.map((x,i)=><div key={i} style={{border:`1px solid ${BORDER}`,borderRadius:8,padding:"8px 10px",marginBottom:8}}>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(130px, 1fr))",gap:"0 10px"}}>
+          <Field label={tf("Name")}><input className="input" disabled={!ed} value={x.name} onChange={e=>setS(i,"name",e.target.value)} /></Field>
+          <Field label={tf("Von (erste Nacht)")}><input className="input" type="date" disabled={!ed} value={x.from} onChange={e=>setS(i,"from",e.target.value)} /></Field>
+          <Field label={tf("Bis (letzte Nacht)")}><input className="input" type="date" disabled={!ed} value={x.until||""} onChange={e=>setS(i,"until",e.target.value)} /></Field>
+          <Field label={tf("Auf Richtpreis (%)")}><input className="input" type="number" min="-50" max="300" disabled={!ed} value={x.pct} onChange={e=>setS(i,"pct",e.target.value)} /></Field>
+          <Field label={tf("Mindestaufenthalt (Nächte)")}><input className="input" type="number" min="1" max="30" disabled={!ed} value={x.min_nights} onChange={e=>setS(i,"min_nights",e.target.value)} /></Field>
+        </div>
+        {active.length>0 && <div style={{fontSize:12.5,color:INK_MUTED,margin:"2px 0 4px"}}>{tf("Fester Preis je Nacht (leer = Richtpreis mit Prozentsatz):")}</div>}
+        <div style={{display:"flex",gap:8,flexWrap:"wrap"}}>{active.map(c=><label key={c.id} style={{fontSize:12.5,display:"flex",flexDirection:"column",gap:2}}>
+          <span data-no-i18n="">{c.code||c.name}</span>
+          <input className="input" style={{width:100}} inputMode="decimal" disabled={!ed} placeholder={c.base_price!=null ? money(c.base_price*(1+(Number(x.pct)||0)/100)) : "–"} value={(x.prices||{})[c.id]??""} onChange={e=>setP(i,c.id,e.target.value)} /></label>)}</div>
+        {ed && <button style={{...linkBtn,color:BAD,paddingInlineStart:0,marginTop:4}} onClick={()=>setR({...r, seasons:r.seasons.filter((_,j)=>j!==i)})}>{tf("Saison entfernen")}</button>}
+      </div>)}
+      {ed && <div style={{display:"flex",gap:8,marginTop:6}}><button style={smallBtn} onClick={add}>{tf("+ Saison")}</button><button className="btn-primary" onClick={save}>{tf("Speichern")}</button></div>}
+      {!ed && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Preise ändert die Leitung der Rezeption.")}</div>}
+      {msg && <div style={{fontSize:13,marginTop:8,color:msg.ok?GOOD_TEXT:BAD}}>{msg.text}</div>}
     </Card>
   );
 }

@@ -301,3 +301,5 @@ zuständig
 “</div>
 📄 PDF
 📘 Word
+&arrival=
+&departure=

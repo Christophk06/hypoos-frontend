@@ -102,8 +102,9 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
 }
 
 // Aktionen zu einer Reservierung (Seitenblatt)
-function PmsReservationActions({r, rooms, api, onEdit, onChanged, onClose}){
-  const [err,setErr] = useState(""); const [msg,setMsg] = useState(""); const [busy,setBusy] = useState(false);
+function PmsReservationActions({r, rooms, api, hotel, onEdit, onChanged, onClose}){
+  const [err,setErr] = useState(""); const [msg,setMsg] = useState(""); const [busy,setBusy] = useState(false); const [folio,setFolio] = useState(false);
+  if(folio) return <PmsFolioDialog r={r} api={api} hotel={hotel} onClose={()=>{ setFolio(false); onChanged({}); }} />;
   const ref = useDialog(onClose);
   const st = PMS_STATUS[r.status] || PMS_STATUS["bestätigt"];
   const room = rooms.find(x=>x.id===r.room_id);
@@ -135,6 +136,7 @@ function PmsReservationActions({r, rooms, api, onEdit, onChanged, onClose}){
           {["angefragt","bestätigt"].includes(r.status) && r.room_id && r.arrival<=today && <button className="btn-primary" disabled={busy} onClick={()=>act("/api/reservations/"+r.id+"/checkin")}>{tf("Einchecken")}</button>}
           {r.status==="eingecheckt" && <button className="btn-primary" disabled={busy} onClick={()=>act("/api/reservations/"+r.id+"/checkout", undefined, "POST", r.departure>today ? tf("Gast reist vorzeitig ab? Die Abreise wird auf heute gesetzt.") : null)}>{tf("Auschecken")}</button>}
           {r.status==="angefragt" && <button style={smallBtn} disabled={busy} onClick={()=>act("/api/reservations/"+r.id,{status:"bestätigt"},"PATCH")}>{tf("Bestätigen")}</button>}
+          {r.status!=="storniert" && hotel && <button style={smallBtn} disabled={busy} onClick={()=>setFolio(true)}>{tf("Gästerechnung (Folio)")}</button>}
           {!["ausgecheckt","storniert","no_show"].includes(r.status) && <button style={smallBtn} disabled={busy} onClick={onEdit}>{tf("Bearbeiten")}</button>}
           {r.status==="eingecheckt" && r.arrival_guest_id && <div style={{fontSize:12.5,color:INK_MUTED}}>{tf("Meldeschein und Online-Check-in findest du unter Gäste → Anreisen.")}</div>}
           {["angefragt","bestätigt"].includes(r.status) && r.arrival<=today && <button style={smallBtn} disabled={busy} onClick={()=>act("/api/reservations/"+r.id,{status:"no_show"},"PATCH",tf("Als „nicht erschienen“ markieren?"))}>{tf("Nicht erschienen")}</button>}
@@ -225,7 +227,7 @@ function PmsPlanView({hotel, api, role, myDepts, onHotel}){
         {lead && <span>{tf("Klick auf ein freies Feld legt eine Reservierung an.")}</span>}
       </div>}
       {edit && <PmsReservationDialog hotel={hotel} api={api} initial={edit} categories={cats} rooms={rooms} onClose={()=>setEdit(null)} onSaved={after} />}
-      {sel && !edit && <PmsReservationActions r={list.find(x=>x.id===sel.id) ? {...list.find(x=>x.id===sel.id), ...sel} : sel} rooms={rooms} api={api} onClose={()=>setSel(null)}
+      {sel && !edit && <PmsReservationActions r={list.find(x=>x.id===sel.id) ? {...list.find(x=>x.id===sel.id), ...sel} : sel} rooms={rooms} api={api} hotel={hotel} onClose={()=>setSel(null)}
         onEdit={()=>setEdit(sel)} onChanged={(x)=>{ if(x && x.id) setSel(x); load(); }} />}
     </PmsGate>
   );
@@ -280,7 +282,7 @@ function PmsReservationsView({hotel, api, role, myDepts, onHotel}){
         </table>
       </Card>}
       {edit && <PmsReservationDialog hotel={hotel} api={api} initial={edit} categories={grid.categories} rooms={grid.rooms} onClose={()=>setEdit(null)} onSaved={(x)=>{ setEdit(null); setSel(x); load(); }} />}
-      {sel && !edit && <PmsReservationActions r={sel} rooms={grid.rooms} api={api} onClose={()=>setSel(null)} onEdit={()=>setEdit(sel)} onChanged={(x)=>{ if(x && x.id) setSel(x); load(); }} />}
+      {sel && !edit && <PmsReservationActions r={sel} rooms={grid.rooms} api={api} hotel={hotel} onClose={()=>setSel(null)} onEdit={()=>setEdit(sel)} onChanged={(x)=>{ if(x && x.id) setSel(x); load(); }} />}
     </PmsGate>
   );
 }
@@ -440,5 +442,100 @@ function PmsRatesCard({hotel, api, cats}){
       {!ed && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Preise ändert die Leitung der Rezeption.")}</div>}
       {msg && <div style={{fontSize:13,marginTop:8,color:msg.ok?GOOD_TEXT:BAD}}>{msg.text}</div>}
     </Card>
+  );
+}
+
+// ---------------------------------------------------------- Gästerechnung (Folio) – Weg A: Rechnung in Ouverture, bar/Karte über die Registrierkasse des Hotels
+const FOLIO_KINDS = [["zimmer","Übernachtung"],["fruehstueck","Frühstück"],["ortstaxe","Ortstaxe"],["spa","Spa"],["restaurant","Restaurant"],["minibar","Minibar"],["extra","Sonstiges"],["rabatt","Rabatt"]];
+const FOLIO_METHODS = [["ueberweisung","Überweisung"],["bar_kasse","Bar (Registrierkasse)"],["karte_kasse","Karte (Registrierkasse)"],["gutschein","Gutschein"],["anzahlung_online","Anzahlung online"],["sonstiges","Sonstiges"]];
+function PmsFolioDialog({r, api, hotel, onClose}){
+  const [d,setD] = useState(null); const [err,setErr] = useState(""); const [busy,setBusy] = useState(false);
+  const [pick,setPick] = useState({}); const [item,setItem] = useState(null); const [pay,setPay] = useState(null); const [rcp,setRcp] = useState(null);
+  const ref = useDialog(onClose), money = moneyOf(hotel);
+  const load = useCallback(()=>api("/api/reservations/"+r.id+"/folio").then(x=>{ setD(x); setErr(""); setPick(Object.fromEntries((x.suggestions||[]).map(s=>[s.ref,true]))); }).catch(e=>setErr(e.message)),[api, r.id]);
+  useEffect(()=>{ load(); },[load]);
+  const run = async (fn) => { setBusy(true); setErr(""); try { await fn(); await load(); return true; } catch(e){ setErr(e.message); return false; } finally { setBusy(false); } };
+  const inv = d && d.invoice, locked = !!inv && inv.status!=="storniert";
+  const kindLabel = (k) => tf((FOLIO_KINDS.find(x=>x[0]===k)||["","Sonstiges"])[1]);
+  const methodLabel = (k) => tf((FOLIO_METHODS.find(x=>x[0]===k)||["","Zahlung"])[1]);
+  const pdf = async () => { try { await sheetPdf(invoiceSheetHtml(inv, hotel, null), invoiceFile(inv)); } catch(e){ setErr(e.message); } };
+  return (
+    <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(20,24,31,0.45)",zIndex:210,display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"4vh 12px 12px",overflowY:"auto"}}>
+      <div ref={ref} role="dialog" aria-modal="true" aria-label={tf("Gästerechnung")} tabIndex={-1} onClick={e=>e.stopPropagation()}
+        style={{outline:"none",background:CARD,width:"100%",maxWidth:760,borderRadius:12,boxShadow:"0 20px 60px rgba(0,0,0,0.25)",border:`1px solid ${BORDER}`,padding:"18px 20px"}}>
+        <div style={{display:"flex",alignItems:"center",gap:8}}>
+          <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:0,flex:1}}>{tf("Gästerechnung")} <span style={{fontSize:14,color:INK_MUTED}} data-no-i18n="">{r.ref} · {r.guest_name}</span></h2>
+          <button style={linkBtn} onClick={onClose} aria-label={tf("Schließen")}>✕</button>
+        </div>
+        <div style={{fontSize:12.5,color:INK_MUTED,margin:"4px 0 12px"}}>{tf("Bar- und Kartenzahlungen kassierst du an der Registrierkasse des Hotels und trägst hier nur die Belegnummer ein. Ouverture erstellt die Rechnung, ersetzt aber keine Registrierkasse.")}</div>
+        {err && <ErrorText>{err}</ErrorText>}
+        {!d && !err && <div style={{color:INK_MUTED}}>{tf("Lädt…")}</div>}
+        {d && <>
+          {!locked && d.suggestions.length>0 && <div style={{border:`1px solid ${BRASS}`,borderRadius:8,padding:"8px 10px",marginBottom:12}}>
+            <div style={{fontWeight:600,fontSize:13.5,marginBottom:4}}>{tf("Vorschläge übernehmen")}</div>
+            {d.suggestions.map(s=><label key={s.ref} style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,padding:"3px 0"}}>
+              <input type="checkbox" checked={!!pick[s.ref]} onChange={e=>setPick({...pick,[s.ref]:e.target.checked})} />
+              <span style={{flex:1}}><span data-no-i18n="">{s.label}</span> <span style={{color:INK_MUTED}}>· {kindLabel(s.kind)}</span></span>
+              <span data-no-i18n="">{s.qty} × {money(s.unit_price)}</span></label>)}
+            <button className="btn-primary" style={{marginTop:6}} disabled={busy || !Object.values(pick).some(Boolean)} onClick={()=>run(()=>api("/api/reservations/"+r.id+"/folio/import","POST",{refs:Object.keys(pick).filter(k=>pick[k])}))}>{tf("Ausgewählte übernehmen")}</button>
+          </div>}
+          <div style={{fontWeight:600,fontSize:13.5,margin:"4px 0"}}>{tf("Posten")}</div>
+          {!d.items.length && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Noch keine Posten.")}</div>}
+          {d.items.length>0 && <div style={{overflowX:"auto"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13.5,minWidth:520}}>
+            <caption className="sr-only">{tf("Posten")}</caption>
+            <thead><tr style={{background:PAPER}}>{["Bezeichnung","Menge","Einzelpreis","USt.","Betrag",""].map(h=><th key={h} scope="col" style={{padding:"6px 8px",textAlign:h==="Bezeichnung"?"start":"end",fontWeight:600}}>{h?tf(h):<span className="sr-only">{tf("Aktionen")}</span>}</th>)}</tr></thead>
+            <tbody>{d.items.map(i=><tr key={i.id} style={{borderTop:`1px solid ${BORDER}`}}>
+              <td style={{padding:"6px 8px"}}><span data-no-i18n="">{i.label}</span><div style={{fontSize:11.5,color:INK_MUTED}}>{kindLabel(i.kind)}</div></td>
+              <td style={{padding:"6px 8px",textAlign:"end"}} data-no-i18n="">{Number(i.qty)}</td>
+              <td style={{padding:"6px 8px",textAlign:"end"}}>{money(i.unit_price)}</td>
+              <td style={{padding:"6px 8px",textAlign:"end"}} data-no-i18n="">{Number(i.tax_rate)} %</td>
+              <td style={{padding:"6px 8px",textAlign:"end",fontWeight:600}}>{money(Number(i.qty)*Number(i.unit_price))}</td>
+              <td style={{padding:"6px 8px",textAlign:"end"}}>{!locked && <button style={{...linkBtn,color:BAD}} disabled={busy} onClick={()=>run(()=>api("/api/folio-items/"+i.id,"DELETE"))} aria-label={tf("Posten entfernen")}>✕</button>}</td>
+            </tr>)}</tbody></table></div>}
+          {!locked && !item && <button style={{...smallBtn,marginTop:6}} onClick={()=>setItem({kind:"extra",label:"",qty:"1",unit_price:"",tax_rate:""})}>{tf("+ Posten")}</button>}
+          {!locked && item && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(110px, 1fr))",gap:"0 8px",alignItems:"end",marginTop:6}}>
+            <Field label={tf("Art")}><select className="input" value={item.kind} onChange={e=>setItem({...item,kind:e.target.value})}>{FOLIO_KINDS.map(([k,l])=><option key={k} value={k}>{tf(l)}</option>)}</select></Field>
+            <Field label={tf("Bezeichnung")}><input className="input" value={item.label} onChange={e=>setItem({...item,label:e.target.value})} /></Field>
+            <Field label={tf("Menge")}><input className="input" inputMode="decimal" value={item.qty} onChange={e=>setItem({...item,qty:e.target.value})} /></Field>
+            <Field label={tf("Einzelpreis (brutto)")}><input className="input" inputMode="decimal" value={item.unit_price} onChange={e=>setItem({...item,unit_price:e.target.value})} /></Field>
+            <Field label={tf("USt. % (leer = Vorgabe)")}><input className="input" inputMode="decimal" value={item.tax_rate} onChange={e=>setItem({...item,tax_rate:e.target.value})} /></Field>
+            <div style={{display:"flex",gap:6,marginBottom:14}}><button className="btn-primary" disabled={busy} onClick={async()=>{ if(await run(()=>api("/api/reservations/"+r.id+"/folio/items","POST",item))) setItem(null); }}>{tf("Hinzufügen")}</button><button style={smallBtn} onClick={()=>setItem(null)}>{tf("Abbrechen")}</button></div>
+          </div>}
+          <div style={{fontWeight:600,fontSize:13.5,margin:"14px 0 4px"}}>{tf("Zahlungen")}</div>
+          {d.payments.map(p=><div key={p.id} style={{display:"flex",gap:8,fontSize:13.5,padding:"4px 0",borderTop:`1px solid ${BORDER}`}}>
+            <span style={{flex:1}}>{fmtDate(p.paid_on)} · {methodLabel(p.method)}{p.receipt_ref ? <span data-no-i18n=""> · {tf("Beleg")} {p.receipt_ref}</span> : null}{p.note ? <span style={{color:INK_MUTED}} data-no-i18n=""> · {p.note}</span> : null}</span>
+            <b>{money(p.amount)}</b>{!locked && <button style={{...linkBtn,color:BAD}} disabled={busy} onClick={()=>run(()=>api("/api/folio-payments/"+p.id,"DELETE"))} aria-label={tf("Zahlung entfernen")}>✕</button>}</div>)}
+          {!locked && d.deposit_suggestion && <button style={{...smallBtn,marginTop:6}} disabled={busy} onClick={()=>run(()=>api("/api/reservations/"+r.id+"/folio/payments","POST",d.deposit_suggestion))}>{tf("Online-Anzahlung übernehmen ({0})", money(d.deposit_suggestion.amount))}</button>}
+          {!locked && !pay && <button style={{...smallBtn,marginTop:6,marginInlineStart:6}} onClick={()=>setPay({method:"ueberweisung",amount:d.totals.open>0?String(d.totals.open):"",receipt_ref:"",note:""})}>{tf("+ Zahlung")}</button>}
+          {!locked && pay && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(130px, 1fr))",gap:"0 8px",alignItems:"end",marginTop:6}}>
+            <Field label={tf("Zahlungsart")}><select className="input" value={pay.method} onChange={e=>setPay({...pay,method:e.target.value})}>{FOLIO_METHODS.filter(m=>m[0]!=="anzahlung_online").map(([k,l])=><option key={k} value={k}>{tf(l)}</option>)}</select></Field>
+            <Field label={tf("Betrag")}><input className="input" inputMode="decimal" value={pay.amount} onChange={e=>setPay({...pay,amount:e.target.value})} /></Field>
+            {["bar_kasse","karte_kasse"].includes(pay.method) && <Field label={tf("Belegnummer der Registrierkasse")}><input className="input" value={pay.receipt_ref} onChange={e=>setPay({...pay,receipt_ref:e.target.value})} /></Field>}
+            <Field label={tf("Notiz")}><input className="input" value={pay.note} onChange={e=>setPay({...pay,note:e.target.value})} /></Field>
+            <div style={{display:"flex",gap:6,marginBottom:14}}><button className="btn-primary" disabled={busy} onClick={async()=>{ if(await run(()=>api("/api/reservations/"+r.id+"/folio/payments","POST",pay))) setPay(null); }}>{tf("Eintragen")}</button><button style={smallBtn} onClick={()=>setPay(null)}>{tf("Abbrechen")}</button></div>
+          </div>}
+          <div style={{marginTop:14,padding:"10px 12px",background:PAPER,borderRadius:8,fontSize:14}}>
+            {d.totals.rates.map(x=><div key={x.rate} style={{display:"flex",justifyContent:"space-between",color:INK_MUTED,fontSize:12.5}}><span>{tf("darin USt. {0} %", x.rate)}</span><span>{money(x.tax)}</span></div>)}
+            <div style={{display:"flex",justifyContent:"space-between"}}><span>{tf("Summe")}</span><b>{money(d.totals.gross)}</b></div>
+            <div style={{display:"flex",justifyContent:"space-between"}}><span>{tf("Bezahlt")}</span><span>{money(d.totals.paid)}</span></div>
+            <div style={{display:"flex",justifyContent:"space-between",fontWeight:700,color:d.totals.open>0?BAD:GOOD_TEXT}}><span>{tf("Offen")}</span><span>{money(d.totals.open)}</span></div>
+          </div>
+          {inv && <div style={{marginTop:12,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+            <span style={{fontSize:14}}>{tf("Rechnung")} <b data-no-i18n="">{inv.number}</b> · {inv.status==="storniert" ? <span style={{color:BAD}}>{tf("storniert")}</span> : inv.status==="bezahlt" ? <span style={{color:GOOD_TEXT}}>{tf("bezahlt")}</span> : tf("offen")}</span>
+            {inv.status!=="storniert" && <button className="btn-primary" onClick={pdf}>{tf("PDF")}</button>}
+            {inv.status==="storniert" && <button style={smallBtn} disabled={busy} onClick={()=>run(()=>api("/api/reservations/"+r.id+"/folio/reopen","POST",{}))}>{tf("Folio wieder öffnen und neu abrechnen")}</button>}
+            {inv.status!=="storniert" && <span style={{fontSize:12.5,color:INK_MUTED}}>{tf("Korrekturen: Rechnung unter Finanzen → Rechnungen stornieren, dann hier neu abrechnen.")}</span>}
+          </div>}
+          {!inv && d.items.length>0 && <div style={{marginTop:12}}>
+            {!rcp && <button className="btn-primary" onClick={()=>setRcp({recipient:d.reservation.guest_name, recipient_uid:""})}>{tf("Rechnung erstellen")}</button>}
+            {rcp && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(200px, 1fr))",gap:"0 8px",alignItems:"end"}}>
+              <Field label={tf("Rechnungsempfänger (Name und Anschrift)")}><textarea className="input" rows={3} value={rcp.recipient} onChange={e=>setRcp({...rcp,recipient:e.target.value})} /></Field>
+              <Field label={tf("UID des Empfängers (bei Firmen, optional)")}><input className="input" value={rcp.recipient_uid} onChange={e=>setRcp({...rcp,recipient_uid:e.target.value})} placeholder="ATU12345678" /></Field>
+              <div style={{display:"flex",gap:6,marginBottom:14}}><button className="btn-primary" disabled={busy || !rcp.recipient.trim()} onClick={async()=>{ if(await run(()=>api("/api/reservations/"+r.id+"/invoice","POST",rcp))) setRcp(null); }}>{tf("Rechnung erstellen")}</button><button style={smallBtn} onClick={()=>setRcp(null)}>{tf("Abbrechen")}</button></div>
+            </div>}
+          </div>}
+        </>}
+      </div>
+    </div>
   );
 }

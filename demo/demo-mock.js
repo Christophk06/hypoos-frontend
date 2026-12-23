@@ -3431,7 +3431,7 @@
       var rbLead = ROLE === "admin";
       if (m === "PUT") { if (!rbLead) return deny("Die Online-Zimmerbuchung stellt die Leitung der Rezeption bzw. die Hotelleitung ein.");
         var ri = function (v, lo, hi, d) { var n = Math.round(Number(v)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : d; };
-        PMS.rb = { enabled: !!b.enabled, min_nights: ri(b.min_nights, 1, 30, 1), max_nights: ri(b.max_nights, 1, 60, 14), max_days: ri(b.max_days, 7, 730, 365), lead_days: ri(b.lead_days, 0, 30, 0), cancel_days: ri(b.cancel_days, 0, 60, 3), terms: s200(b.terms, 2000) || null, note: s200(b.note, 500) || null }; }
+        PMS.rb = { enabled: !!b.enabled, min_nights: ri(b.min_nights, 1, 30, 1), max_nights: ri(b.max_nights, 1, 60, 14), max_days: ri(b.max_days, 7, 730, 365), lead_days: ri(b.lead_days, 0, 30, 0), cancel_days: ri(b.cancel_days, 0, 60, 3), deposit_pct: ri(b.deposit_pct, 0, 100, 0), terms: s200(b.terms, 2000) || null, note: s200(b.note, 500) || null }; }
       return ok(Object.assign({}, PMS.rb, { token: rbLead ? "demo" : null, can_edit: rbLead })); }
     if (p === H + "/pms-mode" && m === "PUT") {
       if (!pmsW) return deny("Nur die Hotelleitung kann das PMS umstellen.");

@@ -384,7 +384,9 @@ function PmsOnlineBookingCard({hotel, api, cats}){
           <Field label={tf("Buchbar bis Tage im Voraus")}><input className="input" type="number" min="7" max="730" value={s.max_days} onChange={e=>set("max_days",e.target.value)} /></Field>
           <Field label={tf("Vorlauf (Tage)")}><input className="input" type="number" min="0" max="30" value={s.lead_days} onChange={e=>set("lead_days",e.target.value)} /></Field>
           <Field label={tf("Kostenlos stornierbar bis Tage vor Anreise")}><input className="input" type="number" min="0" max="60" value={s.cancel_days} onChange={e=>set("cancel_days",e.target.value)} /></Field>
+          <Field label={tf("Anzahlung per Karte (% vom Preis, 0 = keine)")}><input className="input" type="number" min="0" max="100" value={s.deposit_pct||0} onChange={e=>set("deposit_pct",e.target.value)} /></Field>
         </div>
+        {Number(s.deposit_pct)>0 && <div style={{fontSize:12.5,color:INK_MUTED,marginBottom:8}}>{tf("Die Anzahlung geht direkt auf das Stripe-Konto des Hotels (verbinden unter Spa & Restaurant → Gutscheine → Online-Verkauf). Ohne verbundenes Konto fragen Gäste ohne Anzahlung an. Erstattungen bei Storno machst du im Stripe-Konto.")}</div>}
         <Field label={tf("Buchungsbedingungen (Gäste bestätigen sie)")}><textarea className="input" rows={3} value={s.terms||""} onChange={e=>set("terms",e.target.value)} placeholder={tf("z. B. Check-in ab 15 Uhr, Check-out bis 11 Uhr. Haustiere auf Anfrage.")} /></Field>
         <Field label={tf("Hinweis auf der Buchungsseite (optional)")}><input className="input" value={s.note||""} onChange={e=>set("note",e.target.value)} /></Field>
         <button className="btn-primary" onClick={save}>{tf("Speichern")}</button>

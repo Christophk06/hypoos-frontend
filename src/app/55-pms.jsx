@@ -275,7 +275,8 @@ function PmsReservationsView({hotel, api, role, myDepts, onHotel}){
               <td style={{padding:"8px 10px"}}><b data-no-i18n="">{r.guest_name}</b><div style={{fontSize:12,color:INK_MUTED}} data-no-i18n="">{r.ref}{r.email ? " · "+r.email : ""}</div></td>
               <td style={{padding:"8px 10px"}} data-no-i18n="">{pmsDay(r.arrival,{day:"2-digit",month:"2-digit"})} – {pmsDay(r.departure,{day:"2-digit",month:"2-digit",year:"2-digit"})}</td>
               <td style={{padding:"8px 10px"}}>{r.adults}{r.children ? " + "+r.children : ""}</td>
-              <td style={{padding:"8px 10px"}}>{r.room_id ? <span data-no-i18n="">{roomNo(r.room_id)||"–"}</span> : <span style={{color:WARN_TEXT}}>{tf("offen")}</span>}</td>
+              <td style={{padding:"8px 10px"}}>{r.room_id ? <><span data-no-i18n="">{roomNo(r.room_id)||"–"}</span>{["angefragt","bestätigt"].includes(r.status) && r.arrival<=today && (()=>{ const rs = (grid.rooms.find(x=>x.id===r.room_id)||{}).status; const ok = rs==="Sauber"||rs==="Kontrolliert";
+                return rs ? <div style={{fontSize:11.5,color:ok?GOOD_TEXT:WARN_TEXT}}>{ok ? tf("bezugsfertig") : tf("noch nicht sauber")}</div> : null; })()}</> : <span style={{color:WARN_TEXT}}>{tf("offen")}</span>}</td>
               <td style={{padding:"8px 10px"}}><Pill color={st.fg} bg={st.bg}>{tf(st.label)}</Pill></td>
               <td style={{padding:"8px 10px",textAlign:"end"}}><button style={smallBtn} onClick={()=>setSel(r)}>{tf("Öffnen")}</button></td>
             </tr>; })}</tbody>
@@ -537,5 +538,29 @@ function PmsFolioDialog({r, api, hotel, onClose}){
         </>}
       </div>
     </div>
+  );
+}
+
+// Housekeeping-Automatik aus dem PMS (Zimmerstatus, Leitung Housekeeping/Rezeption)
+function PmsHkAutoCard({hotel, api}){
+  const [open,setOpen] = useState(false); const [s,setS] = useState(null); const [msg,setMsg] = useState(null);
+  useEffect(()=>{ if(open && !s) api("/api/hotels/"+hotel.id+"/hk-settings").then(setS).catch(e=>setMsg({ok:false,text:e.message})); },[open, s, api, hotel.id]);
+  const save = async (next) => { setS(next); setMsg(null); try { setS(await api("/api/hotels/"+hotel.id+"/hk-settings","PUT",next)); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } };
+  return (
+    <span style={{position:"relative"}}>
+      <button style={smallBtn} onClick={()=>setOpen(!open)} aria-expanded={open}>{tf("Automatik")}</button>
+      {open && <div style={{position:"absolute",insetInlineEnd:0,top:"110%",zIndex:20,background:CARD,border:`1px solid ${BORDER}`,borderRadius:10,boxShadow:"0 10px 30px rgba(0,0,0,0.15)",padding:"12px 14px",width:300,fontSize:13.5}}>
+        <div style={{fontWeight:600,marginBottom:4}}>{tf("Reinigung aus dem PMS")}</div>
+        <div style={{fontSize:12.5,color:INK_MUTED,marginBottom:8}}>{tf("Jeden Morgen setzt Ouverture Abreise-Zimmer und Bleibe-Zimmer auf „Schmutzig“ und ordnet die Reihenfolge nach den Anreisen.")}</div>
+        {!s && !msg && <div style={{color:INK_MUTED}}>{tf("Lädt…")}</div>}
+        {s && <>
+          <Field label={tf("Bleibe-Zimmer reinigen")}><select className="input" disabled={!s.can_edit} value={s.stayover_every} onChange={e=>save({...s,stayover_every:Number(e.target.value)})}>
+            <option value={1}>{tf("täglich")}</option><option value={2}>{tf("jeden 2. Tag")}</option><option value={3}>{tf("jeden 3. Tag")}</option><option value={0}>{tf("nur auf Wunsch des Gastes")}</option></select></Field>
+          <label style={{display:"flex",gap:8,alignItems:"flex-start"}}><input type="checkbox" disabled={!s.can_edit} checked={!!s.auto_assign} onChange={e=>save({...s,auto_assign:e.target.checked})} style={{marginTop:3}} />
+            <span>{tf("Zimmer morgens automatisch auf das Housekeeping-Team im Dienstplan verteilen (nach Reinigungs-Credits)")}</span></label>
+        </>}
+        {msg && <div style={{fontSize:12.5,marginTop:6,color:msg.ok?GOOD_TEXT:BAD}}>{msg.text}</div>}
+      </div>}
+    </span>
   );
 }

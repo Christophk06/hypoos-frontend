@@ -3418,6 +3418,10 @@
       var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
       var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
       return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
+    if (p === H + "/hk-settings") {
+      PMS.hk = PMS.hk || { stayover_every: 1, auto_assign: true };
+      if (m === "PUT") { if (ROLE === "member") return deny("Die Reinigungs-Automatik stellt die Leitung von Housekeeping oder Rezeption ein."); PMS.hk = { stayover_every: [0, 1, 2, 3].indexOf(Number(b.stayover_every)) >= 0 ? Number(b.stayover_every) : 1, auto_assign: !!b.auto_assign }; }
+      return ok(Object.assign({}, PMS.hk, { pms_mode: D.hotel.pms_mode, can_edit: ROLE !== "member" })); }
     if (p === H + "/pms/overnights") {
       var oy = Number(q.get("year")) || new Date().getFullYear(), om = {};
       for (var mi = 1; mi <= 12; mi++) om[oy + "-" + String(mi).padStart(2, "0")] = { stays: 0, children: 0, guests: 0 };

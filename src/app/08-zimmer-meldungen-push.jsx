@@ -79,6 +79,7 @@ function RoomsView({hotel, api, me, members, role, myDepts, onReport, onHotel}){
             <label style={{fontSize:12.5,color:INK_MUTED,display:"flex",gap:5,alignItems:"center",cursor:"pointer"}}><input type="checkbox" checked={mine} onChange={e=>setMine(e.target.checked)} /> {tf("Nur meine Zimmer")}</label>
             <span style={{flex:1}}></span>
             {canManageDept("Housekeeping") && <RoomAssignCard hotel={hotel} api={api} members={members} onDone={load} />}
+            {canSetup && hotel.pms_mode==="intern" && <PmsHkAutoCard hotel={hotel} api={api} />}
             <RoomCreditsCard hotel={hotel} api={api} rooms={rooms} onDone={load} />
             {canEdit && <RoomImportButton hotel={hotel} api={api} onDone={load} onMsg={setMsg} />}
             {canEdit && <button style={smallBtn} onClick={()=>{ const ids = rooms.filter(r=>r.occupancy==="Abreise" && r.status!=="Schmutzig" && r.status!=="Außer Betrieb").map(r=>r.id); if(!ids.length){ setMsg({ok:true,text:tf("Keine Abreisen offen.")}); return; } bulk(ids,{status:"Schmutzig"}); }}>{tf("Abreisen → Schmutzig")}</button>}

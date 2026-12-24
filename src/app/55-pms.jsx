@@ -104,8 +104,8 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
 // Aktionen zu einer Reservierung (Seitenblatt)
 function PmsReservationActions({r, rooms, api, hotel, onEdit, onChanged, onClose}){
   const [err,setErr] = useState(""); const [msg,setMsg] = useState(""); const [busy,setBusy] = useState(false); const [folio,setFolio] = useState(false);
+  const ref = useDialog(onClose, !folio);
   if(folio) return <PmsFolioDialog r={r} api={api} hotel={hotel} onClose={()=>{ setFolio(false); onChanged({}); }} />;
-  const ref = useDialog(onClose);
   const st = PMS_STATUS[r.status] || PMS_STATUS["bestätigt"];
   const room = rooms.find(x=>x.id===r.room_id);
   const today = pmsToday();

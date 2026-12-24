@@ -3437,6 +3437,86 @@
       if (!pmsW) return deny("Nur die Hotelleitung kann das PMS umstellen.");
       D.hotel.pms_mode = b.mode === "intern" ? "intern" : "extern"; return ok({ id: D.hotel.id, pms_mode: D.hotel.pms_mode }); }
 
+    /* Paket 054: Gästerechnung (Folio) – Antworten wie routes-folio.js */
+    if ((mm = p.match(/^\/api\/reservations\/([^/]+)\/(folio|folio\/items|folio\/import|folio\/payments|folio\/reopen|invoice)$/)) || (mm = p.match(/^\/api\/(folio-items|folio-payments)\/([^/]+)$/))) {
+      var FO_DENIED = "Die Gästerechnung führt die Rezeption.";
+      if (!pmsW) return deny(FO_DENIED);
+      PMS.folio = PMS.folio || { items: [], pay: [] };
+      var FO = PMS.folio, foR2 = function (n) { return Math.round((Number(n) || 0) * 100) / 100; };
+      var FO_RATE = { zimmer: 10, fruehstueck: 10, ortstaxe: 0, spa: 20, restaurant: 10, minibar: 20, extra: 20, rabatt: 10 };
+      var foSet = D.hotel.invoice_settings || {}, foSmall = !!foSet.small_business;
+      var foTotals = function (items, pays) {
+        var by = {}; items.forEach(function (i) { var a = foR2(Number(i.qty) * Number(i.unit_price)); by[i.tax_rate] = foR2((by[i.tax_rate] || 0) + a); });
+        var rates = Object.keys(by).map(Number).sort(function (a, c) { return a - c; }).map(function (rt) { var tax = foR2(by[rt] * rt / (100 + rt)), net = foR2(by[rt] - tax); return { rate: rt, net: net, tax: tax, gross: foR2(net + tax) }; });
+        var net = foR2(rates.reduce(function (s, x) { return s + x.net; }, 0)), tax = foR2(rates.reduce(function (s, x) { return s + x.tax; }, 0)), paid = foR2(pays.reduce(function (s, x) { return s + Number(x.amount || 0); }, 0)), gross = foR2(net + tax);
+        return { lines: items.map(function (i) { return Object.assign({}, i, { amount: foR2(Number(i.qty) * Number(i.unit_price)) }); }), rates: rates, net: net, tax: tax, gross: gross, paid: paid, open: foR2(gross - paid) }; };
+      var foSuggest = function (r, have) {
+        var out = [], n = Math.max(1, pmsNights(r.arrival, r.departure)), id8 = r.id.slice(0, 8), rate = function (k) { return foSmall ? 0 : FO_RATE[k]; };
+        var cat = byId(PMS.cats, r.category_id), rm = r.room_id ? byId(D.rooms, r.room_id) : null;
+        if (r.price_total > 0 && have.indexOf("room:" + id8) < 0) out.push({ ref: "room:" + id8, kind: "zimmer", label: "Übernachtung" + (cat ? " " + cat.name : "") + (rm ? ", Zimmer " + rm.number : "") + " (" + r.arrival + " – " + r.departure + ")", qty: n, unit_price: foR2(r.price_total / n), tax_rate: rate("zimmer"), service_date: r.departure });
+        if (have.indexOf("citytax:" + id8) < 0) { var ctAmt = 0, cd; for (cd = r.arrival; cd < r.departure; cd = add(cd, 1)) { var cr0 = ctRuleFor(D.tax_rules, cd); if (cr0 && cr0.kind === "betrag") ctAmt += Number(r.adults || 1) * Number(cr0.value);
+            else if (cr0 && cr0.kind === "prozent" && r.price_total) ctAmt += Number(r.price_total) / n / 1.1 * Number(cr0.value) / 100; }
+          ctAmt = foR2(ctAmt); if (ctAmt > 0) out.push({ ref: "citytax:" + id8, kind: "ortstaxe", label: "Ortstaxe (" + Number(r.adults || 1) + " Erw. × " + n + " Nächte)", qty: 1, unit_price: ctAmt, tax_rate: 0, service_date: r.departure }); }
+        if (r.status === "eingecheckt" || r.status === "ausgecheckt") {
+          if (have.indexOf("spa:" + id8) < 0) out.push({ ref: "spa:" + id8, kind: "spa", label: "Aromaöl-Massage 50 Min. (" + todayIso + ")", qty: 1, unit_price: 85, tax_rate: rate("spa"), service_date: todayIso });
+          if (have.indexOf("minibar:" + id8) < 0) out.push({ ref: "minibar:" + id8, kind: "minibar", label: "Minibar: Cola 0,33 l", qty: 2, unit_price: 4.5, tax_rate: rate("minibar"), service_date: todayIso }); }
+        return out; };
+      var foErr = function (msg, st) { return ok({ error: msg }, st || 400); };
+      if (mm[1] === "folio-items") { var fdi = byId(FO.items, mm[2]); if (!fdi || fdi.invoice_id) return deny(FO_DENIED); remove(FO.items, fdi.id); return ok({ ok: true }); }
+      if (mm[1] === "folio-payments") { var fdp = byId(FO.pay, mm[2]); if (!fdp || fdp.invoice_id) return deny(FO_DENIED); remove(FO.pay, fdp.id); return ok({ ok: true }); }
+      var fr = byId(PMS.res, mm[1]); if (!fr) return nf();
+      var fSub = mm[2], fItems = FO.items.filter(function (x) { return x.reservation_id === fr.id; }), fPays = FO.pay.filter(function (x) { return x.reservation_id === fr.id; });
+      if (fSub === "folio" && m === "GET") {
+        var finv = fr.invoice_id ? byId(D.invoices, fr.invoice_id) || null : null;
+        var fdep = fr.deposit_paid && fr.deposit_amount && !fPays.some(function (x) { return x.method === "anzahlung_online"; }) ? { method: "anzahlung_online", amount: Number(fr.deposit_amount), note: "Anzahlung online " + fr.ref } : null;
+        return ok({ reservation: { id: fr.id, ref: fr.ref, guest_name: fr.guest_name, email: fr.email, arrival: fr.arrival, departure: fr.departure, status: fr.status, room: fr.room_id ? (byId(D.rooms, fr.room_id) || {}).number || null : null },
+          items: fItems, payments: fPays, totals: foTotals(fItems, fPays), invoice: finv, currency: D.hotel.currency || "EUR",
+          suggestions: fr.invoice_id ? [] : foSuggest(fr, fItems.map(function (x) { return x.source_ref; }).filter(Boolean)), deposit_suggestion: fr.invoice_id ? null : fdep }); }
+      if (m !== "POST") return nf();
+      if (fSub === "folio/items") {
+        if (fr.invoice_id) return deny(FO_DENIED);
+        var fkind = FO_RATE[b.kind] !== undefined ? b.kind : "extra", flab = String(b.label || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 200);
+        if (!flab) return foErr("Bitte eine Bezeichnung angeben.");
+        var fqty = foR2(String(b.qty == null ? 1 : b.qty).replace(",", ".")); if (!fqty || Math.abs(fqty) > 999) return foErr("Bitte eine gültige Menge angeben.");
+        var fpr = foR2(String(b.unit_price == null ? "" : b.unit_price).replace(",", ".")); if (b.unit_price == null || b.unit_price === "" || !isFinite(fpr) || Math.abs(fpr) > 100000) return foErr("Bitte einen gültigen Preis angeben.");
+        var frt = Number(String(b.tax_rate == null ? "" : b.tax_rate).replace(",", ".")), ftx = foSmall ? 0 : isFinite(frt) && frt >= 0 && frt <= 30 && String(b.tax_rate == null ? "" : b.tax_rate) !== "" ? frt : FO_RATE[fkind];
+        var fni = { id: nid("fi"), reservation_id: fr.id, kind: fkind, label: flab, qty: fqty, unit_price: fkind === "rabatt" ? -Math.abs(fpr) : fpr, tax_rate: ftx, service_date: /^\d{4}-\d{2}-\d{2}$/.test(String(b.service_date || "")) ? b.service_date : null, source_ref: null, invoice_id: null, created_at: new Date().toISOString() };
+        FO.items.push(fni); return ok(fni); }
+      if (fSub === "folio/import") {
+        if (fr.invoice_id) return deny(FO_DENIED);
+        var fwant = (Array.isArray(b.refs) ? b.refs : []).map(String), flist = foSuggest(fr, fItems.map(function (x) { return x.source_ref; }).filter(Boolean)).filter(function (s) { return fwant.indexOf(s.ref) >= 0; });
+        if (!flist.length) return foErr("Nichts zu übernehmen. Bitte neu laden.");
+        flist.forEach(function (s) { FO.items.push({ id: nid("fi"), reservation_id: fr.id, kind: s.kind, label: s.label, qty: s.qty, unit_price: s.unit_price, tax_rate: s.tax_rate, service_date: s.service_date, source_ref: s.ref, invoice_id: null, created_at: new Date().toISOString() }); });
+        return ok({ added: flist.length }); }
+      if (fSub === "folio/payments") {
+        if (fr.invoice_id) return deny(FO_DENIED);
+        var fmeth = ["anzahlung_online", "ueberweisung", "gutschein", "bar_kasse", "karte_kasse", "sonstiges"].indexOf(b.method) >= 0 ? b.method : null; if (!fmeth) return foErr("Bitte die Zahlungsart wählen.");
+        var famt = foR2(String(b.amount == null ? "" : b.amount).replace(",", ".")); if (!famt || Math.abs(famt) > 100000) return foErr("Bitte einen gültigen Betrag angeben.");
+        var frc = String(b.receipt_ref == null ? "" : b.receipt_ref).replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 60) || null;
+        if ((fmeth === "bar_kasse" || fmeth === "karte_kasse") && !frc) return foErr("Bar- und Kartenzahlungen bitte an der Registrierkasse kassieren und hier die Belegnummer eintragen.");
+        if (fmeth === "anzahlung_online" && !(fr.deposit_paid && Math.abs(Number(fr.deposit_amount) - famt) < 0.005)) return foErr("Eine Online-Anzahlung übernimmt Ouverture nur in der Höhe, die über Stripe bezahlt wurde.");
+        var fnp = { id: nid("fp"), reservation_id: fr.id, method: fmeth, amount: famt, receipt_ref: frc, note: String(b.note || "").replace(/[\u0000-\u001f<>]/g, " ").trim().slice(0, 300) || null, paid_on: /^\d{4}-\d{2}-\d{2}$/.test(String(b.paid_on || "")) ? b.paid_on : todayIso, invoice_id: null, created_at: new Date().toISOString() };
+        FO.pay.push(fnp); return ok(fnp); }
+      if (fSub === "folio/reopen") {
+        if (!fr.invoice_id) return ok({ ok: true });
+        var rinv = byId(D.invoices, fr.invoice_id); if (!rinv || rinv.status !== "storniert") return foErr("Bitte die Rechnung zuerst stornieren (Finanzen → Rechnungen).");
+        fr.invoice_id = null; fItems.concat(fPays).forEach(function (x) { x.invoice_id = null; }); return ok({ ok: true }); }
+      if (fSub === "invoice") {
+        if (fr.invoice_id) return foErr("Für diesen Aufenthalt gibt es schon eine Rechnung.", 409);
+        if (!fItems.length) return foErr("Das Folio ist leer. Bitte zuerst Posten eintragen.");
+        var frec = String(b.recipient || "").trim().slice(0, 600) || fr.guest_name, fuid = String(b.recipient_uid || "").replace(/\s+/g, "").toUpperCase().slice(0, 40) || null;
+        if (fuid && !/^[A-Z]{2}[A-Z0-9+*.-]{2,14}$/.test(fuid)) return foErr("Die UID-Nummer des Empfängers ist ungültig (z. B. ATU12345678).");
+        var ftot = foTotals(fItems, fPays), fyr = Number(todayIso.slice(0, 4)), fsq = D.invoices.filter(function (x) { return x.year === fyr; }).length + 1, cur = D.hotel.currency || "EUR";
+        var fpn = fPays.map(function (x) { return x.paid_on + ": " + ({ anzahlung_online: "Anzahlung online", ueberweisung: "Überweisung", gutschein: "Gutschein", bar_kasse: "Bar (Kassenbeleg " + (x.receipt_ref || "") + ")", karte_kasse: "Karte (Kassenbeleg " + (x.receipt_ref || "") + ")", sonstiges: "Zahlung" })[x.method] + " " + foR2(x.amount).toFixed(2) + " " + cur; }).join("\n");
+        var finv2 = { id: nid("inv"), hotel_id: D.hotel.id, event_id: null, kind: "Rechnung", year: fyr, seq: fsq, number: (foSet.prefix || "") + fyr + "-" + String(fsq).padStart(4, "0"), issued_on: todayIso, due_on: add(todayIso, foSet.payment_days || 14),
+          service_date: fr.arrival + " – " + fr.departure, recipient: frec, recipient_uid: fuid, recipient_email: fr.email || null,
+          items: fItems.map(function (i) { return { label: i.label, qty: Number(i.qty), unit: i.kind === "zimmer" ? "Nacht" : "", unit_price: Number(i.unit_price), tax_rate: Number(i.tax_rate) }; }), prices_gross: true,
+          net_total: ftot.net, tax_total: ftot.tax, gross_total: ftot.gross, deducted: 0, currency: cur,
+          note: ["Reservierung " + fr.ref, fpn ? "Zahlungen:\n" + fpn : "", ftot.open > 0 ? "Offen: " + ftot.open.toFixed(2) + " " + cur : "Bezahlt."].filter(Boolean).join("\n"),
+          seller: Object.assign({ hotel: D.hotel.name, city: D.hotel.city || "" }, foSet), status: ftot.open <= 0 ? "bezahlt" : "offen", paid_on: ftot.open <= 0 ? todayIso : null, created_at: new Date().toISOString() };
+        D.invoices.unshift(finv2); fr.invoice_id = finv2.id; fItems.concat(fPays).forEach(function (x) { x.invoice_id = finv2.id; }); return ok(finv2); }
+    }
+
     return ok({});
   };
 })();

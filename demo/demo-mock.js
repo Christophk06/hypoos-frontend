@@ -3418,6 +3418,40 @@
       var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
       var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
       return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
+    // Paket 056: Revenue-Cockpit und Tagesabschluss (gleiche Rechnung wie routes-cockpit.js)
+    if (p === H + "/cockpit" || p === H + "/day-close") {
+      var CKA = ["bestätigt", "eingecheckt", "ausgecheckt"], ckRooms = D.rooms || [], ckIds = {}; ckRooms.forEach(function (r) { ckIds[r.id] = 1; });
+      var ckN = function (a, b) { return Math.round((Date.parse(b + "T12:00:00Z") - Date.parse(a + "T12:00:00Z")) / 86400000); };
+      var ckNight = function (r) { var n = ckN(r.arrival, r.departure); return n > 0 && r.price_total != null ? Number(r.price_total) / n : 0; };
+      var ckR2 = function (n) { return Math.round(n * 100) / 100; };
+      var ckDays = function (from, to) { var out = []; for (var dd = from; dd <= to; dd = add(dd, 1)) {
+        var bl = (PMS.blocks || []).filter(function (b) { return ckIds[b.room_id] && b.date_from <= dd && dd < b.date_to; }).length;
+        var st = PMS.res.filter(function (r) { return CKA.indexOf(r.status) >= 0 && r.arrival <= dd && dd < r.departure; });
+        var rev = ckR2(st.reduce(function (s2, r) { return s2 + ckNight(r); }, 0)), av = Math.max(0, ckRooms.length - bl);
+        out.push({ day: dd, occupied: st.length, available: av, occupancy: av ? Math.round(st.length / av * 1000) / 10 : null, revenue: rev, adr: st.length ? ckR2(rev / st.length) : null, revpar: av ? ckR2(rev / av) : null,
+          arrivals: PMS.res.filter(function (r) { return r.arrival === dd && CKA.indexOf(r.status) >= 0; }).length, departures: PMS.res.filter(function (r) { return r.departure === dd && CKA.indexOf(r.status) >= 0; }).length }); } return out; };
+      var ckSum = function (ds) { var o = ds.reduce(function (s2, x) { return s2 + x.occupied; }, 0), a = ds.reduce(function (s2, x) { return s2 + x.available; }, 0), rv = ckR2(ds.reduce(function (s2, x) { return s2 + x.revenue; }, 0));
+        return { room_nights: o, available: a, occupancy: a ? Math.round(o / a * 1000) / 10 : null, revenue: rv, adr: o ? ckR2(rv / o) : null, revpar: a ? ckR2(rv / a) : null }; };
+      var ckPick = function (n) { var since = add(todayIso, -n), l = PMS.res.filter(function (r) { return String(r.created_at || "").slice(0, 10) > since && CKA.indexOf(r.status) >= 0; });
+        return { reservations: l.length, room_nights: l.reduce(function (s2, r) { return s2 + ckN(r.arrival, r.departure); }, 0), revenue: ckR2(l.reduce(function (s2, r) { return s2 + Number(r.price_total || 0); }, 0)), cancelled: PMS.res.filter(function (r) { return r.status === "storniert"; }).length }; };
+      if (p === H + "/cockpit") {
+        var cf = q.get("from") || add(todayIso, -29), ct = q.get("to") || todayIso, cds = ckDays(cf, ct);
+        // Vorjahr in der Demo: leicht schwächer (zum Vergleich)
+        var cly = ckSum(cds); cly = { occupancy: cly.occupancy ? Math.round(cly.occupancy * 0.92 * 10) / 10 : null, adr: cly.adr ? ckR2(cly.adr * 0.95) : null, revpar: cly.revpar ? ckR2(cly.revpar * 0.88) : null };
+        return ok({ hotel: { name: D.hotel.name, currency: "EUR", pms_mode: D.hotel.pms_mode }, rooms: ckRooms.length, from: cf, to: ct, days: cds, total: ckSum(cds), last_year: cly,
+          otb: { d30: ckSum(ckDays(todayIso, add(todayIso, 29))), d60: ckSum(ckDays(todayIso, add(todayIso, 59))), d90: ckSum(ckDays(todayIso, add(todayIso, 89))) }, pickup7: ckPick(7), pickup30: ckPick(30) }); }
+      var cday = q.get("day") || todayIso, ck1 = ckDays(cday, cday)[0], fk = {}, pm = {};
+      var fo = PMS.folio || { items: [], pay: [] };
+      (fo.items || []).forEach(function (i) { if (i.service_date === cday && i.kind !== "zimmer") fk[i.kind] = ckR2((fk[i.kind] || 0) + Number(i.qty) * Number(i.unit_price)); });
+      (fo.pay || []).forEach(function (pp) { if (pp.paid_on === cday) pm[pp.method] = ckR2((pm[pp.method] || 0) + Number(pp.amount)); });
+      if (!Object.keys(fk).length && cday === todayIso) fk = { spa: 340, restaurant: 615.5, minibar: 48 };
+      if (!Object.keys(pm).length && cday === todayIso) pm = { karte_kasse: 1840, ueberweisung: 960, anzahlung_online: 450 };
+      return ok({ day: cday, rooms: ck1, no_shows: PMS.res.filter(function (r) { return r.arrival === cday && r.status === "no_show"; }).length,
+        open_arrivals: PMS.res.filter(function (r) { return r.arrival === cday && (r.status === "bestätigt" || r.status === "angefragt"); }).length,
+        open_departures: PMS.res.filter(function (r) { return r.departure === cday && r.status === "eingecheckt"; }).length,
+        folio_by_kind: fk, payments_by_method: pm, payments_total: ckR2(Object.keys(pm).reduce(function (s2, k2) { return s2 + pm[k2]; }, 0)),
+        spa: { count: 6, revenue: 498 }, vouchers: { count: 2, value: 250 }, hotel: { name: D.hotel.name, currency: "EUR" },
+        departed_without_invoice: PMS.res.filter(function (r) { return r.departure === cday && r.status === "ausgecheckt"; }).slice(0, 3).map(function (r) { return { ref: r.ref, guest_name: r.guest_name }; }) }); }
     if (p === H + "/hk-settings") {
       PMS.hk = PMS.hk || { stayover_every: 1, auto_assign: true };
       if (m === "PUT") { if (ROLE === "member") return deny("Die Reinigungs-Automatik stellt die Leitung von Housekeeping oder Rezeption ein."); PMS.hk = { stayover_every: [0, 1, 2, 3].indexOf(Number(b.stayover_every)) >= 0 ? Number(b.stayover_every) : 1, auto_assign: !!b.auto_assign }; }

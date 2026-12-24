@@ -417,6 +417,7 @@ function App(){
           {tab==="lostfound" && isAdmin && <GsLostFoundShippingSettings hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="lostfound" && <LostFoundView hotel={hotel} api={api} me={me} members={members} role={role} />}
           {tab==="stock" && <StockView hotel={hotel} api={api} me={me} role={role} myDepts={myDepts} />}
+          {tab==="cockpit" && <CockpitView hotel={hotel} api={api} />}
           {tab==="kpis" && <KpiView hotel={hotel} api={api} />}
           {tab==="procurement" && <ProcurementView hotel={hotel} api={api} role={role} myDepts={myDepts} />}
           {tab==="permits" && <PermitsView hotel={hotel} api={api} role={role} />}

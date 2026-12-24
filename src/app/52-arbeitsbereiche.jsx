@@ -11,7 +11,7 @@ function wsList(hotel){
     {key:"house", label:"Haus & Technik", icon:"wrench", tabs:["rooms","tickets","patrols","keys","assets","incidents","lostfound","laundry","minibar","energy","peaks","sustainability","capex"]},
     {key:"guests", label:"Gäste", icon:"concierge", tabs:["pmsplan","reservations","guestprofiles","arrivals","guestchat","feedback","reviews","guest-protection","queue","accessibility","letters","events","cityevents","roomcats"]},
     {key:"fnb", label:"Spa & Restaurant", icon:"drop", tabs:["spa","dining","menu","recipes","breakfast","vouchers"]},
-    {key:"finance", label:"Finanzen & Einkauf", icon:"euro", tabs:["kpis","rates","invoices","payables","dunning","cash","closing","pos","tourismtax","procurement","quotes","stock","pricewatch","shrinkage"]},
+    {key:"finance", label:"Finanzen & Einkauf", icon:"euro", tabs:["cockpit","kpis","rates","invoices","payables","dunning","cash","closing","pos","tourismtax","procurement","quotes","stock","pricewatch","shrinkage"]},
     {key:"admin", label:"Verwaltung", icon:"clipboard", tabs:["team","integrations","memory","docs","group","billing","account","help","wishes","platform"]},
   ];
   // Im laufenden Betrieb rückt die Eröffnung nach unten (bleibt aber erreichbar, z. B. für Saison-Übergabe)

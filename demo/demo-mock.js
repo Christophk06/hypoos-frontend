@@ -3563,6 +3563,79 @@
           seller: Object.assign({ hotel: D.hotel.name, city: D.hotel.city || "" }, foSet), status: ftot.open <= 0 ? "bezahlt" : "offen", paid_on: ftot.open <= 0 ? todayIso : null, created_at: new Date().toISOString() };
         D.invoices.unshift(finv2); fr.invoice_id = finv2.id; fItems.concat(fPays).forEach(function (x) { x.invoice_id = finv2.id; }); return ok(finv2); }
     }
+    // Paket 055: Gruppen und Firmenkunden (Firmen, Kontingente, Rooming-Liste, Sammelrechnung)
+    if (!PMS.co) { PMS.co = { firms: [
+      { id: "co-1", name: "Tiroler Versicherung AG", kind: "firma", contact_name: "Mag. Sabine Egger", email: "einkauf@tiroler-vers.example", phone: "+43 512 555 100", address: "Maria-Theresien-Straße 12, 6020 Innsbruck", vat_id: "ATU12345678", discount_pct: 0, rates: { "rc-dz": 129 }, payment_days: 14, notes: "Rechnung an die Buchhaltung, Referenz angeben.", active: true },
+      { id: "co-2", name: "Alpenreisen GmbH", kind: "reisebuero", contact_name: "Peter Haas", email: "gruppen@alpenreisen.example", phone: "+43 5223 555 20", address: "Bahnhofstraße 4, 6130 Schwaz", vat_id: "ATU87654321", discount_pct: 12, rates: {}, payment_days: 30, notes: "12 % Provision auf Listenpreis.", active: true },
+      { id: "co-3", name: "Medizin-Kongress Innsbruck", kind: "verein", contact_name: "Dr. Lena Kofler", email: "office@medkongress.example", phone: "+43 512 555 300", address: "Innrain 98, 6020 Innsbruck", vat_id: "", discount_pct: 5, rates: { "rc-ez": 95 }, payment_days: 21, notes: "", active: true }],
+      al: [
+      { id: "al-1", name: "Tagung Versicherung Herbst", company_id: "co-1", arrival: add(todayIso, 20), departure: add(todayIso, 23), cutoff: add(todayIso, 2), status: "option", rooms: { "rc-ez": 6, "rc-dz": 10 }, prices: { "rc-ez": 99, "rc-dz": 129 }, notes: "Tagungsraum separat.", seed: { "rc-ez": 2, "rc-dz": 3 } },
+      { id: "al-2", name: "Hochzeit Berger/Moser", company_id: null, arrival: add(todayIso, 45), departure: add(todayIso, 47), cutoff: add(todayIso, 25), status: "fest", rooms: { "rc-dz": 8, "rc-dzs": 4 }, prices: { "rc-dz": 149, "rc-dzs": 189 }, notes: "Gästeliste folgt vom Brautpaar.", seed: { "rc-dz": 5, "rc-dzs": 1 } },
+      { id: "al-3", name: "Reisegruppe Alpenreisen Sommer", company_id: "co-2", arrival: add(todayIso, 70), departure: add(todayIso, 74), cutoff: add(todayIso, 40), status: "option", rooms: { "rc-dz": 12 }, prices: { "rc-dz": 140 }, notes: "", seed: { "rc-dz": 0 } }] };
+      var coRes = [["Dr. Markus Leitner", "rc-dz", -9, -7, "ausgecheckt", 258, 3, 36.5], ["Julia Pichler", "rc-dz", -4, -2, "ausgecheckt", 258, 2, 18], ["Stefan Ebner", "rc-ez", -1, 2, "eingecheckt", 297, 1, 24.9]];
+      coRes.forEach(function (c, i) { PMS.res.push({ id: "rv-co" + (i + 1), hotel_id: D.hotel.id, ref: PMS.nextRef(), status: c[4], arrival: add(todayIso, c[2]), departure: add(todayIso, c[3]), guest_name: c[0], email: null, phone: null, language: "de", adults: 1, children: 0, category_id: c[1], room_id: null, source: "firma", price_total: c[5], deposit_amount: null, deposit_paid: false, notes: null, company_id: "co-1", allotment_id: null, arrival_guest_id: null, created_at: new Date().toISOString(), co_folio: { n: c[6], gross: c[7] } }); }); }
+    var coStats = function (c) { var l = PMS.res.filter(function (r) { return r.company_id === c.id && r.status !== "storniert"; });
+      var nights = l.reduce(function (s2, r) { return s2 + Math.max(0, Math.round((Date.parse(r.departure + "T12:00:00Z") - Date.parse(r.arrival + "T12:00:00Z")) / 86400000)); }, 0);
+      return { stays: l.length, nights: nights, revenue: l.reduce(function (s2, r) { return s2 + Number(r.price_total || 0); }, 0), to_invoice: l.filter(function (r) { return r.status === "ausgecheckt" && !r.invoice_id; }).length }; };
+    var coOut = function (c) { return Object.assign({}, c, { stats: coStats(c) }); };
+    var coPatch = function (o, bb) { ["name", "kind", "contact_name", "email", "phone", "address", "vat_id", "notes"].forEach(function (k) { if (bb[k] !== undefined) o[k] = s200(bb[k], 300) || (k === "kind" ? "firma" : ""); });
+      if (bb.kind !== undefined) o.kind = ["firma", "reisebuero", "agentur", "verein"].indexOf(bb.kind) >= 0 ? bb.kind : "firma";
+      if (bb.discount_pct !== undefined) o.discount_pct = Math.max(0, Math.min(100, Number(bb.discount_pct) || 0));
+      if (bb.payment_days !== undefined) o.payment_days = Math.max(0, Math.min(180, Math.round(Number(bb.payment_days) || 0)));
+      if (bb.active !== undefined) o.active = !!bb.active;
+      if (bb.rates !== undefined) { var rr = {}; Object.keys(bb.rates || {}).forEach(function (k) { var v = Number(String(bb.rates[k]).replace(",", ".")); if (isFinite(v) && v >= 0 && bb.rates[k] !== "") rr[k] = v; }); o.rates = rr; } return o; };
+    var alPickup = function (a) { var by = {}, tot = 0, pk = 0;
+      Object.keys(a.rooms || {}).forEach(function (k) { var n = Number(a.rooms[k]) || 0, got = (a.seed && a.seed[k] || 0) + PMS.res.filter(function (r) { return r.allotment_id === a.id && r.category_id === k && r.status !== "storniert"; }).length; got = Math.min(got, n); by[k] = { total: n, picked: got, open: n - got }; tot += n; pk += got; });
+      var open = tot - pk, released = a.status === "storniert" || a.cutoff < todayIso;
+      return { by_category: by, total: tot, picked: pk, reservations: PMS.res.filter(function (r) { return r.allotment_id === a.id && r.status !== "storniert"; }).length, released: false, held: released ? 0 : open, cutoff_soon: a.status !== "storniert" && open > 0 && a.cutoff >= todayIso && a.cutoff <= add(todayIso, 3) }; };
+    var alOut = function (a) { var c = byId(PMS.co.firms, a.company_id), o = Object.assign({}, a, { company_name: c ? c.name : null, pickup: alPickup(a) }); delete o.seed; return o; };
+    var alPatch = function (o, bb) { if (bb.name !== undefined) o.name = s200(bb.name, 120) || "Kontingent"; if (bb.company_id !== undefined) o.company_id = byId(PMS.co.firms, bb.company_id) ? bb.company_id : null;
+      ["arrival", "departure", "cutoff"].forEach(function (k) { if (bb[k] !== undefined) o[k] = isoOr(bb[k]) || o[k]; });
+      if (bb.status !== undefined && ["option", "fest", "storniert"].indexOf(bb.status) >= 0) o.status = bb.status; if (bb.notes !== undefined) o.notes = s200(bb.notes, 500);
+      ["rooms", "prices"].forEach(function (f) { if (bb[f] !== undefined) { var x = {}; Object.keys(bb[f] || {}).forEach(function (k) { var v = Number(String(bb[f][k]).replace(",", ".")); if (byId(PMS.cats, k) && isFinite(v) && v > 0 && bb[f][k] !== "") x[k] = f === "rooms" ? Math.round(v) : v; }); o[f] = x; } }); return o; };
+    if (p === H + "/companies") {
+      if (m === "POST") { if (!pmsW) return deny(PMS_DENIED); if (!s200(b.name, 120)) return pmsBad("Bitte einen Namen angeben.");
+        var cn = coPatch({ id: nid("co"), name: "", kind: "firma", contact_name: "", email: "", phone: "", address: "", vat_id: "", discount_pct: 0, rates: {}, payment_days: 14, notes: "", active: true }, b); PMS.co.firms.push(cn); return ok(coOut(cn)); }
+      return ok(PMS.co.firms.map(coOut)); }
+    if ((mm = p.match(/^\/api\/companies\/([^/]+)$/)) && (m === "PATCH" || m === "DELETE")) {
+      var cof = byId(PMS.co.firms, mm[1]); if (!cof) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      if (m === "DELETE") { remove(PMS.co.firms, cof.id); PMS.co.al.forEach(function (a) { if (a.company_id === cof.id) a.company_id = null; }); return ok({ ok: true }); }
+      coPatch(cof, b); return ok(coOut(cof)); }
+    if (p === H + "/allotments") {
+      if (m === "POST") { if (!pmsW) return deny(PMS_DENIED); if (!s200(b.name, 120)) return pmsBad("Bitte einen Namen angeben.");
+        var an = alPatch({ id: nid("al"), name: "", company_id: null, arrival: todayIso, departure: add(todayIso, 1), cutoff: todayIso, status: "option", rooms: {}, prices: {}, notes: "", seed: {} }, b);
+        if (an.departure <= an.arrival) return pmsBad("Die Abreise muss nach der Anreise liegen."); PMS.co.al.push(an); return ok(alOut(an)); }
+      if (q.get("past")) return ok([]);
+      return ok(PMS.co.al.slice().sort(function (a, c) { return a.arrival < c.arrival ? -1 : 1; }).map(alOut)); }
+    if ((mm = p.match(/^\/api\/allotments\/([^/]+)$/)) && (m === "PATCH" || m === "DELETE")) {
+      var ala = byId(PMS.co.al, mm[1]); if (!ala) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      if (m === "DELETE") { remove(PMS.co.al, ala.id); return ok({ ok: true }); }
+      alPatch(ala, b); return ok(alOut(ala)); }
+    if ((mm = p.match(/^\/api\/allotments\/([^/]+)\/rooming-list$/)) && m === "POST") {
+      var alr = byId(PMS.co.al, mm[1]); if (!alr) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      var rmRows = [], rmErr = [], rmDate = function (s2) { s2 = String(s2 || "").trim(); var d1 = s2.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/); if (d1) return d1[3] + "-" + d1[2].padStart(2, "0") + "-" + d1[1].padStart(2, "0"); return /^\d{4}-\d{2}-\d{2}$/.test(s2) ? s2 : null; };
+      String(b.text || "").split(/\r?\n/).forEach(function (ln, i) { if (!ln.trim()) return; var c = ln.split(/;|\t|,/).map(function (x) { return x.trim(); });
+        if (/^(name|gast|guest)/i.test(c[0])) return;
+        var cat = PMS.cats.find(function (k) { var v = String(c[2] || "").toLowerCase(); return v && (k.name.toLowerCase() === v || String(k.code || "").toLowerCase() === v); }), arr = c[3] ? rmDate(c[3]) : alr.arrival, dep = c[4] ? rmDate(c[4]) : alr.departure, er = null;
+        if (!c[0]) er = "Name fehlt."; else if (!cat) er = "Kategorie unbekannt: " + (c[2] || "–"); else if (!arr || !dep) er = "Datum ungültig (TT.MM.JJJJ)."; else if (dep <= arr) er = "Die Abreise muss nach der Anreise liegen.";
+        if (er) { rmErr.push({ line: i + 1, guest_name: c[0] || "", error: er }); return; }
+        rmRows.push({ guest_name: c[0], email: c[1] || null, category_id: cat.id, arrival: arr, departure: dep, adults: Math.max(1, Math.min(10, parseInt(c[5], 10) || 1)), children: 0, notes: null }); });
+      if (b.dry_run) return ok({ rows: rmRows, errors: rmErr });
+      var rmCr = rmRows.map(function (r) { var cat2 = byId(PMS.cats, r.category_id), nn = Math.max(1, Math.round((Date.parse(r.departure + "T12:00:00Z") - Date.parse(r.arrival + "T12:00:00Z")) / 86400000)), pr = alr.prices && alr.prices[r.category_id] != null ? Number(alr.prices[r.category_id]) : cat2.base_price;
+        var nr = { id: nid("rv"), hotel_id: D.hotel.id, ref: PMS.nextRef(), status: "bestätigt", arrival: r.arrival, departure: r.departure, guest_name: r.guest_name, email: r.email, phone: null, language: "de", adults: r.adults, children: 0, category_id: r.category_id, room_id: null, source: "gruppe", price_total: pr != null ? pr * nn : null, deposit_amount: null, deposit_paid: false, notes: alr.name, company_id: alr.company_id || null, allotment_id: alr.id, arrival_guest_id: null, created_at: new Date().toISOString() };
+        PMS.res.push(nr); return { id: nr.id, ref: nr.ref, guest_name: nr.guest_name, category: cat2.name }; });
+      return ok({ created: rmCr, errors: rmErr }); }
+    if ((mm = p.match(/^\/api\/companies\/([^/]+)\/billable$/)) && m === "GET") {
+      if (!byId(PMS.co.firms, mm[1])) return nf();
+      return ok(PMS.res.filter(function (r) { return r.company_id === mm[1] && ["ausgecheckt", "eingecheckt"].indexOf(r.status) >= 0 && !r.invoice_id; }).map(function (r) { var f = r.co_folio || { n: 0, gross: 0 };
+        return { id: r.id, ref: r.ref, guest_name: r.guest_name, arrival: r.arrival, departure: r.departure, status: r.status, price_total: r.price_total, folio_items: f.n, folio_gross: f.gross, open: r.status === "eingecheckt" ? f.gross : 0 }; })); }
+    if ((mm = p.match(/^\/api\/companies\/([^/]+)\/invoice$/)) && m === "POST") {
+      var coi = byId(PMS.co.firms, mm[1]); if (!coi) return nf(); if (!pmsW) return deny(PMS_DENIED);
+      var cids = Array.isArray(b.reservation_ids) ? b.reservation_ids : [], cl = PMS.res.filter(function (r) { return cids.indexOf(r.id) >= 0 && r.company_id === coi.id && !r.invoice_id; });
+      if (!cl.length) return pmsBad("Bitte Aufenthalte auswählen.");
+      var cg = cl.reduce(function (s2, r) { return s2 + Number(r.price_total || 0) + (r.co_folio ? r.co_folio.gross : 0); }, 0), cyr = Number(todayIso.slice(0, 4)), cseq = D.invoices.filter(function (x) { return x.year === cyr; }).length + 1;
+      var cinv = { id: nid("inv"), hotel_id: D.hotel.id, event_id: null, kind: "Rechnung", year: cyr, seq: cseq, number: cyr + "-" + String(cseq).padStart(4, "0"), issued_on: todayIso, due_on: add(todayIso, coi.payment_days || 14), recipient: coi.name + "\n" + (coi.address || ""), recipient_uid: coi.vat_id || null, items: cl.map(function (r) { return { label: r.guest_name + " (" + r.ref + ")", qty: 1, unit: "", unit_price: Number(r.price_total || 0), tax_rate: 10 }; }), prices_gross: true, gross_total: Math.round(cg * 100) / 100, net_total: Math.round(cg / 1.1 * 100) / 100, tax_total: Math.round(cg * 10 / 11 * 100) / 100, deducted: 0, currency: D.hotel.currency || "EUR", status: "offen", created_at: new Date().toISOString() };
+      D.invoices.unshift(cinv); cl.forEach(function (r) { r.invoice_id = cinv.id; }); return ok({ id: cinv.id, number: cinv.number, gross_total: cinv.gross_total, status: "offen" }); }
 
     return ok({});
   };

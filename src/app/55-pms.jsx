@@ -49,7 +49,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
   const save = async (force) => {
     setBusy(true); setErr("");
     const body = {guest_name:f.guest_name, email:f.email, phone:f.phone, arrival:f.arrival, departure:f.departure, adults:f.adults, children:f.children,
-      category_id:f.category_id||null, room_id:f.room_id||null, price_total:f.price_total, deposit_amount:f.deposit_amount, deposit_paid:f.deposit_paid, notes:f.notes, source:f.source, force:!!force};
+      category_id:f.category_id||null, room_id:f.room_id||null, ...(groups ? {company_id:f.company_id||null, allotment_id:f.allotment_id||null} : {}), price_total:f.price_total, deposit_amount:f.deposit_amount, deposit_paid:f.deposit_paid, notes:f.notes, source:f.source, force:!!force};
     if(isNew) body.status = f.status;
     try {
       const r = isNew ? await api("/api/hotels/"+hotel.id+"/reservations","POST",body) : await api("/api/reservations/"+initial.id,"PATCH",body);
@@ -59,11 +59,18 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
       setErr(e.message);
     } finally { setBusy(false); }
   };
+  // Migration 055: Firmen und Kontingente (fehlen sie, bleiben die Felder weg)
+  const [groups,setGroups] = useState(null);
+  useEffect(()=>{ Promise.all([api("/api/hotels/"+hotel.id+"/companies"), api("/api/hotels/"+hotel.id+"/allotments")]).then(([c,a])=>setGroups({companies:c.filter(x=>x.active||x.id===initial.company_id), allots:a.filter(x=>x.status!=="storniert"||x.id===initial.allotment_id)})).catch(()=>setGroups(null)); },[api, hotel.id]);
   // Preisvorschlag aus Richtpreis, Saisons und Wochenend-Aufschlag (Server rechnet)
-  const [quote,setQuote] = useState(null);
+  const [quoteRaw,setQuote] = useState(null); let quote = quoteRaw;
   useEffect(()=>{ setQuote(null); if(!f.category_id || !f.arrival || !f.departure || f.departure<=f.arrival) return;
     const t = setTimeout(()=>api("/api/hotels/"+hotel.id+"/pms/quote?category="+f.category_id+"&arrival="+f.arrival+"&departure="+f.departure).then(setQuote).catch(()=>{}), 250); return ()=>clearTimeout(t); },[api, hotel.id, f.category_id, f.arrival, f.departure]);
-  const priceHint = quote && quote.total!=null ? tf("Preis laut Preisliste: {0}", moneyOf(hotel)(quote.total)) + (quote.min_nights>1 && n<quote.min_nights ? " · "+tf("Mindestaufenthalt in dieser Saison: {0} Nächte", quote.min_nights) : "") : null;
+  const gAl = groups && f.allotment_id ? groups.allots.find(a=>a.id===f.allotment_id) : null, gCo = groups && f.company_id ? groups.companies.find(c=>c.id===f.company_id) : null;
+  const gNight = f.category_id ? (gAl?.prices?.[f.category_id] ?? gCo?.rates?.[f.category_id] ?? null) : null;
+  const gTotal = gNight!=null && n>0 ? Math.round(gNight*n*100)/100 : (gCo?.discount_pct && quote && quote.total!=null ? Math.round(quote.total*(1-gCo.discount_pct/100)*100)/100 : null);
+  if(gTotal!=null) quote = {...(quote||{}), total:gTotal, group:true};
+  const priceHint = quote && quote.total!=null ? (quote.group ? tf("Gruppen- bzw. Firmenpreis: {0}", moneyOf(hotel)(quote.total)) : tf("Preis laut Preisliste: {0}", moneyOf(hotel)(quote.total))) + (quote.min_nights>1 && n<quote.min_nights ? " · "+tf("Mindestaufenthalt in dieser Saison: {0} Nächte", quote.min_nights) : "") : null;
   return (
     <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(20,24,31,0.45)",zIndex:200,display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"6vh 14px 14px",overflowY:"auto"}}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={isNew ? tf("Neue Reservierung") : tf("Reservierung bearbeiten")} tabIndex={-1} onClick={e=>e.stopPropagation()}
@@ -85,6 +92,10 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
           <Field label={tf("Anzahlung")}><input className="input" inputMode="decimal" value={f.deposit_amount} onChange={e=>set("deposit_amount",e.target.value)} /></Field>
           <Field label={tf("Herkunft")}><select className="input" value={f.source} onChange={e=>set("source",e.target.value)}>
             {[["telefon","Telefon"],["mail","E-Mail"],["hand","Persönlich"],["online","Online"]].map(([v,l])=><option key={v} value={v}>{tf(l)}</option>)}</select></Field>
+          {groups && (groups.companies.length>0 || f.company_id) && <Field label={tf("Firma")}><select className="input" value={f.company_id||""} onChange={e=>set("company_id",e.target.value)}>
+            <option value="">{tf("– ohne –")}</option>{groups.companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>}
+          {groups && (groups.allots.length>0 || f.allotment_id) && <Field label={tf("Kontingent")}><select className="input" value={f.allotment_id||""} onChange={e=>{ const a = groups.allots.find(x=>x.id===e.target.value); setF(x=>({...x, allotment_id:e.target.value, company_id: a?.company_id || x.company_id, arrival: x.arrival || a?.arrival || "", departure: x.departure || a?.departure || ""})); }}>
+            <option value="">{tf("– ohne –")}</option>{groups.allots.filter(a=>!f.category_id || a.rooms?.[f.category_id] || a.id===f.allotment_id).map(a=><option key={a.id} value={a.id}>{a.name} ({fmtDate(a.arrival)})</option>)}</select></Field>}
           {isNew && <Field label={tf("Status")}><select className="input" value={f.status} onChange={e=>set("status",e.target.value)}>
             <option value="bestätigt">{tf("Bestätigt")}</option><option value="angefragt">{tf("Angefragt")}</option></select></Field>}
         </div>

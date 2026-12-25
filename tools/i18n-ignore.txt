@@ -235,6 +235,8 @@ optionsText
 ouv_partner_v1
 ouv_ref_v1
 ouv_ws_last_v1
+pickup30
+pickup7
 player.vimeo.com
 pos:
 post:
@@ -285,6 +287,7 @@ word/footer1.xml
 word/media/logo.png
 word/styles.xml
 write:tickets
+während
 xMidYMax slice
 youtu.be
 youtube-nocookie.com
@@ -304,5 +307,3 @@ zuständig
 “</div>
 📄 PDF
 📘 Word
-pickup30
-pickup7

@@ -3418,6 +3418,15 @@
       var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
       var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
       return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
+    // Paket 057: Gäste-Reise (Übersicht der automatischen Stationen)
+    if (p === H + "/guest-journey") return ok({ pms_mode: "intern", rate: 64, steps: [
+      { key: "booking", phase: "vorher", on: true, tab: "roomcats", stats: { online: 18, confirmed: 15 } },
+      { key: "pre_arrival", phase: "vorher", on: true, days: 3, tab: "arrivals", stats: { sent: 42, answered: 27, extras: 11 } },
+      { key: "registration", phase: "vorher", on: true, tab: "arrivals", stats: {} },
+      { key: "spa_table", phase: "vorher", on: true, tab: "spa", stats: {} },
+      { key: "in_stay", phase: "während", on: true, tab: "guest-protection", stats: { orders: 23, orders_value: 1184.5 } },
+      { key: "feedback", phase: "nachher", on: true, tab: "feedback", stats: { sent: 37 } },
+      { key: "occasion", phase: "nachher", on: true, tab: "arrivals", stats: {} } ] });
     // Paket 056: Revenue-Cockpit und Tagesabschluss (gleiche Rechnung wie routes-cockpit.js)
     if (p === H + "/cockpit" || p === H + "/day-close") {
       var CKA = ["bestätigt", "eingecheckt", "ausgecheckt"], ckRooms = D.rooms || [], ckIds = {}; ckRooms.forEach(function (r) { ckIds[r.id] = 1; });

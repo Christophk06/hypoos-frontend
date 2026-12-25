@@ -418,6 +418,7 @@ function App(){
           {tab==="lostfound" && <LostFoundView hotel={hotel} api={api} me={me} members={members} role={role} />}
           {tab==="stock" && <StockView hotel={hotel} api={api} me={me} role={role} myDepts={myDepts} />}
           {tab==="cockpit" && <CockpitView hotel={hotel} api={api} />}
+          {tab==="journey" && <GuestJourneyView hotel={hotel} api={api} setTab={setTab} />}
           {tab==="kpis" && <KpiView hotel={hotel} api={api} />}
           {tab==="procurement" && <ProcurementView hotel={hotel} api={api} role={role} myDepts={myDepts} />}
           {tab==="permits" && <PermitsView hotel={hotel} api={api} role={role} />}

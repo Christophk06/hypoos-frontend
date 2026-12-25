@@ -42877,4 +42877,14 @@ I18N.ja["Höchstens 500 Zeilen je Import"] = "1回のインポートは最大500
 I18N.zh["Höchstens 500 Zeilen je Import"] = "每次导入最多 500 行";
 I18N.ar["Höchstens 500 Zeilen je Import"] = "بحد أقصى 500 سطر لكل عملية استيراد";
 
+I18N.en["1 Nacht"] = "1 night";
+I18N.fr["1 Nacht"] = "1 nuit";
+I18N.it["1 Nacht"] = "1 notte";
+I18N.es["1 Nacht"] = "1 noche";
+I18N.pt["1 Nacht"] = "1 noite";
+I18N.tr["1 Nacht"] = "1 gece";
+I18N.ja["1 Nacht"] = "1泊";
+I18N.zh["1 Nacht"] = "1晚";
+I18N.ar["1 Nacht"] = "ليلة واحدة";
+
 startI18n(initialUiLanguage());

@@ -353,7 +353,7 @@ function UpgradeCard({hotel, api, role, onHotel}){
         <div key={s.arrival_guest_id} style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",borderTop:`1px solid ${BORDER}`,padding:"8px 0"}}>
           <div style={{flex:1,minWidth:200}}>
             <b data-no-i18n="">{s.guest_name}</b> {s.vip && <Pill color={BRASS_TEXT} bg={BRASS_SOFT}>VIP</Pill>} {s.returning && <Pill color={GOOD_TEXT} bg={GOOD_SOFT}>{tf("Stammgast")}</Pill>}
-            <div style={{fontSize:13,color:INK_MUTED}}><span data-no-i18n="">{s.from_room_type} → {s.to_room_type} ({s.to_room})</span> · {tf("{0} Nächte", s.nights)}{!s.room_ready ? " · "+tf("Zimmer noch nicht fertig") : ""}</div>
+            <div style={{fontSize:13,color:INK_MUTED}}><span data-no-i18n="">{s.from_room_type} → {s.to_room_type} ({s.to_room})</span> · {tfNights(s.nights)}{!s.room_ready ? " · "+tf("Zimmer noch nicht fertig") : ""}</div>
           </div>
           <input className="input" style={{width:110,minHeight:44}} inputMode="decimal" aria-label={tf("Preis für {0}", s.guest_name)} value={prices[s.arrival_guest_id]!==undefined ? prices[s.arrival_guest_id] : String(s.price)} onChange={e=>setPrices({...prices,[s.arrival_guest_id]:e.target.value})} />
           <button className="btn-primary" style={gzMain} disabled={busy===s.arrival_guest_id} onClick={()=>offer(s)}>{tf("Anbieten")}</button>

@@ -324,4 +324,5 @@ async function supabaseSetNewPassword(supabaseUrl, anonKey, accessToken, newPass
   if(!res.ok) throw new Error((data && (data.error_description||data.msg)) || "Passwort konnte nicht geändert werden.");
   return data;
 }
-
+// Nächte mit richtiger Einzahl („1 Nacht“, „3 Nächte“)
+function tfNights(n){ return Number(n)===1 ? tf("1 Nacht") : tf("{0} Nächte", n); }

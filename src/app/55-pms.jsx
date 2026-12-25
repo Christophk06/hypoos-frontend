@@ -101,7 +101,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
         </div>
         <label style={{display:"flex",gap:8,alignItems:"center",fontSize:13.5,margin:"2px 0 10px"}}><input type="checkbox" checked={!!f.deposit_paid} onChange={e=>set("deposit_paid",e.target.checked)} /> {tf("Anzahlung erhalten")}</label>
         <Field label={tf("Notizen")}><textarea className="input" rows={2} value={f.notes||""} onChange={e=>set("notes",e.target.value)} /></Field>
-        {n>0 && <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tf("{0} Nächte", n)}{priceHint ? " · "+priceHint : ""}{quote && quote.total!=null && String(f.price_total||"").trim()==="" ? <> · <button type="button" style={{...linkBtn,padding:0}} onClick={()=>set("price_total",String(quote.total))}>{tf("übernehmen")}</button></> : null}</div>}
+        {n>0 && <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tfNights(n)}{priceHint ? " · "+priceHint : ""}{quote && quote.total!=null && String(f.price_total||"").trim()==="" ? <> · <button type="button" style={{...linkBtn,padding:0}} onClick={()=>set("price_total",String(quote.total))}>{tf("übernehmen")}</button></> : null}</div>}
         {err && <ErrorText>{err}</ErrorText>}
         <div style={{display:"flex",gap:8,justifyContent:"flex-end",marginTop:8}}>
           <button style={smallBtn} onClick={onClose}>{tf("Abbrechen")}</button>
@@ -135,7 +135,7 @@ function PmsReservationActions({r, rooms, api, hotel, onEdit, onChanged, onClose
         </div>
         <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}} data-no-i18n="">{r.ref} · <Pill color={st.fg} bg={st.bg}>{tf(st.label)}</Pill></div>
         <div style={{fontSize:14,lineHeight:1.7}}>
-          <div>{pmsDay(r.arrival,{weekday:"short",day:"2-digit",month:"short"})} – {pmsDay(r.departure,{weekday:"short",day:"2-digit",month:"short"})} · {tf("{0} Nächte", pmsNights(r.arrival,r.departure))}</div>
+          <div>{pmsDay(r.arrival,{weekday:"short",day:"2-digit",month:"short"})} – {pmsDay(r.departure,{weekday:"short",day:"2-digit",month:"short"})} · {tfNights(pmsNights(r.arrival,r.departure))}</div>
           <div>{tf("{0} Erwachsene", r.adults)}{r.children ? " · "+tf("{0} Kinder", r.children) : ""}</div>
           <div>{room ? tf("Zimmer {0}", room.number) : <span style={{color:WARN_TEXT}}>{tf("Noch kein Zimmer zugeteilt")}</span>}</div>
           {r.notes && <div style={{color:INK_MUTED,whiteSpace:"pre-wrap"}} data-no-i18n="">{r.notes}</div>}

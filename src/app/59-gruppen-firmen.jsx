@@ -57,7 +57,7 @@ function GroupsView({hotel, api, role, myDepts, onHotel}){
                   <button style={smallBtn} onClick={()=>setAllotForm({...a, company_id:a.company_id||"", cutoff:a.cutoff||"", notes:a.notes||""})}>{tf("Bearbeiten")}</button>
                   <button style={smallBtn} onClick={()=>cancelAllot(a)}>{tf("Stornieren")}</button></>}
               </div>
-              <div style={{fontSize:13,color:INK_MUTED,marginTop:4}}>{fmtDate(a.arrival)} – {fmtDate(a.departure)} · {tf("{0} Nächte", pmsNights(a.arrival,a.departure))}
+              <div style={{fontSize:13,color:INK_MUTED,marginTop:4}}>{fmtDate(a.arrival)} – {fmtDate(a.departure)} · {tfNights(pmsNights(a.arrival,a.departure))}
                 {a.cutoff ? <> · <span style={{color:p.cutoff_soon?BAD:p.released?INK_MUTED:INK,fontWeight:p.cutoff_soon?600:400}}>{p.released ? tf("Abruffrist vorbei ({0}) – Rest freigegeben", fmtDate(a.cutoff)) : tf("Abruffrist {0}", fmtDate(a.cutoff))}</span></> : <> · {tf("ohne Abruffrist")}</>}</div>
               <div style={{display:"flex",alignItems:"center",gap:10,marginTop:8}}>
                 <div aria-hidden="true" style={{flex:1,height:8,background:PAPER,borderRadius:4,overflow:"hidden",border:`1px solid ${BORDER}`}}><div style={{width:pct+"%",height:"100%",background:BRASS}} /></div>
@@ -77,7 +77,7 @@ function GroupsView({hotel, api, role, myDepts, onHotel}){
               return <tr key={c.id} style={{opacity:c.active?1:0.6}}>
                 <td><b>{c.name}</b><div style={{fontSize:12,color:INK_MUTED}}>{tf((GF_KINDS.find(k=>k[0]===c.kind)||GF_KINDS[0])[1])}{c.contact_name ? " · "+c.contact_name : ""}{!c.active ? " · "+tf("inaktiv") : ""}</div></td>
                 <td style={{fontSize:12.5}}>{rates.map(([k,v])=>`${catName(k)} ${money(v)}`).join(" · ")}{c.discount_pct ? (rates.length?" · ":"")+tf("{0} % Rabatt", c.discount_pct) : ""}{!rates.length && !c.discount_pct ? "–" : ""}<div style={{color:INK_MUTED}}>{tf("Zahlungsziel {0} Tage", c.payment_days)}</div></td>
-                <td style={{textAlign:"end"}}>{c.stats.stays} · {tf("{0} Nächte", c.stats.nights)}</td>
+                <td style={{textAlign:"end"}}>{c.stats.stays} · {tfNights(c.stats.nights)}</td>
                 <td style={{textAlign:"end"}}>{money(c.stats.revenue)}</td>
                 <td style={{textAlign:"end",whiteSpace:"nowrap"}}>
                   <button style={smallBtn} onClick={()=>setBilling(c)}>{tf("Sammelrechnung")}{c.stats.to_invoice ? ` (${c.stats.to_invoice})` : ""}</button>{" "}

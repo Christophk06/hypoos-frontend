@@ -34,7 +34,7 @@
 </script>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22><rect width=%2232%22 height=%2232%22 rx=%226%22 fill=%22%231C2430%22/><path d=%22M9 26V15a7 7 0 0 1 14 0v11M13 26v-9a3 3 0 0 1 6 0v9M6 26h20%22 fill=%22none%22 stroke=%22%23C9A66B%22 stroke-width=%221.8%22/></svg>" />
 <script src="i18n.js"></script>
-<script src="landing-i18n.js"></script>
+<script src="landing-i18n.js?v=20261227"></script>
 <link href="fonts/fonts.css" rel="stylesheet" />
 <style>
   /* Ouverture – Website. Marke: Tinte, Papier, Messing. Ein inszenierter Moment (Fassade im Kopfbereich), sonst Ruhe. */
@@ -109,12 +109,12 @@
   .facade .draw { fill: none; stroke: #C9A66B; stroke-opacity: .32; stroke-width: 1; }
   .facade .win { fill: #C9A66B; opacity: .07; }
   .hero { padding: 104px 24px 112px; display: grid; grid-template-columns: 1.08fr .92fr; gap: 64px; align-items: center; position: relative; z-index: 1; }
-  .hero .eyebrow { color: var(--brass-light); }
-  .hero h1 { font-family: 'Fraunces', serif; font-size: clamp(38px, 5.2vw, 60px); line-height: 1.06; margin: 20px 0 24px; font-weight: 500; letter-spacing: -.015em; font-variation-settings: "opsz" 144; }
-  .hero h1 em { font-style: normal; color: inherit; }
-  .hero p.lead { font-size: 18px; line-height: 1.65; color: rgba(246,244,239,.8); margin: 0 0 34px; max-width: 34em; }
-  .hero .cta { display: flex; gap: 12px; flex-wrap: wrap; }
-  .hero .fine { font-size: 13px; color: rgba(246,244,239,.62); margin-top: 18px; }
+  :is(.hero, .hero-step) .eyebrow { color: var(--brass-light); }
+  :is(.hero, .hero-step) h1 { font-family: 'Fraunces', serif; font-size: clamp(38px, 5.2vw, 60px); line-height: 1.06; margin: 20px 0 24px; font-weight: 500; letter-spacing: -.015em; font-variation-settings: "opsz" 144; }
+  :is(.hero, .hero-step) h1 em { font-style: normal; color: inherit; }
+  :is(.hero, .hero-step) p.lead { font-size: 18px; line-height: 1.65; color: rgba(246,244,239,.8); margin: 0 0 34px; max-width: 34em; }
+  :is(.hero, .hero-step) .cta { display: flex; gap: 12px; flex-wrap: wrap; }
+  :is(.hero, .hero-step) .fine { font-size: 13px; color: rgba(246,244,239,.62); margin-top: 18px; }
 
   /* Beispiel-Dashboard im Kopfbereich */
   .mock { background: var(--card); color: var(--ink); border: 1px solid rgba(201,166,107,.5); border-radius: var(--r-m); padding: 24px; box-shadow: 0 40px 80px -20px rgba(0,0,0,.55), 0 0 0 1px rgba(201,166,107,.18); position: relative; }
@@ -346,9 +346,151 @@
     header nav .m-only { display: block; }
     header .brand { font-size: 19px; }
     header .lang { padding: 8px 2px; }
-    .hero .cta .btn { width: 100%; }
+    :is(.hero, .hero-step) .cta .btn { width: 100%; }
     .mock { padding: 18px; } .row .lab { width: 112px; font-size: 12.5px; }
   }
+  /* 3D-Rundgang im Kopfbereich (landing-3d.js). Ohne WebGL bleibt die gezeichnete Fassade stehen. */
+  .tour { overflow: visible; background: #0d121a; }
+  .tour-sticky { position: sticky; top: 0; height: 100vh; height: 100svh; overflow: hidden; }
+  .tour-sticky .facade { z-index: 0; }
+  .tour-sticky::after { content: ''; position: absolute; inset: 0; z-index: 1; pointer-events: none; background: linear-gradient(90deg, rgba(13,18,26,.7), rgba(13,18,26,0) 55%); }
+  [dir="rtl"] .tour-sticky::after { background: linear-gradient(270deg, rgba(13,18,26,.7), rgba(13,18,26,0) 55%); }
+  @media (max-width: 760px) { .tour-sticky::after { background: linear-gradient(0deg, rgba(13,18,26,.6), rgba(13,18,26,0) 50%) !important; } }
+  .tour-sticky canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; opacity: 0; transition: opacity 1.2s var(--ease); }
+  .tour.is-3d .tour-sticky canvas { opacity: 1; }
+  .tour.is-3d .facade { display: none; }
+  .tour-steps { position: relative; z-index: 1; margin-top: -100vh; margin-top: -100svh; }
+  .tour-step { min-height: 100vh; min-height: 100svh; display: flex; align-items: center; padding: 96px 0; }
+  .tour-step > .wrap { width: 100%; }
+  .tour-step.right .wrap { display: flex; justify-content: flex-end; }
+  .tour-step .hero-copy { max-width: 560px; }
+  .tour-box { max-width: 480px; background: rgba(13,18,26,.62); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); border: 1px solid var(--line-ink); border-radius: var(--r-m); padding: 32px; }
+  .tour-box .eyebrow { color: var(--brass-light); }
+  .tour-box h2 { font-family: 'Fraunces', serif; font-weight: 500; font-size: clamp(28px, 3.4vw, 40px); line-height: 1.12; margin: 14px 0 12px; color: #F6F4EF; }
+  .tour-box p { color: rgba(246,244,239,.8); margin: 0; }
+  .tour-box .mock { margin-top: 24px; }
+  .tour-box .cta { margin-top: 24px; }
+  .tour-progress { position: absolute; right: 28px; top: 50%; transform: translateY(-50%); z-index: 2; list-style: none; margin: 0; padding: 0; display: none; flex-direction: column; gap: 12px; font-size: 12px; color: rgba(246,244,239,.5); }
+  .tour.is-3d .tour-progress { display: flex; }
+  .tour-progress li { display: flex; gap: 10px; align-items: center; justify-content: flex-end; transition: color .4s; }
+  .tour-progress li::after { content: ''; width: 8px; height: 8px; border-radius: 50%; border: 1px solid var(--brass-light); transition: background-color .4s; }
+  .tour-progress li.on { color: #F6F4EF; }
+  .tour-progress li.on::after { background: var(--brass-light); }
+  .tour-hint { position: absolute; bottom: 24px; left: 50%; transform: translateX(-50%); font-size: 12px; letter-spacing: .2em; text-transform: uppercase; color: rgba(246,244,239,.55); transition: opacity .5s; display: none; }
+  .tour.is-3d .tour-hint { display: block; }
+  .anim .tour-step:not(.seen) .mock, .anim .tour-step:not(.seen) .mock * { animation-play-state: paused; }
+  @media (max-width: 1180px) { .tour-progress { display: none !important; } }
+  @media (max-width: 760px) {
+    .tour-step { align-items: flex-end; padding: 80px 0 56px; }
+    .tour-step.hero-step { align-items: center; }
+    .tour-step.right .wrap { justify-content: flex-start; }
+    .tour-box { padding: 24px; background: rgba(13,18,26,.78); }
+    .hero-step .hero-copy { background: rgba(13,18,26,.55); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); padding: 24px; border-radius: var(--r-m); }
+  }
+  /* Hotel-Studio (landing-studio.js): 3D-Bühne links, Bedienung rechts */
+  .studio { background: var(--paper); }
+  .studio h2 { margin-bottom: 10px; }
+  .studio-lead { color: var(--text-2); max-width: 46em; margin: 0 0 28px; }
+  .studio-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+  .studio-tabs button { font: inherit; font-size: 14px; font-weight: 600; padding: 10px 16px; min-height: 44px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--ink); cursor: pointer; transition: background-color .2s var(--ease), color .2s var(--ease), border-color .2s var(--ease); }
+  .studio-tabs button:hover { border-color: var(--brass); }
+  .studio-tabs button[aria-selected="true"] { background: var(--ink); color: #F6F4EF; border-color: var(--ink); }
+  .studio-body { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 20px; align-items: start; }
+  .studio-stage { position: relative; background: #0d121a; border-radius: var(--r-m); overflow: hidden; aspect-ratio: 4 / 3.1; min-height: 360px; touch-action: pan-y; cursor: grab; }
+  .studio-stage.dragging { cursor: grabbing; }
+  .studio-stage canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .studio-fallback { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; text-align: center; padding: 32px; color: rgba(246,244,239,.75); }
+  .studio.no3d .studio-fallback { display: flex; }
+  .studio.no3d .studio-hint, .studio.no3d .studio-sound { display: none; }
+  .studio-hint { position: absolute; left: 14px; bottom: 12px; font-size: 12px; color: rgba(246,244,239,.6); pointer-events: none; }
+  .studio-sound { position: absolute; right: 12px; top: 12px; font: inherit; font-size: 12px; font-weight: 600; padding: 8px 12px; min-height: 36px; border-radius: 999px; border: 1px solid rgba(246,244,239,.3); background: rgba(13,18,26,.55); color: #F6F4EF; cursor: pointer; }
+  .studio-sound .on-txt, .studio-sound[aria-pressed="true"] .off-txt { display: none; }
+  .studio-sound[aria-pressed="true"] .on-txt { display: inline; }
+  .studio-spots { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .studio[data-mode="bereiche"] .studio-spots { display: block; }
+  .studio-spots button { position: absolute; left: 0; top: 0; pointer-events: auto; transform: translate(-50%, -50%); font: inherit; font-size: 12px; font-weight: 600; padding: 7px 12px 7px 26px; min-height: 32px; border-radius: 999px; border: 1px solid rgba(201,166,107,.7); background: rgba(13,18,26,.78); color: #F6F4EF; cursor: pointer; white-space: nowrap; }
+  .studio-spots button::before { content: ''; position: absolute; left: 10px; top: 50%; width: 8px; height: 8px; margin-top: -4px; border-radius: 50%; background: var(--brass-light); box-shadow: 0 0 0 0 rgba(201,166,107,.6); }
+  .anim .studio-spots button::before { animation: pulse 2s infinite; }
+  @keyframes pulse { 70% { box-shadow: 0 0 0 8px rgba(201,166,107,0); } 100% { box-shadow: 0 0 0 0 rgba(201,166,107,0); } }
+  .studio-spots button[aria-pressed="true"] { background: var(--brass-light); color: var(--ink); }
+  .studio-spots button[aria-pressed="true"]::before { background: var(--ink); }
+  .studio-tip { position: absolute; pointer-events: none; background: #fff; color: var(--ink); border-radius: var(--r-s); padding: 8px 12px; font-size: 13px; box-shadow: 0 10px 30px rgba(0,0,0,.35); transform: translate(-50%, calc(-100% - 14px)); white-space: nowrap; }
+  .studio-tip b { display: block; font-size: 14px; }
+  .studio-caption { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); max-width: calc(100% - 32px); background: rgba(13,18,26,.8); border: 1px solid var(--line-ink); color: #F6F4EF; border-radius: var(--r-m); padding: 10px 16px; font-size: 14px; text-align: center; display: none; }
+  .studio[data-mode="tag"] .studio-caption.show { display: block; }
+  .studio[data-mode="tag"] .studio-hint { display: none; }
+  .studio-panel { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-m); padding: 24px; }
+  .studio-panel h3 { font-family: 'Fraunces', serif; font-weight: 500; font-size: 24px; margin: 0 0 6px; }
+  .studio-panel h4 { font-size: 15px; margin: 18px 0 6px; }
+  .studio-panel > [role="tabpanel"] > p { color: var(--text-2); margin: 0 0 16px; font-size: 15px; }
+  .st-field { display: block; font-size: 14px; font-weight: 600; margin: 0 0 14px; border: 0; padding: 0; }
+  .st-field input:not([type="radio"]), .st-field select { display: block; width: 100%; margin-top: 6px; font: inherit; font-weight: 400; padding: 10px 12px; min-height: 44px; border: 1px solid var(--line); border-radius: var(--r-s); background: #fff; color: var(--ink); }
+  .st-field input[type="range"] { padding: 0; border: 0; accent-color: var(--brass); }
+  .st-field output { float: right; font-weight: 700; color: var(--brass); }
+  .st-seg legend { margin-bottom: 6px; }
+  .st-seg { display: flex; flex-wrap: wrap; gap: 6px; }
+  .st-seg legend { width: 100%; }
+  .st-seg label { position: relative; }
+  .st-seg input { position: absolute; opacity: 0; inset: 0; margin: 0; cursor: pointer; }
+  .st-seg span { display: inline-block; font-weight: 500; font-size: 14px; padding: 8px 14px; min-height: 40px; line-height: 22px; border: 1px solid var(--line); border-radius: 999px; background: #fff; cursor: pointer; }
+  .st-seg input:checked + span { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .st-seg input:focus-visible + span { outline: 2px solid var(--brass); outline-offset: 2px; }
+  .st-result { border-top: 1px solid var(--line); padding-top: 16px; margin-top: 4px; }
+  .st-count { font-family: 'Fraunces', serif; font-size: 20px; margin-bottom: 10px; }
+  .st-plan { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; border-bottom: 1px dashed var(--line); }
+  .st-plan span { font-size: 13px; color: var(--muted); min-width: 9.5em; }
+  .st-plan b { font-size: 16px; }
+  .st-plan em { font-style: normal; margin-left: auto; font-weight: 700; font-size: 18px; }
+  .st-fine { font-size: 12.5px; color: var(--muted); margin: 10px 0 0; }
+  .st-cta { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+  .st-cta .btn { padding: 11px 16px; min-height: 44px; font-size: 14px; }
+  .st-area-list { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .st-area-list button { font: inherit; font-size: 13px; padding: 7px 12px; min-height: 36px; border-radius: 999px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+  .st-area-list button[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .st-area p { color: var(--text-2); font-size: 14px; margin: 0 0 10px; }
+  .st-mock { list-style: none; margin: 0 0 14px; padding: 0; border: 1px solid var(--line); border-radius: var(--r-m); overflow: hidden; }
+  .st-mock li { display: flex; gap: 10px; align-items: center; padding: 10px 12px; font-size: 13.5px; border-top: 1px solid var(--line); }
+  .st-mock li:first-child { border-top: 0; }
+  .st-mock b { min-width: 3.6em; font-variant-numeric: tabular-nums; }
+  .st-mock span { flex: 1; color: var(--text-2); }
+  .st-mock i { font-style: normal; font-size: 12px; font-weight: 600; padding: 3px 8px; border-radius: 999px; background: var(--paper-2); color: var(--text-2); white-space: nowrap; }
+  .st-mock i.ok { background: var(--good-soft); color: var(--good); }
+  .st-mock i.warn { background: var(--warn-soft); color: var(--warn); }
+  .st-mock i.bad { background: var(--bad-soft); color: var(--bad); }
+  .st-play { display: flex; gap: 14px; align-items: end; margin-bottom: 14px; flex-wrap: wrap; }
+  .st-play .btn { min-width: 8.5em; }
+  .st-play .pause-txt, .st-play .playing .play-txt { display: none; }
+  .st-play .playing .pause-txt { display: inline; }
+  .st-time { flex: 1; min-width: 12em; font-size: 14px; font-weight: 600; }
+  .st-time output { float: right; color: var(--brass); }
+  .st-time input { display: block; width: 100%; accent-color: var(--brass); margin-top: 8px; }
+  .st-day { list-style: none; margin: 0; padding: 0; font-size: 14px; }
+  .st-day li { display: flex; gap: 12px; padding: 7px 8px; border-radius: var(--r-s); color: var(--text-2); transition: background-color .3s, color .3s; }
+  .st-day li b { color: var(--ink); min-width: 3.2em; font-variant-numeric: tabular-nums; }
+  .st-day li.now { background: var(--brass-soft); color: var(--ink); }
+  .st-legend { list-style: none; margin: 0 0 12px; padding: 0; font-size: 14px; }
+  .st-legend li { display: flex; align-items: center; gap: 10px; padding: 5px 0; }
+  .st-legend i { width: 14px; height: 14px; border-radius: 3px; flex-shrink: 0; }
+  .st-legend b { margin-left: auto; font-variant-numeric: tabular-nums; }
+  .st-room { min-height: 3.2em; background: var(--paper); border-radius: var(--r-m); padding: 12px 14px; font-size: 14px; }
+  .st-room:empty { display: none; }
+  .st-room b { font-size: 16px; }
+  .st-score { display: flex; align-items: baseline; gap: 12px; }
+  .st-score b { font-family: 'Fraunces', serif; font-size: 48px; font-weight: 500; color: var(--brass); line-height: 1; }
+  .st-score span { color: var(--muted); font-size: 14px; }
+  #st-steps { padding-left: 1.2em; margin: 0 0 8px; font-size: 14px; color: var(--text-2); }
+  #st-steps li { margin-bottom: 6px; }
+  .st-lead { border-top: 1px solid var(--line); margin-top: 14px; padding-top: 4px; }
+  .st-msg { font-size: 14px; margin-top: 10px; }
+  .st-again { font: inherit; font-size: 13px; background: none; border: 0; color: var(--brass); text-decoration: underline; cursor: pointer; padding: 10px 0 0; }
+  .st-q .btn, .st-lead .btn { width: 100%; }
+  @media (max-width: 960px) {
+    .studio-body { grid-template-columns: minmax(0, 1fr); }
+    .studio-stage { aspect-ratio: auto; height: 58vh; min-height: 320px; }
+    .studio-spots button { font-size: 11px; padding: 5px 9px 5px 20px; min-height: 28px; }
+    .studio-spots button::before { left: 7px; width: 7px; height: 7px; margin-top: -3.5px; }
+  }
+  @media (min-width: 961px) { .studio-stage { position: sticky; top: 84px; } }
   @media (prefers-reduced-motion: reduce) {
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
@@ -382,9 +524,18 @@
 </header>
 
 <main id="inhalt">
-  <div class="stage">
-    <svg class="facade" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="draw" pathLength="1" d="M0 140H1200"/><path class="draw" pathLength="1" style="animation-delay:.1s" d="M0 148H1200"/><path class="win" style="animation-delay:1.50s" d="M100 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:1.94s" d="M380 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:1.72s" d="M680 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:2.16s" d="M960 600V280a70 70 0 0 1 140 0v320z"/><path class="draw" pathLength="1" style="animation-delay:0.15s" d="M60 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.40s" d="M100 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.33s" d="M340 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.58s" d="M380 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.51s" d="M640 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.76s" d="M680 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.69s" d="M920 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.94s" d="M960 600V280a70 70 0 0 1 140 0v320"/></svg>
-  <div class="wrap hero">
+  <div class="stage tour" id="tour">
+    <div class="tour-sticky" aria-hidden="true">
+      <svg class="facade" viewBox="0 0 1200 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path class="draw" pathLength="1" d="M0 140H1200"/><path class="draw" pathLength="1" style="animation-delay:.1s" d="M0 148H1200"/><path class="win" style="animation-delay:1.50s" d="M100 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:1.94s" d="M380 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:1.72s" d="M680 600V280a70 70 0 0 1 140 0v320z"/><path class="win" style="animation-delay:2.16s" d="M960 600V280a70 70 0 0 1 140 0v320z"/><path class="draw" pathLength="1" style="animation-delay:0.15s" d="M60 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.40s" d="M100 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.33s" d="M340 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.58s" d="M380 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.51s" d="M640 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.76s" d="M680 600V280a70 70 0 0 1 140 0v320"/><path class="draw" pathLength="1" style="animation-delay:0.69s" d="M920 600V260a110 110 0 0 1 220 0v340"/><path class="draw" pathLength="1" style="animation-delay:0.94s" d="M960 600V280a70 70 0 0 1 140 0v320"/></svg>
+      <canvas></canvas>
+      <ol class="tour-progress">
+        <li>Rohbau</li><li>Pre-Opening</li><li>Team</li><li>Eröffnung</li><li>Betrieb</li>
+      </ol>
+      <div class="tour-hint">Scrollen</div>
+    </div>
+    <div class="tour-steps">
+      <div class="tour-step hero-step">
+        <div class="wrap">
     <div class="hero-copy">
       <div class="eyebrow">Hotel-Software für Eröffnung und Betrieb</div>
       <h1>Vom Pre-Opening bis zum Alltag – <em>ohne dass etwas durchrutscht.</em></h1>
@@ -395,7 +546,13 @@
       </div>
       <div class="fine">Keine Kreditkarte nötig · in 5 Minuten startklar · monatlich kündbar</div>
     </div>
-
+        </div>
+      </div>
+      <div class="tour-step right">
+        <div class="wrap"><div class="tour-box">
+          <div class="eyebrow">Pre-Opening</div>
+          <h2>Jede Aufgabe an ihrem Platz.</h2>
+          <p>Zeitplan, Gewerke, Abnahmen und Budget – zentral statt in zwanzig Tabellen. Der Bereitschafts-Score zeigt jederzeit, wo Ihr Haus steht.</p>
     <div class="mock" aria-label="Beispiel-Dashboard">
       <div class="top">
         <div class="score" data-to="72">72%</div>
@@ -417,8 +574,209 @@
         <div style="margin-top:6px"><b>Sofort:</b> Eskalationstermin mit dem PMS-Anbieter, Schulungsplan um eine Woche schieben.</div>
       </div>
     </div>
+        </div></div>
+      </div>
+      <div class="tour-step">
+        <div class="wrap"><div class="tour-box">
+          <div class="eyebrow">Team</div>
+          <h2>Das Haus füllt sich.</h2>
+          <p>Personalplanung, Dienstpläne per WhatsApp, Schulungen und Zeiterfassung – für jede Abteilung.</p>
+        </div></div>
+      </div>
+      <div class="tour-step right">
+        <div class="wrap"><div class="tour-box">
+          <div class="eyebrow">Eröffnung</div>
+          <h2>Der Abend, auf den alle hinarbeiten.</h2>
+          <p>Countdown, Abnahmen, Mängellisten und Übergabe – bis die Türen aufgehen.</p>
+        </div></div>
+      </div>
+      <div class="tour-step">
+        <div class="wrap"><div class="tour-box">
+          <div class="eyebrow">Betrieb</div>
+          <h2>Und danach läuft es einfach weiter.</h2>
+          <p>Zimmer, Meldungen, Rechnungen und Kennzahlen – dieselbe Software, jeden Tag.</p>
+          <div class="cta"><a class="btn btn-brass" href="index.html?demo=1">Live-Demo ansehen – ohne Anmeldung</a></div>
+        </div></div>
+      </div>
+    </div>
   </div>
-  </div>
+
+  <section class="studio" id="studio" aria-labelledby="studio-h">
+    <div class="wrap">
+      <div class="eyebrow">Hotel-Studio</div>
+      <h2 id="studio-h">Probieren Sie es aus – an Ihrem eigenen Haus.</h2>
+      <p class="studio-lead">Bauen Sie Ihr Hotel, schauen Sie in die Zimmer, erleben Sie einen Tag im Betrieb – und prüfen Sie, wie weit Ihre Eröffnung ist.</p>
+      <div class="studio-tabs" role="tablist" aria-label="Hotel-Studio">
+        <button type="button" role="tab" id="st-t-bau" aria-controls="st-bau" aria-selected="true" data-mode="bau">Ihr Hotel</button>
+        <button type="button" role="tab" id="st-t-bereiche" aria-controls="st-bereiche" aria-selected="false" tabindex="-1" data-mode="bereiche">Bereiche</button>
+        <button type="button" role="tab" id="st-t-tag" aria-controls="st-tag" aria-selected="false" tabindex="-1" data-mode="tag">24 Stunden</button>
+        <button type="button" role="tab" id="st-t-zimmer" aria-controls="st-zimmer" aria-selected="false" tabindex="-1" data-mode="zimmer">Zimmer</button>
+        <button type="button" role="tab" id="st-t-check" aria-controls="st-check" aria-selected="false" tabindex="-1" data-mode="check">Eröffnungs-Check</button>
+      </div>
+      <div class="studio-body">
+        <div class="studio-stage">
+          <canvas aria-hidden="true"></canvas>
+          <div class="studio-spots">
+            <button type="button" data-area="rezeption">Rezeption</button>
+            <button type="button" data-area="restaurant">Restaurant</button>
+            <button type="button" data-area="spa">Spa</button>
+            <button type="button" data-area="housekeeping">Housekeeping</button>
+            <button type="button" data-area="buero">Büro</button>
+          </div>
+          <div class="studio-tip" hidden></div>
+          <div class="studio-caption" aria-hidden="true"></div>
+          <button type="button" class="studio-sound" aria-pressed="false"><span class="on-txt">Klang an</span><span class="off-txt">Klang aus</span></button>
+          <div class="studio-hint">Ziehen zum Drehen</div>
+          <div class="studio-fallback">Die 3D-Ansicht wird auf diesem Gerät nicht unterstützt. Alle Angaben rechts funktionieren trotzdem.</div>
+        </div>
+
+        <div class="studio-panel">
+          <div role="tabpanel" id="st-bau" aria-labelledby="st-t-bau">
+            <h3>Ihr Hotel in 3D</h3>
+            <p>Stellen Sie Größe und Lage ein – das Haus baut sich passend um.</p>
+            <label class="st-field">Zimmer <output id="st-rooms-out">120</output>
+              <input id="st-rooms" type="range" min="20" max="300" step="5" value="120" /></label>
+            <fieldset class="st-field st-seg"><legend>Lage</legend>
+              <label><input type="radio" name="st-setting" value="park" checked /><span>Park</span></label>
+              <label><input type="radio" name="st-setting" value="stadt" /><span>Stadt</span></label>
+              <label><input type="radio" name="st-setting" value="berg" /><span>Berge</span></label>
+              <label><input type="radio" name="st-setting" value="resort" /><span>Resort</span></label>
+            </fieldset>
+            <label class="st-field">Jahreszeit
+              <select id="st-season"><option value="">Automatisch (heute)</option><option value="spring">Frühling</option><option value="summer">Sommer</option><option value="autumn">Herbst</option><option value="winter">Winter</option></select></label>
+            <label class="st-field">Eröffnung (optional)<input id="st-date" type="date" /></label>
+            <div class="st-result" aria-live="polite">
+              <div class="st-count" id="st-countdown" hidden></div>
+              <div class="st-plan" id="st-plan-open" hidden><span>Für die Eröffnung</span><b data-no-i18n>Starter</b><em data-plan-price="starter"></em></div>
+              <div class="st-plan"><span>Im laufenden Betrieb</span><b id="st-plan-name" data-no-i18n>Betrieb M</b><em id="st-plan-price"></em></div>
+              <div class="st-fine">pro Monat zzgl. USt. · unbegrenzt viele Teammitglieder</div>
+              <div class="st-cta"><a class="btn btn-primary" href="index.html">14 Tage kostenlos testen</a><a class="btn btn-ghost" href="#preise">Alle Preise</a></div>
+            </div>
+          </div>
+
+          <div role="tabpanel" id="st-bereiche" aria-labelledby="st-t-bereiche" hidden>
+            <h3>Ein Haus, eine Software</h3>
+            <p class="st-area-intro">Wählen Sie einen Bereich – im Bild oder hier:</p>
+            <div class="st-area-list">
+              <button type="button" data-area="rezeption">Rezeption</button><button type="button" data-area="restaurant">Restaurant</button><button type="button" data-area="spa">Spa</button><button type="button" data-area="housekeeping">Housekeeping</button><button type="button" data-area="buero">Büro</button>
+            </div>
+            <div class="st-area" data-area="rezeption" hidden>
+              <h4>Rezeption: Anreisen heute</h4>
+              <p>Anreisen, digitaler Meldeschein und Ortstaxe auf einen Blick.</p>
+              <ul class="st-mock">
+                <li><b data-no-i18n>214</b><span>Familie Berger · 15:00</span><i class="ok">Meldeschein erledigt</i></li>
+                <li><b data-no-i18n>305</b><span data-no-i18n>M. Rossi · 17:30</span><i class="warn">Meldeschein offen</i></li>
+                <li><b data-no-i18n>118</b><span>Reisegruppe (12 Personen) · 18:00</span><i>Gruppe</i></li>
+              </ul>
+            </div>
+            <div class="st-area" data-area="restaurant" hidden>
+              <h4>Restaurant: Tischplan heute</h4>
+              <p>Online-Reservierung mit Tischplan – der Service sieht die Belegung live.</p>
+              <ul class="st-mock">
+                <li><b data-no-i18n>19:00</b><span>Tisch 4 · 2 Personen</span><i class="ok">Bestätigt</i></li>
+                <li><b data-no-i18n>19:30</b><span>Tisch 12 · 6 Personen</span><i>Geburtstag</i></li>
+                <li><b data-no-i18n>20:00</b><span>Tisch 7 · 4 Personen</span><i>vegan</i></li>
+              </ul>
+            </div>
+            <div class="st-area" data-area="spa" hidden>
+              <h4>Spa: Buchungen heute</h4>
+              <p>Behandlungen, Räume und Therapeut/innen ohne Doppelbuchung – Gäste buchen online oder über den Zimmer-QR.</p>
+              <ul class="st-mock">
+                <li><b data-no-i18n>10:00</b><span>Massage 60 Min. · Raum 2</span><i class="ok">Gebucht</i></li>
+                <li><b data-no-i18n>11:30</b><span>Sauna · 4 Plätze frei</span><i>Frei</i></li>
+                <li><b data-no-i18n>14:00</b><span>Gesichtsbehandlung · Zimmer 305</span><i class="ok">Gebucht</i></li>
+              </ul>
+            </div>
+            <div class="st-area" data-area="housekeeping" hidden>
+              <h4>Housekeeping: Zimmerstatus</h4>
+              <p>Zimmerstatus live, Reinigungsliste für das Team und Meldungen direkt an die Technik.</p>
+              <ul class="st-mock">
+                <li><b data-no-i18n>401</b><span>Abreise</span><i class="warn">Reinigung läuft</i></li>
+                <li><b data-no-i18n>402</b><span>Bleibe</span><i class="ok">Gereinigt</i></li>
+                <li><b data-no-i18n>405</b><span>Duschkopf tropft</span><i class="bad">Technik</i></li>
+              </ul>
+            </div>
+            <div class="st-area" data-area="buero" hidden>
+              <h4>Büro: Dienstplan und Rechnungen</h4>
+              <p>Dienstplan per WhatsApp, Zeiterfassung, Rechnungen und Kennzahlen.</p>
+              <ul class="st-mock">
+                <li><b data-no-i18n>Anna</b><span>Früh · Rezeption</span><i class="ok">per WhatsApp versendet</i></li>
+                <li><b data-no-i18n>Ben</b><span>Spät · Restaurant</span><i class="ok">per WhatsApp versendet</i></li>
+                <li><b data-no-i18n>RE-0142</b><span>Rechnung Firmengruppe</span><i class="ok">Bezahlt</i></li>
+              </ul>
+            </div>
+            <a class="btn btn-ghost st-demo" href="index.html?demo=1">In der Live-Demo ansehen</a>
+            <p class="st-fine">Beispieldaten</p>
+          </div>
+
+          <div role="tabpanel" id="st-tag" aria-labelledby="st-t-tag" hidden>
+            <h3>24 Stunden im Haus</h3>
+            <p>Ein Tag im Zeitraffer – und was Ouverture dabei übernimmt.</p>
+            <div class="st-play"><button type="button" class="btn btn-primary" id="st-play"><span class="play-txt">Abspielen</span><span class="pause-txt">Anhalten</span></button>
+              <label class="st-time">Uhrzeit <output id="st-hour-out" data-no-i18n>06:00</output><input id="st-hour" type="range" min="0" max="23.9" step="0.1" value="6" /></label></div>
+            <ol class="st-day">
+              <li data-hour="2"><b data-no-i18n>02:00</b>Nachtabschluss läuft automatisch</li>
+              <li data-hour="6.5"><b data-no-i18n>06:30</b>Frühschicht beginnt – der Dienstplan kam per WhatsApp</li>
+              <li data-hour="7"><b data-no-i18n>07:00</b>Tagesbericht per Mail an Leitung und Eigentümer</li>
+              <li data-hour="9"><b data-no-i18n>09:00</b>Housekeeping: Abreisen und Reinigungsliste</li>
+              <li data-hour="11"><b data-no-i18n>11:00</b>Technik-Meldung aus Zimmer 305 – erledigt und dokumentiert</li>
+              <li data-hour="14"><b data-no-i18n>14:00</b>Spa: Buchungen online und über den Zimmer-QR</li>
+              <li data-hour="15"><b data-no-i18n>15:00</b>Anreisen: digitaler Meldeschein, Ortstaxe automatisch</li>
+              <li data-hour="19"><b data-no-i18n>19:00</b>Restaurant: Tischplan live für den Service</li>
+              <li data-hour="23"><b data-no-i18n>23:00</b>Übergabebuch an den Nachtdienst</li>
+            </ol>
+          </div>
+
+          <div role="tabpanel" id="st-zimmer" aria-labelledby="st-t-zimmer" hidden>
+            <h3>Ein Blick hinein</h3>
+            <p>Die Fassade öffnet sich. Fahren Sie über ein Zimmer oder tippen Sie darauf.</p>
+            <ul class="st-legend">
+              <li data-status="frei"><i></i>Frei · gereinigt <b></b></li>
+              <li data-status="belegt"><i></i>Belegt <b></b></li>
+              <li data-status="abreise"><i></i>Abreise · Reinigung läuft <b></b></li>
+              <li data-status="anreise"><i></i>Anreise heute <b></b></li>
+              <li data-status="wartung"><i></i>Wartung <b></b></li>
+            </ul>
+            <div class="st-room" id="st-room" aria-live="polite"></div>
+            <p class="st-fine">Beispieldaten – in Ouverture kommt der Status live aus Rezeption und Housekeeping.</p>
+          </div>
+
+          <div role="tabpanel" id="st-check" aria-labelledby="st-t-check" hidden>
+            <h3>Wie weit ist Ihre Eröffnung?</h3>
+            <p>Fünf kurze Fragen – das Haus leuchtet so weit, wie Ihr Projekt ist.</p>
+            <form id="st-check-form" class="st-q">
+              <label class="st-field">Wann eröffnen Sie?<input name="date" type="date" required /></label>
+              <label class="st-field">Wie viele Zimmer?<input name="rooms" type="number" min="5" max="2000" value="120" required /></label>
+              <fieldset class="st-field st-seg"><legend>Steht das Kernteam (Direktion und Abteilungsleitungen)?</legend>
+                <label><input type="radio" name="team" value="1" required /><span>Ja</span></label><label><input type="radio" name="team" value="0.5" /><span>Teilweise</span></label><label><input type="radio" name="team" value="0" /><span>Nein</span></label></fieldset>
+              <fieldset class="st-field st-seg"><legend>Gibt es einen gemeinsamen Zeitplan aller Gewerke und Abteilungen?</legend>
+                <label><input type="radio" name="plan" value="1" required /><span>Ja</span></label><label><input type="radio" name="plan" value="0.4" /><span>Verteilt in Tabellen</span></label><label><input type="radio" name="plan" value="0" /><span>Nein</span></label></fieldset>
+              <fieldset class="st-field st-seg"><legend>Sind PMS, Kasse und IT beauftragt?</legend>
+                <label><input type="radio" name="sys" value="1" required /><span>Ja</span></label><label><input type="radio" name="sys" value="0.5" /><span>Teilweise</span></label><label><input type="radio" name="sys" value="0" /><span>Nein</span></label></fieldset>
+              <button class="btn btn-primary" type="submit">Auswerten</button>
+            </form>
+            <div class="st-check-result" id="st-check-result" hidden aria-live="polite">
+              <div class="st-score"><b id="st-score">0 %</b><span>Stand nach Ihren Angaben</span></div>
+              <div class="st-count" id="st-check-days"></div>
+              <h4>Ihre nächsten Schritte</h4>
+              <ol id="st-steps"></ol>
+              <form id="st-lead" class="st-lead">
+                <h4>Ihr persönlicher Pre-Opening-Fahrplan als PDF</h4>
+                <label class="st-field">Name<input name="name" required autocomplete="name" /></label>
+                <label class="st-field">E-Mail<input name="email" type="email" required autocomplete="email" /></label>
+                <label class="st-field">Hotel (optional)<input name="hotel" autocomplete="organization" /></label>
+                <input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+                <p class="st-fine">Wir erhalten Ihre Angaben und Antworten, um Ihnen bei Fragen zu Ihrer Eröffnung zu antworten. Mehr dazu in der <a href="rechtliches.html#datenschutz">Datenschutzerklärung</a>.</p>
+                <button class="btn btn-primary" type="submit">Fahrplan herunterladen</button>
+                <div class="st-msg" id="st-lead-msg" role="status"></div>
+              </form>
+              <button type="button" class="st-again" id="st-again">Antworten ändern</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
 
   <section>
     <div class="wrap">
@@ -975,11 +1333,19 @@ document.title = tf("Ouverture – Hotel-Software für Pre-Opening, Dienstplan u
   var loc = typeof UI_LOCALE === "string" ? UI_LOCALE : "de-DE";
   var pct = function(n){ return Math.round(n).toLocaleString(loc) + "%"; };
   el.textContent = pct(0);
-  setTimeout(function(){
+  var step = el.closest(".tour-step");
+  function go(){ setTimeout(run, 1200); }
+  if(step && "IntersectionObserver" in window){
+    var io = new IntersectionObserver(function(es){ if(es[0].isIntersecting){ step.classList.add("seen"); io.disconnect(); go(); } }, {threshold: .35});
+    io.observe(step);
+  } else { if(step) step.classList.add("seen"); go(); }
+  function run(){
     var t0 = performance.now(), dur = 1400;
     (function tick(t){ var k = Math.min(1, Math.max(0, (t - t0) / dur)); el.textContent = k < 1 ? pct(to * (1 - Math.pow(1 - k, 3))) : end; if(k < 1) requestAnimationFrame(tick); })(t0);
-  }, 1200);
+  }
 })();
 </script>
+<script type="module" src="landing-3d.js?v=20261227f"></script>
+<script type="module" src="landing-studio.js?v=20261227h"></script>
 </body>
 </html>

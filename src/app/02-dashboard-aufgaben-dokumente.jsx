@@ -9,8 +9,32 @@ function DashboardView({readiness, tasks, risks, budget, staff, onOpen, lead=tru
   const overdue = tasks.filter(t=>t.due_date && new Date(t.due_date) < new Date() && t.status!=="Abgeschlossen" && t.priority==="Kritisch");
   const topRisks = [...risks].sort((a,b)=>b.probability*b.impact - a.probability*a.impact).slice(0,4);
   const color = readiness.overall>=80?GOOD_TEXT:readiness.overall>=60?WARN_TEXT:BAD;
+  const days = readiness.daysToOpening;
+  const attention = (readiness.overdueCriticalTasksCount||0) + (readiness.highRisksCount||0);
+  const SG = "'Space Grotesk', sans-serif";
   return (
     <div>
+      {days!=null && days>=0 && <div className="stack" style={{display:"grid",gridTemplateColumns:"minmax(0,2fr) minmax(0,1fr)",gap:18,marginBottom:18}}>
+        <section aria-label={tf("Eröffnung")} style={{background:BRASS,color:"#fff",borderRadius:16,padding:"22px 26px",display:"flex",flexDirection:"column",justifyContent:"space-between",gap:16,minHeight:180}}>
+          <div style={{fontSize:13.5,color:"#DBEAFE"}}>{tf("Eröffnung")}</div>
+          <div style={{display:"flex",alignItems:"baseline",gap:14,flexWrap:"wrap"}}>
+            <span style={{fontFamily:SG,fontWeight:700,fontSize:88,lineHeight:0.9,letterSpacing:"-0.04em"}}>{days}</span>
+            <span style={{fontFamily:SG,fontSize:22,fontWeight:500}}>{days===1 ? tf("Tag bis zur Eröffnung") : tf("Tage bis zur Eröffnung")}</span>
+          </div>
+          {readiness.progressPct!=null && <div>
+            <div style={{display:"flex",justifyContent:"space-between",fontSize:12.5,color:"#DBEAFE",marginBottom:6}}><span>{tf("Aufgaben erledigt")}</span><span>{readiness.progressPct} %</span></div>
+            <div role="progressbar" aria-label={tf("Aufgaben erledigt")} aria-valuenow={readiness.progressPct} aria-valuemin={0} aria-valuemax={100} style={{height:8,borderRadius:4,background:"rgba(255,255,255,0.25)",overflow:"hidden"}}>
+              <div style={{width:Math.min(100,readiness.progressPct)+"%",height:8,borderRadius:4,background:"#FEFEFE"}}></div>
+            </div>
+          </div>}
+        </section>
+        <button type="button" onClick={()=>onOpen("tasks")}
+          style={{textAlign:"start",font:"inherit",cursor:"pointer",border:0,borderRadius:16,padding:22,background:attention?WARN_SOFT:GOOD_SOFT,color:attention?WARN_TEXT:GOOD_TEXT,display:"flex",flexDirection:"column",justifyContent:"space-between",gap:10,minHeight:180}}>
+          <span style={{fontSize:14,fontWeight:600}}>{attention ? tf("Braucht Aufmerksamkeit") : tf("Alles im Plan")}</span>
+          <span style={{fontFamily:SG,fontWeight:700,fontSize:56,lineHeight:1,letterSpacing:"-0.03em"}}>{attention}</span>
+          <span style={{fontSize:13,fontWeight:500}}>{tf("{0} überfällig · {1} hohe Risiken", readiness.overdueCriticalTasksCount, readiness.highRisksCount)}</span>
+        </button>
+      </div>}
       <div className="stack" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))",gap:18,marginBottom:18}}>
         <Card style={{display:"flex",alignItems:"center",gap:20}}>
           <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:44,fontWeight:600,color}}>{readiness.overall}%</div>

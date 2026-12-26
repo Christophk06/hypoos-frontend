@@ -7,18 +7,19 @@
 <meta name="referrer" content="no-referrer" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#626976; --good:#3F7A5C; --warn:#8A5F14; --bad:#A23B32; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#475569; --good:#047857; --warn:#9A3412; --bad:#B91C1C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 520px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   header img { height: 40px; max-width: 120px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select, input, textarea { font: inherit; border: 1px solid var(--border); border-radius: 8px; padding: 10px; background: #fff; color: var(--ink); width: 100%; min-height: 44px; }
   select.lang { width: auto; padding: 5px 6px; font-size: 13px; }
   label.f { display: block; font-size: 13px; color: var(--muted); margin: 10px 0 4px; }
-  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
   h2 { font-size: 15px; margin: 18px 0 8px; }
   .sub { color: var(--muted); font-size: 14.5px; margin-bottom: 14px; white-space: pre-wrap; }
   .chips { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -28,11 +29,11 @@
   button.main:disabled { opacity: .5; }
   button.sec { background: #fff; color: var(--ink); border: 1px solid var(--border); border-radius: 10px; padding: 12px 16px; font: inherit; min-height: 44px; cursor: pointer; }
   .msg { padding: 14px; border-radius: 10px; font-size: 15px; margin-bottom: 12px; }
-  .err { background: #F5E1DE; color: var(--bad); } .ok { background: #E3F0E8; color: var(--good); } .wait { background: #F7EBD3; color: var(--warn); }
-  .hp { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .err { background: #FEE2E2; color: var(--bad); } .ok { background: #D1FAE5; color: var(--good); } .wait { background: #EEF2FF; color: var(--warn); }
+  .hp { position: absolute; left: 0; top: 0; padding: 0; border: 0; min-height: 0; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .note { font-size: 12.5px; color: var(--muted); margin-top: 8px; }
   .card { background: #fff; border: 2px solid var(--brass); border-radius: 12px; padding: 26px 18px; text-align: center; margin: 12px 0; }
-  .card .v { font-family: Georgia, serif; font-size: 38px; font-weight: 700; margin: 8px 0; }
+  .card .v { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 38px; font-weight: 700; margin: 8px 0; }
   .card .code { font-family: monospace; font-size: 22px; font-weight: 700; letter-spacing: .12em; }
   .card .l { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }

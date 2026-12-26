@@ -7,16 +7,17 @@
 <meta name="referrer" content="no-referrer" />
 <title>Ouverture – Partner</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#5F6672; --good:#3F7A5C; --bad:#A23B32; --warn:#8A5F1F; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#475569; --good:#047857; --bad:#B91C1C; --warn:#9A3412; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 720px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
-  .brand { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .brand { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select.lang { border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #fff; font-size: 14px; min-height: 44px; }
-  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
-  h2 { font-family: Georgia, serif; font-weight: 500; font-size: 19px; margin: 22px 0 8px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
+  h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 19px; margin: 22px 0 8px; }
   .sub { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
   .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
@@ -32,9 +33,9 @@
   .row { display: flex; gap: 10px; flex-wrap: wrap; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
   .row:first-child { border-top: 0; } .row b { flex: 1; min-width: 160px; }
   .tag { font-size: 12.5px; font-weight: 600; border-radius: 999px; padding: 3px 9px; background: var(--paper); color: var(--muted); }
-  .tag.ok { background: #E4EFE8; color: #2F5F47; }
+  .tag.ok { background: #D1FAE5; color: #065F46; }
   .msg { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 15px; }
-  .err { background: #F5E1DE; color: #8A2F27; } .warnbox { background: #F5E9D5; color: #5E4214; }
+  .err { background: #FEE2E2; color: #991B1B; } .warnbox { background: #FFEDD5; color: #5E4214; }
   .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
   .scroll { overflow-x: auto; }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }

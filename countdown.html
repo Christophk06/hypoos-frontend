@@ -6,37 +6,38 @@
 <meta name="robots" content="noindex" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#6B7280; --good:#3F7A5C; --warn:#B9822E; --bad:#A23B32; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#4B5563; --good:#047857; --warn:#C2410C; --bad:#B91C1C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 760px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   header img { height: 44px; max-width: 140px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 22px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600; flex: 1; }
   .city { font-size: 13px; color: var(--muted); font-family: Inter, sans-serif; font-weight: 400; }
   select.lang { border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; background: #fff; font-size: 13px; }
-  .hero { background: var(--ink); color: #fff; border-radius: 16px; padding: 26px 22px; text-align: center; margin-bottom: 14px; }
-  .days { font-family: Georgia, serif; font-size: 64px; line-height: 1; font-weight: 600; }
+  .hero { background: var(--brass); color: #fff; border-radius: 16px; padding: 26px 22px; text-align: center; margin-bottom: 14px; }
+  .days { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 64px; line-height: 1; font-weight: 600; }
   .days small { display: block; font-family: Inter, sans-serif; font-size: 15px; font-weight: 500; opacity: .8; margin-top: 8px; }
   .date { margin-top: 10px; font-size: 14px; opacity: .75; }
   .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
   .k { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; }
   .k .l { font-size: 12px; color: var(--muted); font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-  .k .v { font-family: Georgia, serif; font-size: 30px; font-weight: 600; margin-top: 4px; }
+  .k .v { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 30px; font-weight: 600; margin-top: 4px; }
   .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
   h2 { font-size: 14px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin: 0 0 10px; }
   .dep { display: flex; align-items: center; gap: 10px; padding: 6px 0; font-size: 14px; }
   .dep .n { flex: 0 0 44%; }
-  .bar { flex: 1; height: 9px; background: #EEE9DE; border-radius: 9px; overflow: hidden; }
+  .bar { flex: 1; height: 9px; background: #E2E8F0; border-radius: 9px; overflow: hidden; }
   .bar i { display: block; height: 100%; border-radius: 9px; }
   .dep .s { width: 40px; text-align: end; font-weight: 600; }
   .ms { display: flex; gap: 10px; padding: 8px 0; border-top: 1px solid var(--border); font-size: 14px; }
   .ms:first-of-type { border-top: 0; }
   .ms .d { width: 92px; color: var(--muted); flex: none; }
   .tag { font-size: 11.5px; font-weight: 700; padding: 2px 8px; border-radius: 999px; margin-inline-start: 6px; }
-  .late { background: #F5E1DE; color: var(--bad); } .risk { background: #F5E9D5; color: var(--warn); }
-  .msg { padding: 14px; border-radius: 10px; background: #F5E1DE; color: var(--bad); }
+  .late { background: #FEE2E2; color: var(--bad); } .risk { background: #FFEDD5; color: var(--warn); }
+  .msg { padding: 14px; border-radius: 10px; background: #FEE2E2; color: var(--bad); }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }
 </style>
 </head>
@@ -107,7 +108,7 @@ function render() {
   if (!data) { a.innerHTML = '<div class="city">' + t("loading") + "</div>"; return; }
   var h = data.hotel; $("hotel").innerHTML = esc(h.name) + (h.city ? '<div class="city">' + esc(h.city) + "</div>" : ""); document.title = h.name;
   if (h.logo_data) { $("logo").src = h.logo_data; $("logo").hidden = false; }
-  if (h.brand_color) document.documentElement.style.setProperty("--ink", h.brand_color);
+  if (h.brand_color) { document.documentElement.style.setProperty("--ink", h.brand_color); document.documentElement.style.setProperty("--brass", h.brand_color); }
   var d = data.days_to_opening, hero;
   if (!h.opening_date || d == null) hero = '<div class="days" style="font-size:28px">' + esc(t("noDate")) + "</div>";
   else if (d > 0) hero = '<div class="days">' + d + "<small>" + esc(t("days")) + '</small></div><div class="date">' + esc(t("opening", { date: fmt(h.opening_date, true) })) + "</div>";
@@ -122,9 +123,9 @@ function render() {
   var fill = function (x, v) { return String(x).replace(/\{(\w+)\}/g, function (_, k) { return v[k] == null ? "" : v[k]; }); };
   if (data.budget || data.risks || data.tasks) {
     html += '<div class="grid">';
-    if (data.budget) html += k(t("budget"), esc(fill(t("budgetUsed"), { a: mo(data.budget.actual, data.budget.currency), b: mo(data.budget.planned, data.budget.currency) })), data.budget.actual > data.budget.planned ? "#A23B32" : null);
-    if (data.risks) html += k(t("risksT"), esc(fill(t("risksHigh"), { n: data.risks.high, o: data.risks.open })), data.risks.high ? "#B9822E" : null);
-    if (data.tasks) html += k(t("tasksT"), esc(fill(t("tasksDone"), { d: data.tasks.done, t: data.tasks.total, c: data.tasks.overdue_critical })), data.tasks.overdue_critical ? "#A23B32" : null);
+    if (data.budget) html += k(t("budget"), esc(fill(t("budgetUsed"), { a: mo(data.budget.actual, data.budget.currency), b: mo(data.budget.planned, data.budget.currency) })), data.budget.actual > data.budget.planned ? "#B91C1C" : null);
+    if (data.risks) html += k(t("risksT"), esc(fill(t("risksHigh"), { n: data.risks.high, o: data.risks.open })), data.risks.high ? "#EA580C" : null);
+    if (data.tasks) html += k(t("tasksT"), esc(fill(t("tasksDone"), { d: data.tasks.done, t: data.tasks.total, c: data.tasks.overdue_critical })), data.tasks.overdue_critical ? "#B91C1C" : null);
     html += "</div>";
     if (data.budget && data.budget.over_depts && data.budget.over_depts.length) html += '<div class="box">' + esc(fill(t("overBudget"), { x: data.budget.over_depts.map(dept).join(", ") })) + "</div>";
   }

@@ -36,6 +36,8 @@
 )</span>
 )</td><td class="r">
 -0.02em
+-0.03em
+-0.04em
 -0.16em
 0 KB
 0 auto

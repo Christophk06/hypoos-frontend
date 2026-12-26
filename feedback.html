@@ -6,19 +6,20 @@
 <meta name="robots" content="noindex" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#6B7280; --good:#3F7A5C; --bad:#A23B32; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#4B5563; --good:#047857; --bad:#B91C1C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 480px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   header img { height: 40px; max-width: 120px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select.lang { border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; background: #fff; font-size: 13px; }
-  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 25px; margin: 4px 0 14px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 25px; margin: 4px 0 14px; }
   .cat { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 12px 14px; margin-bottom: 8px; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
   .cat b { flex: 1; min-width: 130px; font-size: 15px; }
-  .stars button { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: #D9D4C7; padding: 0 2px; }
+  .stars button { background: none; border: 0; font-size: 28px; line-height: 1; cursor: pointer; color: #8A94A6; padding: 0 2px; }
   .stars button.on { color: #E0A93B; }
   input, textarea { width: 100%; border: 1px solid var(--border); border-radius: 10px; padding: 11px; font: inherit; font-size: 15px; background: #fff; }
   textarea { min-height: 96px; resize: vertical; margin-top: 8px; }
@@ -26,8 +27,8 @@
   button.send { width: 100%; margin-top: 14px; background: var(--ink); color: #fff; border: 0; border-radius: 10px; padding: 15px; font-size: 16px; font-weight: 700; cursor: pointer; }
   button.send:disabled { opacity: .5; }
   .msg { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 15px; }
-  .ok { background: #E4EFE8; color: var(--good); } .err { background: #F5E1DE; color: var(--bad); }
-  .hp { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+  .ok { background: #D1FAE5; color: var(--good); } .err { background: #FEE2E2; color: var(--bad); }
+  .hp { position: absolute; left: 0; top: 0; padding: 0; border: 0; min-height: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }
 </style>
 </head>
@@ -70,7 +71,7 @@ function render() {
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   var a = $("app");
   if (state.error === "invalid") { a.innerHTML = '<div class="msg err">' + esc(t("invalid")) + "</div>"; return; }
-  if (!state.info) { a.innerHTML = '<div style="color:#6B7280">…</div>'; return; }
+  if (!state.info) { a.innerHTML = '<div style="color:#4B5563">…</div>'; return; }
   if (state.sent) { a.innerHTML = '<div class="msg ok">✓ ' + esc(t("thanks")) + "</div>"; return; }
   var keepRoom = $("room") ? $("room").value : "", keepC = $("comment") ? $("comment").value : "";
   var h = "<h1>" + esc(t("title")) + "</h1>";

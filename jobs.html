@@ -6,17 +6,18 @@
 <meta name="robots" content="noindex" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#626976; --good:#3F7A5C; --bad:#A23B32; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#475569; --good:#047857; --bad:#B91C1C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 620px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
   header img { height: 40px; max-width: 120px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select.lang { border: 1px solid var(--border); border-radius: 6px; padding: 8px; background: #fff; font-size: 14px; min-height: 44px; }
-  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
-  h2 { font-family: Georgia, serif; font-weight: 500; font-size: 19px; margin: 18px 0 8px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 25px; margin: 4px 0 6px; }
+  h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 19px; margin: 18px 0 8px; }
   .sub { color: var(--muted); font-size: 14.5px; margin-bottom: 16px; }
   .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px; margin-bottom: 12px; }
   .job { display: block; width: 100%; text-align: start; font: inherit; color: inherit; cursor: pointer; min-height: 44px; }
@@ -24,7 +25,7 @@
   .meta { color: var(--muted); font-size: 13.5px; margin-top: 3px; }
   .desc { white-space: pre-line; font-size: 15px; line-height: 1.55; }
   label.t { display: block; font-size: 14px; color: var(--ink); font-weight: 600; margin: 14px 0 6px; }
-  input[type=text], input[type=email], input[type=tel], textarea { width: 100%; border: 1px solid #C9C2B3; border-radius: 10px; padding: 11px; font: inherit; font-size: 16px; background: #fff; min-height: 44px; }
+  input[type=text], input[type=email], input[type=tel], textarea { width: 100%; border: 1px solid #94A3B8; border-radius: 10px; padding: 11px; font: inherit; font-size: 16px; background: #fff; min-height: 44px; }
   textarea { min-height: 110px; resize: vertical; }
   input:focus-visible, textarea:focus-visible, button:focus-visible, select:focus-visible { outline: 3px solid var(--brass); outline-offset: 2px; }
   input[type=file] { font-size: 15px; min-height: 44px; }
@@ -34,8 +35,8 @@
   button.send:disabled { opacity: .5; }
   button.link { background: none; border: 0; color: var(--ink); text-decoration: underline; font: inherit; font-size: 14.5px; cursor: pointer; padding: 10px 0; min-height: 44px; }
   .msg { margin-top: 14px; padding: 14px; border-radius: 10px; font-size: 15px; }
-  .ok { background: #E4EFE8; color: #2F5F47; } .err { background: #F5E1DE; color: #8A2F27; }
-  .hp { position: absolute; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
+  .ok { background: #D1FAE5; color: #065F46; } .err { background: #FEE2E2; color: #991B1B; }
+  .hp { position: absolute; left: 0; top: 0; padding: 0; border: 0; min-height: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
   .note { font-size: 13px; color: var(--muted); margin-top: 6px; }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }
 </style>

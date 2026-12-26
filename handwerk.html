@@ -6,14 +6,15 @@
 <meta name="robots" content="noindex" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#6B7280; --good:#3F7A5C; --bad:#A23B32; --warn:#B9822E; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#4B5563; --good:#047857; --bad:#B91C1C; --warn:#C2410C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 720px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 6px; }
   header img { height: 36px; max-width: 120px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select { border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; background: #fff; font-size: 13px; }
   .who { color: var(--muted); margin-bottom: 16px; }
   .tabs button { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 6px 13px; font-size: 13px; cursor: pointer; margin: 0 4px 10px 0; }
@@ -22,15 +23,15 @@
   .card.urgent { border-left: 4px solid var(--bad); }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   .pill { font-size: 12px; font-weight: 600; padding: 2px 9px; border-radius: 999px; }
-  .s-Offen { background: #F5E9D5; color: var(--warn); } .s-InArbeit { background: #E3ECF5; color: #2D5B87; } .s-Prüfen { background: #EEE7F7; color: #6B4BA1; } .s-Erledigt { background: #E4EFE8; color: var(--good); }
-  .t { font-weight: 600; font-size: 15px; margin-top: 4px; } .d { color: #3B4552; white-space: pre-wrap; font-size: 13.5px; margin-top: 2px; }
+  .s-Offen { background: #FFEDD5; color: var(--warn); } .s-InArbeit { background: #E3ECF5; color: #2D5B87; } .s-Prüfen { background: #EEE7F7; color: #6B4BA1; } .s-Erledigt { background: #D1FAE5; color: var(--good); }
+  .t { font-weight: 600; font-size: 15px; margin-top: 4px; } .d { color: #334155; white-space: pre-wrap; font-size: 13.5px; margin-top: 2px; }
   .muted { color: var(--muted); font-size: 12px; }
   textarea { width: 100%; border: 1px solid var(--border); border-radius: 8px; padding: 8px; font: inherit; font-size: 14px; margin-top: 8px; min-height: 56px; }
   .btn { border: 0; border-radius: 8px; padding: 9px 14px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
   .b1 { background: var(--good); color: #fff; } .b2 { background: #fff; border: 1px solid var(--border); color: var(--ink); }
   .link { background: none; border: 0; color: var(--muted); cursor: pointer; font-size: 12.5px; padding: 0; }
   img.ph { display: block; max-width: 100%; max-height: 320px; border-radius: 8px; margin-top: 6px; }
-  .msg { padding: 12px; border-radius: 8px; margin-bottom: 10px; } .err { background: #F5E1DE; color: var(--bad); }
+  .msg { padding: 12px; border-radius: 8px; margin-bottom: 10px; } .err { background: #FEE2E2; color: var(--bad); }
 </style>
 </head>
 <body>
@@ -80,7 +81,7 @@ function render() {
   var h = '<div style="font-weight:700;margin-bottom:8px">' + esc(t("list")) + '</div><div class="tabs"><button data-f="open" class="' + (state.filter === "open" ? "on" : "") + '">' + esc(t("open")) + '</button><button data-f="all" class="' + (state.filter === "all" ? "on" : "") + '">' + esc(t("all")) + "</button></div>";
   if (!list.length) h += '<div class="card">' + esc(t("none")) + "</div>";
   list.forEach(function (x) {
-    h += '<div class="card' + (x.priority === "Dringend" && x.status !== "Erledigt" ? " urgent" : "") + '"><div class="row"><span class="pill s-' + x.status.replace(" ", "") + '">' + esc(t("st")[x.status] || x.status) + "</span>" + (x.priority === "Dringend" ? '<span class="pill" style="background:#F5E1DE;color:#A23B32">' + esc(t("urgent")) + "</span>" : "") + "<b>" + esc(x.location || "") + "</b></div>";
+    h += '<div class="card' + (x.priority === "Dringend" && x.status !== "Erledigt" ? " urgent" : "") + '"><div class="row"><span class="pill s-' + x.status.replace(" ", "") + '">' + esc(t("st")[x.status] || x.status) + "</span>" + (x.priority === "Dringend" ? '<span class="pill" style="background:#FEE2E2;color:#B91C1C">' + esc(t("urgent")) + "</span>" : "") + "<b>" + esc(x.location || "") + "</b></div>";
     h += '<div class="t">' + esc(x.title) + "</div>" + (x.description ? '<div class="d">' + esc(x.description) + "</div>" : "");
     if (x.has_photo) h += '<button class="link" data-p="' + x.id + '">📷 ' + esc(t("photo")) + "</button>" + (state.photos[x.id] ? '<img class="ph" src="' + esc(state.photos[x.id]) + '" alt="" />' : "");
     if (x.status === "Offen" || x.status === "In Arbeit") h += '<textarea id="n' + x.id + '" placeholder="' + esc(t("note")) + '"></textarea><div class="row" style="margin-top:8px">' + (x.status === "Offen" ? '<button class="btn b2" data-s="In Arbeit" data-id="' + x.id + '">' + esc(t("start")) + "</button>" : "") + '<button class="btn b1" data-s="Prüfen" data-id="' + x.id + '">✓ ' + esc(t("fixed")) + "</button></div>";

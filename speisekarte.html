@@ -7,31 +7,32 @@
 <meta name="referrer" content="no-referrer" />
 <title>Ouverture</title>
 <link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
-  :root { --ink:#1C2430; --paper:#F6F4EF; --brass:#A9834B; --border:#E4DFD3; --muted:#626976; --good:#3F7A5C; --bad:#A23B32; }
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#475569; --good:#047857; --bad:#B91C1C; }
   * { box-sizing: border-box; }
   body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
   .w { max-width: 640px; margin: 0 auto; padding: 22px 16px 40px; }
   header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
   header img { height: 40px; max-width: 120px; object-fit: contain; }
-  .hotel { font-family: Georgia, serif; font-size: 20px; font-weight: 600; flex: 1; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
   select.lang { border: 1px solid var(--border); border-radius: 6px; padding: 5px 6px; background: #fff; font-size: 13px; min-height: 44px; }
   .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; margin-bottom: 10px; }
   .chip { border: 1px solid var(--border); background: #fff; border-radius: 999px; padding: 8px 14px; min-height: 44px; cursor: pointer; font: inherit; font-size: 14px; color: var(--ink); white-space: nowrap; }
   .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); font-weight: 700; }
   .flt { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 14px; }
   .flt .chip { padding: 6px 12px; min-height: 40px; font-size: 13px; }
-  h1 { font-family: Georgia, serif; font-weight: 500; font-size: 26px; margin: 8px 0 2px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 26px; margin: 8px 0 2px; }
   .hours { color: var(--muted); font-size: 14px; margin-bottom: 4px; }
   .note { color: var(--muted); font-size: 14px; white-space: pre-wrap; }
-  h2 { font-family: Georgia, serif; font-weight: 500; font-size: 19px; margin: 22px 0 6px; border-bottom: 1px solid var(--brass); padding-bottom: 4px; }
+  h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 19px; margin: 22px 0 6px; border-bottom: 1px solid var(--brass); padding-bottom: 4px; }
   .it { display: flex; gap: 12px; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid var(--border); }
   .it b { font-size: 15.5px; } .it .d { font-size: 13.5px; color: #374151; margin-top: 2px; }
   .it .a { font-size: 12px; color: var(--muted); margin-top: 3px; } .it .t { font-size: 12px; color: var(--good); margin-top: 3px; }
   .it .p { white-space: nowrap; font-weight: 600; font-size: 15px; text-align: end; } .it .p small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
   .it.out { opacity: .55; } .it.out b { text-decoration: line-through; } .out-l { color: var(--bad); font-size: 12px; font-weight: 700; }
   .legend { font-size: 12px; color: var(--muted); margin-top: 22px; line-height: 1.6; }
-  .msg { padding: 14px; border-radius: 10px; font-size: 15px; background: #F5E1DE; color: var(--bad); }
+  .msg { padding: 14px; border-radius: 10px; font-size: 15px; background: #FEE2E2; color: var(--bad); }
   .tr { font-size: 12px; color: var(--muted); margin: 6px 0; }
   details { margin: 6px 0 0; } summary { cursor: pointer; font-size: 13.5px; color: var(--muted); min-height: 32px; }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }

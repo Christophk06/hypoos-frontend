@@ -21,7 +21,7 @@ function CashClosingView({hotel, api, role, myDepts}){
   return (
     <div>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:6}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Kassenabschluss")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Kassenabschluss")}</h2>
         {!form && <button className="btn-primary" onClick={()=>setForm({})}>{tf("+ Abschluss erfassen")}</button>}
       </div>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Am Schichtende Bargeld zählen: Ouverture rechnet das Soll aus Wechselgeld, Barumsatz und den Ein- und Auszahlungen im Kassenbuch und zeigt die Differenz. Die Leitung zeichnet gegen.")}</div>
@@ -123,7 +123,7 @@ function RecipesView({hotel, api, role}){
   const pct = (v) => v==null ? "–" : v.toLocaleString(UI_LOCALE,{maximumFractionDigits:1})+" %";
   return (
     <div>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 4px"}}>{tf("Rezeptkalkulation")}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 4px"}}>{tf("Rezeptkalkulation")}</h2>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Zutaten mit Einkaufspreis je Gericht der Speisekarte: Ouverture rechnet Wareneinsatz, Rohertrag und warnt, wenn ein Gericht über dem Ziel liegt.")}</div>
       {err && <ErrorText>{err}</ErrorText>}
       {!d && !err && <div style={{color:INK_MUTED}}>{tf("Lädt…")}</div>}
@@ -178,7 +178,7 @@ function RecipeEditor({hotel, api, item, money, onBack}){
   return (
     <div>
       <button style={{...linkBtn,marginBottom:10}} onClick={()=>onBack(false)}>‹ {tf("Zurück zur Übersicht")}</button>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:22,fontWeight:600,margin:"0 0 2px"}} data-no-i18n="">{item.name}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:600,margin:"0 0 2px"}} data-no-i18n="">{item.name}</h2>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Preis auf der Karte: {0}", money(item.price))}</div>
       <Card>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:"0 12px"}}>

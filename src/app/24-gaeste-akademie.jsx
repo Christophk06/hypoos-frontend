@@ -148,7 +148,7 @@ function CoursePlayer({course, api, onClose}){
       <Card>
         <div style={{fontSize:12.5,color:INK_MUTED}}>{course.title} · {inQuiz ? tf("Quiz") : tf("Lektion {0} von {1}", step+1, lessons.length)}</div>
         {!inQuiz && <div>
-          <h2 style={{fontFamily:"Fraunces, serif",fontWeight:600,fontSize:22,margin:"6px 0 10px"}}>{lessons[step].title}</h2>
+          <h2 style={{fontFamily:"'Space Grotesk', sans-serif",fontWeight:600,fontSize:22,margin:"6px 0 10px"}}>{lessons[step].title}</h2>
           {lessons[step].video && lessons[step].video.path && <LessonVideo course={course} video={lessons[step].video} api={api} key={"v"+step} />}
           {lessons[step].video_url && <ExternalVideo url={lessons[step].video_url} key={"e"+step} />}
           {lessons[step].photo_data && <img src={lessons[step].photo_data} alt="" style={{maxWidth:"100%",maxHeight:340,borderRadius:8,marginBottom:10}} />}
@@ -170,7 +170,7 @@ function CoursePlayer({course, api, onClose}){
           <button className="btn-primary" disabled={busy || answers.some(a=>a<0)} onClick={submit}>{busy ? tf("Prüft…") : tf("Antworten abgeben")}</button>
         </div>}
         {result && <div style={{marginTop:10}}>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:26,fontWeight:600,color:result.passed?GOOD:WARN_TEXT}}>{result.passed ? tf("Bestanden – {0} %", result.score) : tf("{0} % – leider noch nicht bestanden", result.score)}</div>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:26,fontWeight:600,color:result.passed?GOOD:WARN_TEXT}}>{result.passed ? tf("Bestanden – {0} %", result.score) : tf("{0} % – leider noch nicht bestanden", result.score)}</div>
           <div style={{fontSize:14,margin:"6px 0 12px"}}>{tf("{0} von {1} Fragen richtig.", result.right, result.total)}</div>
           {result.wrong && result.wrong.length>0 && <div style={{fontSize:13.5,marginBottom:12}}>{tf("Noch einmal ansehen:")} {result.wrong.map(i=>quiz[i] && quiz[i].question).filter(Boolean).join(" · ")}</div>}
           <div style={{display:"flex",gap:8}}>{!result.passed && <button className="btn-primary" onClick={()=>{ setResult(null); setStep(0); setAnswers(quiz.map(()=>-1)); }}>{tf("Noch einmal")}</button>}<button style={btnLine} onClick={onClose}>{tf("Fertig")}</button></div>

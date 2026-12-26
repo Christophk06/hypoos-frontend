@@ -4,7 +4,7 @@
 const zmMsg = (msg) => msg ? <div role={msg.ok?"status":"alert"} style={{color:msg.ok?GOOD_TEXT:BAD,fontSize:13,marginTop:8}}>{msg.text}</div> : null;
 const zmBtn = {...smallBtn, minHeight:44};
 const ZM_AREAS = {tasks:"Aufgaben", schedule:"Zeitplan (Bereitschafts-Score)", permits:"Genehmigungen", rooms:"Zimmer-Abnahme", equipment:"Erstausstattung", procurement:"Einkauf und Lieferungen", trainings:"Schulungen", staff:"Personal", risks:"Risiken", defects:"Baumängel"};
-const ZM_STATUS = {"bereit":["#2F6B4E","#E4EFE8"], "fast bereit":["#8A5F14","#F5E9D5"], "offen":["#A23B32","#F5E1DE"], "keine Daten":["#626976","#F6F4EF"]};
+const ZM_STATUS = {"bereit":["#065F46","#D1FAE5"], "fast bereit":["#9A3412","#FFEDD5"], "offen":["#B91C1C","#FEE2E2"], "keine Daten":["#475569","#F4F6F9"]};
 const zmIso = (iso) => iso ? fmtDate(iso+"T12:00:00") : "–";
 function zmCritDetail(c){
   switch(c.code){
@@ -32,11 +32,11 @@ function zmCriterion(c){
 
 // ------------------------------------------------------------ 1. Zertifikat als PDF (A4 quer)
 function zmCertificateHtml(hotel, c){
-  const accent = hotel.brand_color || "#A9834B", good = c.ready, mark = good ? "#2F6B4E" : "#7E5F2C";
-  const css = '<style>.fs .zc{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.fs .seal{display:flex;align-items:center;gap:14px;border:2px solid '+mark+';border-radius:10px;padding:10px 14px;margin-bottom:12px;background:'+(good?"#E4EFE8":"#F6F4EF")+'}'
+  const accent = hotel.brand_color || "#1D4ED8", good = c.ready, mark = good ? "#065F46" : "#1E40AF";
+  const css = '<style>.fs .zc{display:grid;grid-template-columns:1.25fr 1fr;gap:12px}.fs .seal{display:flex;align-items:center;gap:14px;border:2px solid '+mark+';border-radius:10px;padding:10px 14px;margin-bottom:12px;background:'+(good?"#D1FAE5":"#F4F6F9")+'}'
     + '.fs .seal .p{font-family:Georgia,serif;font-size:38px;font-weight:700;color:'+mark+'}.fs .seal .t{font-family:Georgia,serif;font-size:20px;font-weight:700;color:'+mark+'}'
-    + '.fs .bar{height:6px;background:#F0ECE3;border-radius:3px;overflow:hidden;margin-top:3px}.fs .bar i{display:block;height:100%}'
-    + '.fs .chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.fs .code{font-family:Consolas,monospace;font-size:11px;word-break:break-all;background:#F6F4EF;padding:6px;border-radius:5px}'
+    + '.fs .bar{height:6px;background:#F1F5F9;border-radius:3px;overflow:hidden;margin-top:3px}.fs .bar i{display:block;height:100%}'
+    + '.fs .chip{font-size:10px;font-weight:700;padding:2px 7px;border-radius:999px;white-space:nowrap}.fs .code{font-family:Consolas,monospace;font-size:11px;word-break:break-all;background:#F4F6F9;padding:6px;border-radius:5px}'
     + '.fs .cr{display:flex;gap:6px;padding:3px 0}.fs .cr b{width:14px}</style>';
   const areas = c.areas.map(a=>{ const st = ZM_STATUS[a.status] || ZM_STATUS["keine Daten"];
     return '<tr><td><b>'+fsT(ZM_AREAS[a.key]||a.label)+'</b>'+(a.in_total?'':' <span style="color:#6B7280">('+fsT("nur Information")+')</span>')+'</td>'
@@ -46,14 +46,14 @@ function zmCertificateHtml(hotel, c){
     ? '<table class="t"><thead><tr><th>'+fsT("Bereich")+'</th><th>'+fsT("Punkt")+'</th><th>'+fsT("Hinweis")+'</th></tr></thead><tbody>'
       + c.critical.map(x=>'<tr><td>'+fsT(ZM_AREAS[x.area]||x.area)+'</td><td><b>'+fsEsc(x.text)+'</b></td><td class="bad">'+fsEsc(zmCritDetail(x))+'</td></tr>').join("")+'</tbody></table>'
       + (c.critical_count > c.critical.length ? '<p>'+fsEsc(tf("… und {0} weitere.", c.critical_count - c.critical.length))+'</p>' : '')
-    : '<p style="color:#2F6B4E;font-weight:700">'+fsT("Keine offenen kritischen Punkte.")+'</p>';
+    : '<p style="color:#065F46;font-weight:700">'+fsT("Keine offenen kritischen Punkte.")+'</p>';
   const opening = c.hotel.opening_date ? zmIso(c.hotel.opening_date)+(c.days_to_opening!=null?' ('+fsEsc(tf("in {0} Tagen", c.days_to_opening))+')':'') : '–';
   return FS_TABLE+css+'<div class="fs land" style="--fs-accent:'+fsEsc(accent)+'">'+fsHead(hotel, translateString(c.title), [c.hotel.city, zmIso(c.date)].filter(Boolean).join(" · "))
     + '<div class="seal"><div class="p">'+c.overall+' %</div><div><div class="t">'+fsT(c.title)+'</div><div>'+fsEsc(good ? tf("Alle Kriterien für die Eröffnungsbereitschaft sind erfüllt.") : tf("Die Kriterien für „Eröffnungsbereit“ sind noch nicht erfüllt. Dieses Dokument zeigt den ehrlichen Stand."))+'</div></div></div>'
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Datum")+'</div><div class="v">'+fsEsc(zmIso(c.date))+'</div></div><div class="f"><div class="l">'+fsT("Eröffnung")+'</div><div class="v">'+fsEsc(opening)+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Bereitschafts-Score (Zeitplan)")+'</div><div class="v">'+fsEsc(c.readiness_score)+' %</div></div><div class="f"><div class="l">'+fsT("Offene kritische Punkte")+'</div><div class="v">'+c.critical_count+'</div></div></div>'
     + '<div class="zc"><div><table class="t"><thead><tr><th>'+fsT("Bereich")+'</th><th>'+fsT("Stand")+'</th><th>'+fsT("Status")+'</th><th></th></tr></thead><tbody>'+areas+'</tbody></table></div>'
-    + '<div><div class="box" style="margin-bottom:8px"><h3>'+fsT("Kriterien für „Eröffnungsbereit“")+'</h3>'+c.criteria.map(k=>'<div class="cr"><b style="color:'+(k.ok?"#2F6B4E":"#A23B32")+'">'+(k.ok?"✓":"✗")+'</b><span>'+fsEsc(zmCriterion(k))+'</span></div>').join("")
+    + '<div><div class="box" style="margin-bottom:8px"><h3>'+fsT("Kriterien für „Eröffnungsbereit“")+'</h3>'+c.criteria.map(k=>'<div class="cr"><b style="color:'+(k.ok?"#065F46":"#B91C1C")+'">'+(k.ok?"✓":"✗")+'</b><span>'+fsEsc(zmCriterion(k))+'</span></div>').join("")
     + '<div style="font-size:10px;color:#6B7280;margin-top:4px">'+fsT("Gesamtstand = Mittelwert der Bereiche mit Daten (ohne Zeitplan). Kritisch sind: offene Aufgaben mit Priorität Kritisch, gefährdete kritische Meilensteine, Risiken ab 16 Punkten, nicht erteilte oder abgelaufene Genehmigungen, nicht bestandene Zimmer-Abnahmen und dringende Baumängel.")+'</div></div>'
     + '<div class="box"><h3>'+fsT("Prüfcode")+'</h3><div class="code">'+fsEsc(c.code)+'</div><div style="font-size:10px;color:#6B7280;margin-top:4px">'+fsT("Echtheit prüfen")+': '+fsEsc(c.verify_url)+'</div></div></div></div>'
     + '<h2 style="font-family:Georgia,serif;font-size:15px;margin:12px 0 4px">'+fsT("Offene kritische Punkte")+'</h2>'+crit
@@ -102,16 +102,16 @@ async function zmLoadFolder(api, hotel){
   }
 }
 function zmFolderHtml(hotel, d, cached){
-  const sec = (t) => '<h2 style="font-family:Georgia,serif;font-size:14px;margin:12px 0 4px;border-bottom:1px solid #E4DFD3">'+fsEsc(t)+'</h2>';
+  const sec = (t) => '<h2 style="font-family:Georgia,serif;font-size:14px;margin:12px 0 4px;border-bottom:1px solid #E2E8F0">'+fsEsc(t)+'</h2>';
   const tbl = (head, rows, empty) => rows.length ? '<table class="t"><thead><tr>'+head.map(h=>'<th>'+fsT(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.join("")+'</tbody></table>' : '<p style="color:#6B7280">'+fsT(empty)+'</p>';
   const arr = (day) => d.arrivals.filter(a=>a.arrival_date===day).map(a=>'<tr><td><b>'+fsEsc(a.guest_name)+(a.vip?' ★':'')+'</b></td><td>'+fsEsc(a.room||"–")+'</td><td>'+fsEsc(a.room_type||"")+'</td><td>'+fsEsc([a.adults, a.children?"+"+a.children:null].filter(x=>x!=null).join(" "))+'</td><td>'+fsEsc(a.eta||"")+'</td><td>'+fsEsc(a.departure_date?zmIso(a.departure_date):"")+'</td></tr>');
   const occ = d.rooms.filter(r=>r.occupancy==="Belegt"||r.occupancy==="Abreise").length;
-  const warn = cached ? '<div class="box" style="border-color:#B9822E;margin-bottom:8px">'+fsEsc(tf("Ohne Verbindung erstellt – Stand vom {0}.", d.generated_at?fmtDateTime(d.generated_at):tf("unbekannt")))+'</div>' : '';
-  const missing = (d.missing||[]).length ? '<div class="box" style="border-color:#A23B32;margin-bottom:8px">'+fsT("Nicht alle Daten konnten gelesen werden.")+'</div>' : '';
+  const warn = cached ? '<div class="box" style="border-color:#EA580C;margin-bottom:8px">'+fsEsc(tf("Ohne Verbindung erstellt – Stand vom {0}.", d.generated_at?fmtDateTime(d.generated_at):tf("unbekannt")))+'</div>' : '';
+  const missing = (d.missing||[]).length ? '<div class="box" style="border-color:#B91C1C;margin-bottom:8px">'+fsT("Nicht alle Daten konnten gelesen werden.")+'</div>' : '';
   const phones = d.public_numbers.map(n=>'<tr><td>'+fsT(n.label)+'</td><td><b>'+fsEsc(n.number)+'</b></td><td></td></tr>').concat(d.reception_phone?['<tr><td>'+fsT("Rezeption")+'</td><td><b>'+fsEsc(d.reception_phone)+'</b></td><td></td></tr>']:[])
     .concat(d.contacts.map(c=>'<tr><td><b>'+fsEsc(c.name)+'</b></td><td><b>'+fsEsc(c.phone)+'</b></td><td>'+fsEsc(c.role)+'</td></tr>'));
-  return FS_TABLE+'<div class="fs" style="--fs-accent:#A23B32">'+fsHead(hotel, translateString("Notfallmappe"), zmIso(d.today))
-    + '<div class="box" style="border-color:#A23B32;background:#F5E1DE;margin-bottom:8px"><b>'+fsT("Vertraulich.")+'</b> '+fsT("Enthält Namen von Gästen und Mitarbeitenden. Nur für den Notfall verwenden und danach vernichten.")+'</div>'+warn+missing
+  return FS_TABLE+'<div class="fs" style="--fs-accent:#B91C1C">'+fsHead(hotel, translateString("Notfallmappe"), zmIso(d.today))
+    + '<div class="box" style="border-color:#B91C1C;background:#FEE2E2;margin-bottom:8px"><b>'+fsT("Vertraulich.")+'</b> '+fsT("Enthält Namen von Gästen und Mitarbeitenden. Nur für den Notfall verwenden und danach vernichten.")+'</div>'+warn+missing
     + sec(tf("Notrufnummern und Notfallkontakte"))+tbl(["Stelle","Telefon","Funktion"], phones, "Keine Nummern hinterlegt.")
     + sec(tf("Anreisen heute")+" ("+zmIso(d.today)+")")+tbl(["Gast","Zimmer","Kategorie","Personen","Ankunft","Abreise"], arr(d.today), "Keine Anreisen.")
     + sec(tf("Anreisen morgen")+" ("+zmIso(d.tomorrow)+")")+tbl(["Gast","Zimmer","Kategorie","Personen","Ankunft","Abreise"], arr(d.tomorrow), "Keine Anreisen.")

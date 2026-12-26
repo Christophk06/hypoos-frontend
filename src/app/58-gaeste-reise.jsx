@@ -21,7 +21,7 @@ function GuestJourneyView({hotel, api, setTab}){
     return null; };
   return (
     <div>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Gäste-Reise")}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Gäste-Reise")}</h2>
       <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:12}}>{tf("Was Gäste automatisch von deinem Haus bekommen – von der Buchung bis nach der Abreise. Mit Ouverture als PMS entstehen die Anreisen dafür von selbst aus den Reservierungen.")}</div>
       {err && <ErrorText>{err}</ErrorText>}
       {!d && !err && <div style={{color:INK_MUTED}}>{tf("Lädt…")}</div>}

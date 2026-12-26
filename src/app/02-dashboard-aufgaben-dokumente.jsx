@@ -13,7 +13,7 @@ function DashboardView({readiness, tasks, risks, budget, staff, onOpen, lead=tru
     <div>
       <div className="stack" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(280px, 1fr))",gap:18,marginBottom:18}}>
         <Card style={{display:"flex",alignItems:"center",gap:20}}>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:44,fontWeight:600,color}}>{readiness.overall}%</div>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:44,fontWeight:600,color}}>{readiness.overall}%</div>
           <div>
             <div style={{fontSize:12.5,color:INK_MUTED,fontWeight:600}} title="Wie viel von dem, was bis heute fällig war, erledigt ist – abzüglich Risiken, Personal- und Budgetlücken. 100 % heißt: voll im Zeitplan.">BEREITSCHAFT · IM ZEITPLAN ⓘ</div>
             <Pill color={color} bg={readiness.overall>=80?GOOD_SOFT:readiness.overall>=60?WARN_SOFT:BAD_SOFT}>

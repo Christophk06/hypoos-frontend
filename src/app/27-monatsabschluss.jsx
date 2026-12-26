@@ -6,7 +6,7 @@ function monthCloseHtml(d, hotel, nameOf){
   const people = d.people.map(p=>({...p, label: p.user_id ? nameOf(p.user_id) : (p.name||"–")})).sort((a,b)=>a.label.localeCompare(b.label));
   const totalH = people.reduce((s,p)=>s+p.hours,0);
   const f = (l, v) => '<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+fsEsc(v)+'</div></div>';
-  let h = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Monatsabschluss"), mLabel)
+  let h = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Monatsabschluss"), mLabel)
     + '<div class="facts">'+f("Stunden gesamt", fmtHours(totalH))+f("Personen", String(people.length))
     + f("Krankentage", String(people.reduce((s,p)=>s+p.sick_days,0)))+f("Urlaubstage", String(people.reduce((s,p)=>s+p.leave_days,0)))
     + (d.room_nights!=null ? f("Belegte Zimmernächte", String(d.room_nights)) : "")+'</div>';

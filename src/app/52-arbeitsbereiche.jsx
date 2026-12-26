@@ -46,18 +46,17 @@ function WorkspaceNav({nav, tab, onOpen, accent, hotel}){
   const favItems = favs.map(k=>nav.find(n=>n.key===k)).filter(Boolean);
   const row = (key, active, label, icon, open, small) => (
     <div key={key} className="nav-item ws-item" role="link" aria-current={active ? "page" : undefined} {...pressable(open)}
-      style={{display:"flex",alignItems:"center",gap:10,padding:small?"6px 10px":"9px 10px",marginBottom:2,borderRadius:7,cursor:"pointer",
-        fontSize:small?13:14,color:active?"#fff":"rgba(255,255,255,0.72)",background:active?"rgba(201,166,107,0.14)":"transparent",
-        borderInlineStart:"2px solid "+(active?accent:"transparent")}}>
-      {icon && <span style={{color:active?accent:"rgba(255,255,255,0.55)",display:"inline-flex",width:18,justifyContent:"center"}}><Icon n={icon} size={17} /></span>}
+      style={{display:"flex",alignItems:"center",gap:10,padding:small?"6px 10px":"9px 10px",marginBottom:2,borderRadius:8,cursor:"pointer",
+        fontSize:small?13:14,color:active?accent:INK,fontWeight:active?600:400,background:active?BRASS_SOFT:"transparent"}}>
+      {icon && <span style={{color:active?accent:INK_MUTED,display:"inline-flex",width:18,justifyContent:"center"}}><Icon n={icon} size={17} /></span>}
       <span style={{flex:1,minWidth:0}}>{label}</span>
     </div>
   );
   return (
     <div className="ws-nav">
       {groups.map(g=>row(g.key, current===g, tf(g.label), g.icon, ()=>onOpen(wsLastTab(g))))}
-      {favItems.length>0 && <div className="ws-favs" style={{marginTop:14,paddingTop:10,borderTop:"1px solid rgba(255,255,255,0.12)"}}>
-        <div style={{fontSize:11.5,letterSpacing:0.8,textTransform:"uppercase",color:"rgba(255,255,255,0.6)",margin:"0 0 4px 12px"}}><span aria-hidden="true">★ </span>{tf("Favoriten")}</div>
+      {favItems.length>0 && <div className="ws-favs" style={{marginTop:14,paddingTop:10,borderTop:`1px solid ${BORDER}`}}>
+        <div style={{fontSize:11.5,fontWeight:600,letterSpacing:0.8,textTransform:"uppercase",color:INK_MUTED,margin:"0 0 4px 12px"}}><span aria-hidden="true">★ </span>{tf("Favoriten")}</div>
         {favItems.map(n=>row("f-"+n.key, n.key===tab, n.label, null, ()=>onOpen(n.key), true))}
       </div>}
     </div>
@@ -123,7 +122,7 @@ function TodayOverview({hotel, api, nav, onOpen}){
   return (
     <div className="today-overview" style={{marginBottom:18}}>
       <div style={{display:"flex",alignItems:"baseline",gap:10,flexWrap:"wrap",marginBottom:10}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:21,fontWeight:500,margin:0}}>{hello}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:21,fontWeight:500,margin:0}}>{hello}</h2>
         <span style={{fontSize:13,color:INK_MUTED}}>{new Date().toLocaleDateString(UI_LOCALE,{weekday:"long",day:"numeric",month:"long"})}</span>
       </div>
       {!d && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Lädt…")}</div>}
@@ -141,8 +140,8 @@ function TodayOverview({hotel, api, nav, onOpen}){
 }
 
 // „Heute im Haus“: Spa-Termine, Tische, Arrangements und VIP-Anreisen nach Uhrzeit (jede Rolle sieht nur ihre Bereiche)
-const TL_KIND = {spa:{l:"Spa", tab:"spa", c:"#7A5A22", bg:"#F1E7D3"}, table:{l:"Tisch", tab:"dining", c:"#2F5D8A", bg:"#E3EDF7"},
-  package:{l:"Arrangement", tab:"spa", c:"#5B4A82", bg:"#ECE7F6"}, vip:{l:"VIP-Anreise", tab:"arrivals", c:"#1C2430", bg:"#E4DFD3"}};
+const TL_KIND = {spa:{l:"Spa", tab:"spa", c:"#6B4BA1", bg:"#EEE7F7"}, table:{l:"Tisch", tab:"dining", c:"#2F5D8A", bg:"#E3EDF7"},
+  package:{l:"Arrangement", tab:"spa", c:"#5B4A82", bg:"#ECE7F6"}, vip:{l:"VIP-Anreise", tab:"arrivals", c:"#0F172A", bg:"#E2E8F0"}};
 function TodayTimeline({hotel, api, nav, onOpen}){
   const [d,setD] = useState(null);
   useEffect(()=>{ let on = true; setD(null);

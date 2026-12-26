@@ -28,7 +28,7 @@ function FrontDeskView({hotel, api, onOpen}){
   const tile = (label, value, tone, key) => (
     <div {...pressable(()=>onOpen(key))} style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:10,padding:"16px 18px",cursor:"pointer"}}>
       <div style={{fontSize:13,color:INK_MUTED,fontWeight:600}}>{label}</div>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:40,fontWeight:600,color:tone||INK,lineHeight:1.15}} data-no-i18n="">{value}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:40,fontWeight:600,color:tone||INK,lineHeight:1.15}} data-no-i18n="">{value}</div>
     </div>
   );
   const list = (title, items, render, empty) => (
@@ -43,7 +43,7 @@ function FrontDeskView({hotel, api, onOpen}){
   return (
     <div>
       <div style={{display:"flex",alignItems:"baseline",gap:12,flexWrap:"wrap",marginBottom:14}}>
-        <div style={{fontFamily:"Fraunces, serif",fontSize:24,fontWeight:600,flex:1}}>{tf("Rezeption heute")} · <span data-no-i18n="">{fmtDate(today)}</span></div>
+        <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:24,fontWeight:600,flex:1}}>{tf("Rezeption heute")} · <span data-no-i18n="">{fmtDate(today)}</span></div>
         <div style={{fontSize:12.5,color:INK_MUTED}}>{stamp ? tf("Stand {0} – aktualisiert sich jede Minute", stamp.toLocaleTimeString(UI_LOCALE,{hour:"2-digit",minute:"2-digit"})) : ""}</div>
       </div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(160px, 1fr))",gap:12,marginBottom:14}}>

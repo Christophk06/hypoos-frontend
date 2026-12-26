@@ -12,7 +12,7 @@ function CockpitView({hotel, api}){
   if(hotel.pms_mode!=="intern" && d && !d.total.room_nights) return <Card><div style={{fontSize:14}}>{tf("Das Cockpit rechnet mit den Reservierungen aus Ouverture. Schalte unter Gäste → Belegungsplan „Ouverture als PMS“ ein oder nutze die Kennzahlen.")}</div></Card>;
   const delta = (a, b) => a==null || b==null || !b ? null : Math.round(((a-b)/b)*1000)/10;
   const Tile = ({label, value, sub}) => <div style={{background:CARD,border:`1px solid ${BORDER}`,borderRadius:10,padding:"10px 12px",minWidth:150,flex:"1 1 150px"}}>
-    <div style={{fontSize:12,color:INK_MUTED}}>{label}</div><div style={{fontSize:21,fontWeight:700,fontFamily:"Fraunces, serif"}} data-no-i18n="">{value}</div>{sub && <div style={{fontSize:12,color:INK_MUTED}}>{sub}</div>}</div>;
+    <div style={{fontSize:12,color:INK_MUTED}}>{label}</div><div style={{fontSize:21,fontWeight:700,fontFamily:"'Space Grotesk', sans-serif"}} data-no-i18n="">{value}</div>{sub && <div style={{fontSize:12,color:INK_MUTED}}>{sub}</div>}</div>;
   const vs = (cur, ly, fmt) => { const x = delta(cur, ly); return x==null ? null : <span style={{color:x>=0?GOOD_TEXT:BAD}} data-no-i18n="">{(x>=0?"+":"")+String(x).replace(".", ",")} % {tf("ggü. Vorjahr")}</span>; };
   const pdf = async () => { if(!dc) return; const c = hotel.currency||"EUR", m = (n)=>Number(n||0).toLocaleString(UI_LOCALE,{style:"currency",currency:c});
     const row = (a,b) => `<tr><td>${fsEsc(a)}</td><td style="text-align:right">${fsEsc(String(b))}</td></tr>`;
@@ -26,7 +26,7 @@ function CockpitView({hotel, api}){
   return (
     <div>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:10}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Revenue-Cockpit")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Revenue-Cockpit")}</h2>
         <select className="input" style={{width:"auto"}} value={range} onChange={e=>setRange(e.target.value)} aria-label={tf("Zeitraum")}>
           <option value="7">{tf("letzte 7 Tage")}</option><option value="30">{tf("letzte 30 Tage")}</option><option value="90">{tf("letzte 90 Tage")}</option></select>
       </div>
@@ -56,7 +56,7 @@ function CockpitView({hotel, api}){
         </div>
       </>}
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",margin:"8px 0"}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Tagesabschluss")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Tagesabschluss")}</h2>
         <input className="input" type="date" style={{width:"auto"}} max={today} value={day} onChange={e=>setDay(e.target.value||today)} aria-label={tf("Tag")} />
         {dc && <button style={smallBtn} onClick={pdf}>{tf("PDF")}</button>}
       </div>
@@ -91,7 +91,7 @@ function NightAuditCard({hotel, api}){
   return (
     <Card style={{marginTop:14}}>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-        <h3 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:17,fontWeight:600,margin:0,flex:1}}>{tf("Nachtabschluss")}</h3>
+        <h3 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:17,fontWeight:600,margin:0,flex:1}}>{tf("Nachtabschluss")}</h3>
         {d.can_edit && <button style={smallBtn} disabled={busy} onClick={run}>{busy ? tf("Läuft…") : tf("Für gestern jetzt ausführen")}</button>}
       </div>
       <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tf("Jeden Morgen für den Vortag: nicht angereiste Gäste, vergessene Check-outs, Abreisen ohne Rechnung und die Kennzahlen des Tages.")}</div>

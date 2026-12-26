@@ -290,11 +290,11 @@ function SeasonHandoverView({hotel, api, members, onHotel}){
         api("/api/hotels/"+hotel.id+"/maintenance-calendar").then(x=>x.items||[]).catch(()=>[])]);
       const low = (stock||[]).filter(s=>Number(s.quantity) < Number(s.min_quantity));
       const kindL = {pruefung:"Prüfung", vertrag:"Vertrag", wartung:"Wartung", dokument:"Dokument", genehmigung:"Genehmigung"};
-      const sec = (title, inner) => '<h2 style="font-size:13px;margin:16px 0 4px;color:#1C2430">'+fsEsc(title)+'</h2>'+inner;
+      const sec = (title, inner) => '<h2 style="font-size:13px;margin:16px 0 4px;color:#0F172A">'+fsEsc(title)+'</h2>'+inner;
       const txt = (v) => v && v.trim() ? '<div style="font-size:11.5px;white-space:pre-wrap">'+fsEsc(v)+'</div>' : '<div style="font-size:11px;color:#6B7280">–</div>';
       const tbl = (head, rows) => rows.length ? '<table class="t"><thead><tr>'+head.map(h=>'<th>'+fsEsc(h)+'</th>').join("")+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(c=>'<td>'+fsEsc(c)+'</td>').join("")+'</tr>').join("")+'</tbody></table>' : '<div style="font-size:11px;color:#6B7280">'+fsT("Nichts offen.")+'</div>';
       const b = body();
-      const html = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Saison-Übergabe"), fmtDate(todayIso()))
+      const html = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Saison-Übergabe"), fmtDate(todayIso()))
         + sec(translateString("Was lief gut?"), txt(b.good)) + sec(translateString("Was lief schlecht?"), txt(b.bad)) + sec(translateString("Was muss vor der nächsten Saison passieren?"), txt(b.next))
         + sec(translateString("Wiedereinstellung"), tbl([translateString("Name"),translateString("Wiedereinstellen?"),translateString("Notiz")], b.rehire.map(r=>[r.name, translateString(r.rehire==="ja"?"Ja":r.rehire==="nein"?"Nein":"Vielleicht"), r.note])))
         + sec(translateString("Offene Meldungen")+" ("+(tickets||[]).length+")", tbl([translateString("Titel"),translateString("Abteilung"),translateString("Ort"),translateString("Priorität")], (tickets||[]).map(t=>[t.title, translateString(t.department||""), t.location||"", translateString(t.priority||"")])))
@@ -344,7 +344,7 @@ function SustainabilityView({hotel, api, onHotel}){
   const save = async () => { setBusy(true); setMsg(null); try { const h = await api("/api/hotels/"+hotel.id,"PATCH",{sustainability_settings:{factors:edit.factors, laundry_kg_per_piece:edit.laundry}}); onHotel && onHotel(h); setEdit(null); load(); setMsg({ok:true,text:tf("Gespeichert.")}); } catch(e){ setMsg({ok:false,text:e.message}); } setBusy(false); };
   const pdf = async () => { setMsg(null);
     try {
-      const html = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Nachhaltigkeitsbericht"), String(d.year))
+      const html = FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Nachhaltigkeitsbericht"), String(d.year))
         + '<table class="t"><thead><tr><th>'+fsT("Kennzahl")+'</th><th class="r">'+fsT("Verbrauch")+'</th><th class="r">'+fsT("je Zimmernacht")+'</th><th class="r">CO₂ (kg)</th></tr></thead><tbody>'
         + '<tr><td>'+fsT("Zimmernächte")+'</td><td class="r">'+fsEsc(fmtNum(d.room_nights,0))+'</td><td class="r"></td><td class="r"></td></tr>'
         + d.energy.map(k=>'<tr><td>'+fsT(k.kind)+'</td><td class="r">'+fsEsc(fmtNum(k.used,0)+" "+(k.unit||""))+'</td><td class="r">'+fsEsc(k.per_night==null?"–":fmtNum(k.per_night,2))+'</td><td class="r">'+fsEsc(k.co2_kg==null?"–":fmtNum(k.co2_kg,0))+'</td></tr>').join("")

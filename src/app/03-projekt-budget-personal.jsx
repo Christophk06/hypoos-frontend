@@ -199,7 +199,7 @@ function HotelEditForm({hotel, api, onSaved, onCancel}){
         <div>
           <div className="field-label">{tf("Markenfarbe")}</div>
           <div style={{display:"flex",gap:8,alignItems:"center"}}>
-            <input type="color" value={form.brand_color || "#C9A66B"} onChange={e=>setForm({...form,brand_color:e.target.value})} style={{width:44,height:34,border:`1px solid ${BORDER}`,borderRadius:4,padding:2,background:"#fff"}} />
+            <input type="color" value={form.brand_color || "#1D4ED8"} onChange={e=>setForm({...form,brand_color:e.target.value})} style={{width:44,height:34,border:`1px solid ${BORDER}`,borderRadius:4,padding:2,background:"#fff"}} />
             {form.brand_color && <button style={linkBtn} onClick={()=>setForm({...form,brand_color:""})}>{tf("Standard")}</button>}
           </div>
         </div>
@@ -258,7 +258,7 @@ function StatTile({label, value, sub, color}){
   return (
     <Card style={{flex:1,minWidth:150}}>
       <div style={{fontSize:12,color:INK_MUTED,fontWeight:600,marginBottom:4}}>{label}</div>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:24,fontWeight:600,color:color||INK}}>{value}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:24,fontWeight:600,color:color||INK}}>{value}</div>
       {sub && <div style={{fontSize:12,color:INK_MUTED,marginTop:2}}>{sub}</div>}
     </Card>
   );

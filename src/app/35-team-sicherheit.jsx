@@ -264,7 +264,7 @@ function TmReferralBonusCard({hotel, api, members, me}){
 const tmWeeksKey = (hotel) => "ouv_probation_weeks_"+hotel.id;
 function tmProbationPdf(r, hotel, name){
   const f = (l, v) => '<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+fsEsc(v)+'</div></div>';
-  const html = '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Probezeit-Gespräch"), name)
+  const html = '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Probezeit-Gespräch"), name)
     + '<div class="facts">'+f("Woche", String(r.week))+f("Fällig am", fmtDate(r.due_on))+f("Geführt am", r.done_at ? fmtDate(r.done_at) : "–")+f("Einschätzung", r.rating ? translateString(r.rating) : "–")+'</div>'
     + '<div class="box"><h3>'+fsT("Notizen")+'</h3><div class="b">'+fsEsc(r.notes||"")+'</div></div>'
     + '<div class="sig"><div>'+fsT("Führungskraft")+'</div><div>'+fsT("Mitarbeiter:in")+'</div></div></div>';

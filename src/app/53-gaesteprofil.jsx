@@ -14,7 +14,7 @@ function GuestProfilesView({hotel, api, role}){
   if(sel) return <GuestProfileDetail hotel={hotel} api={api} role={role} sel={sel} onBack={()=>setSel(null)} />;
   return (
     <div>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 4px"}}>{tf("Gästeprofile")}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 4px"}}>{tf("Gästeprofile")}</h2>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Ein Gast mit allen Aufenthalten, Spa-Terminen, Tischen, Arrangements und Gutscheinen auf einen Blick – plus Vorlieben und Hinweise der Rezeption.")}</div>
       <input className="input" autoFocus value={q} onChange={e=>setQ(e.target.value)} placeholder={tf("Name oder E-Mail suchen …")} aria-label={tf("Gast suchen")} style={{maxWidth:420,marginBottom:12}} />
       {err && <ErrorText>{err}</ErrorText>}
@@ -22,7 +22,7 @@ function GuestProfilesView({hotel, api, role}){
       {list && list.length>0 && <Card style={{padding:"4px 16px"}}>
         {list.map((g,i)=>(
           <div key={g.key} {...pressable(()=>setSel(g))} style={{display:"flex",gap:12,alignItems:"center",padding:"10px 0",borderTop:i?`1px solid ${BORDER}`:"none",cursor:"pointer"}}>
-            <div style={{width:34,height:34,borderRadius:"50%",background:BRASS_SOFT,color:"#7A5A22",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:13,flexShrink:0}} aria-hidden="true">{(g.name||g.email||"?").trim().slice(0,1).toUpperCase()}</div>
+            <div style={{width:34,height:34,borderRadius:"50%",background:BRASS_SOFT,color:"#1E40AF",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:13,flexShrink:0}} aria-hidden="true">{(g.name||g.email||"?").trim().slice(0,1).toUpperCase()}</div>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontWeight:600}} data-no-i18n="">{g.name || g.email}{g.vip && <span style={{marginInlineStart:8,fontSize:11,padding:"1px 7px",borderRadius:5,background:INK,color:"#fff",fontWeight:500}}>VIP</span>}</div>
               <div style={{fontSize:12.5,color:INK_MUTED}}><span data-no-i18n="">{g.email || tf("ohne E-Mail")}</span> · {g.visits===1 ? tf("1 Eintrag") : tf("{0} Einträge", g.visits)}{g.last ? " · " + tf("zuletzt {0}", fmtDate(g.last)) : ""}</div>
@@ -58,9 +58,9 @@ function GuestProfileDetail({hotel, api, role, sel, onBack}){
     <div>
       {back}
       <div style={{display:"flex",gap:14,alignItems:"center",marginBottom:14,flexWrap:"wrap"}}>
-        <div style={{width:52,height:52,borderRadius:"50%",background:BRASS_SOFT,color:"#7A5A22",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:20}} aria-hidden="true">{(d.name||d.email||"?").trim().slice(0,1).toUpperCase()}</div>
+        <div style={{width:52,height:52,borderRadius:"50%",background:BRASS_SOFT,color:"#1E40AF",display:"flex",alignItems:"center",justifyContent:"center",fontWeight:600,fontSize:20}} aria-hidden="true">{(d.name||d.email||"?").trim().slice(0,1).toUpperCase()}</div>
         <div style={{flex:1,minWidth:200}}>
-          <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:22,fontWeight:600,margin:0}} data-no-i18n="">{d.name || d.email}{d.vip && <span style={{marginInlineStart:10,fontSize:12,padding:"2px 8px",borderRadius:5,background:INK,color:"#fff",fontFamily:"Inter, sans-serif",fontWeight:500,verticalAlign:"middle"}}>VIP</span>}</h2>
+          <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:600,margin:0}} data-no-i18n="">{d.name || d.email}{d.vip && <span style={{marginInlineStart:10,fontSize:12,padding:"2px 8px",borderRadius:5,background:INK,color:"#fff",fontFamily:"Inter, sans-serif",fontWeight:500,verticalAlign:"middle"}}>VIP</span>}</h2>
           <div style={{fontSize:13,color:INK_MUTED}} data-no-i18n="">{[d.email, d.phone, d.language && d.language.toUpperCase()].filter(Boolean).join(" · ")}</div>
         </div>
       </div>

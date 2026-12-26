@@ -122,8 +122,8 @@ const LETTER_CSS = `
   .fs.lt table.kv tr:last-child td{border-bottom:0}
   .fs.lt table.kv td.l{color:#6B7280;width:38%;font-size:12px}
   .fs.lt table.kv td.v{font-weight:600}
-  .fs.lt .note{border:1px solid #E4DFD3;border-inline-start:4px solid var(--fs-accent);border-radius:8px;padding:10px 14px;margin:0 0 16px;white-space:pre-wrap;background:#fff}
-  .fs.lt .lf{margin-top:26px;border-top:1px solid #E4DFD3;padding-top:7px;font-size:9.5px;color:#9aa3af;display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:center}
+  .fs.lt .note{border:1px solid #E2E8F0;border-inline-start:4px solid var(--fs-accent);border-radius:8px;padding:10px 14px;margin:0 0 16px;white-space:pre-wrap;background:#fff}
+  .fs.lt .lf{margin-top:26px;border-top:1px solid #E2E8F0;padding-top:7px;font-size:9.5px;color:#9aa3af;display:flex;flex-wrap:wrap;gap:3px 12px;justify-content:center}
 `;
 function letterHtml(text, hotel, data){
   const s = hotel.invoice_settings || {};
@@ -131,7 +131,7 @@ function letterHtml(text, hotel, data){
   const body = blocks.map(b=> b.t==="title" ? '<h1>'+fsEsc(b.text)+'</h1>' : b.t==="sub" ? '<div class="sub">'+fsEsc(b.text)+'</div>'
     : b.t==="facts" ? '<table class="kv">'+b.rows.map(([l,v])=>'<tr><td class="l">'+fsEsc(l)+'</td><td class="v">'+fsEsc(v)+'</td></tr>').join("")+'</table>'
     : b.t==="note" ? '<div class="note">'+fsEsc(b.text)+'</div>' : '<p>'+fsEsc(b.lines.join("\n"))+'</p>').join("");
-  return '<div class="fs lt" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'"><style>'+LETTER_CSS+'</style>'
+  return '<div class="fs lt" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'"><style>'+LETTER_CSS+'</style>'
     + '<div class="lh"><div>'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'<div class="hn">'+fsEsc(s.company||hotel.name)+'</div>')+'</div><div class="ad">'+fsEsc([hotel.logo_data ? (s.company||hotel.name) : null, s.address, s.phone, s.email, s.web].filter(Boolean).join("\n"))+'</div></div>'
     + body + '<div class="lf">'+letterFooter(hotel).map(x=>'<span>'+fsEsc(x)+'</span>').join("")+'</div></div>';
 }
@@ -149,7 +149,7 @@ async function logoPng(dataUrl){
 // Reihenfolge der Word-Formatangaben folgt dem Office-Schema (Word ist dabei streng).
 async function docxFromText(text, {hotel, data, rtl} = {}){
   const {PizZip} = await loadDocx();
-  const accent = String((hotel && hotel.brand_color) || "#A9834B").replace("#","");
+  const accent = String((hotel && hotel.brand_color) || "#1D4ED8").replace("#","");
   const s = (hotel && hotel.invoice_settings) || {};
   // Zeichenformat: Schrift, fett, Farbe, Größe, RTL
   const rp = ({font, b, color, sz} = {}) => (font?'<w:rFonts w:ascii="'+font+'" w:hAnsi="'+font+'"/>':'')+(b?'<w:b/>':'')+(color?'<w:color w:val="'+color+'"/>':'')+(sz?'<w:sz w:val="'+sz+'"/><w:szCs w:val="'+sz+'"/>':'')+(rtl?'<w:rtl/>':'');
@@ -341,8 +341,8 @@ function LettersView({hotel, api, role, me}){
             </div>
             {!tpl.has_file && <div style={{position:"sticky",top:12}}>
               <div className="field-label">{tf("Vorschau")}</div>
-              <div style={{background:"#E9E5DC",borderRadius:10,padding:12,overflow:"hidden"}}>
-                <div style={{background:"#fff",borderRadius:4,boxShadow:"0 4px 18px rgba(0,0,0,.12)",padding:"22px 24px",zoom:0.6,color:"#1C2430"}} dir={(tpl.builtin?lang:UI_LANG)==="ar"?"rtl":"ltr"}
+              <div style={{background:"#E2E8F0",borderRadius:10,padding:12,overflow:"hidden"}}>
+                <div style={{background:"#fff",borderRadius:4,boxShadow:"0 4px 18px rgba(0,0,0,.12)",padding:"22px 24px",zoom:0.6,color:"#0F172A"}} dir={(tpl.builtin?lang:UI_LANG)==="ar"?"rtl":"ltr"}
                   dangerouslySetInnerHTML={{__html:"<style>"+FS_CSS+"</style>"+letterHtml(tpl.body, hotel, docData(form, tpl.builtin ? lang : UI_LANG))}} />
               </div>
             </div>}
@@ -486,7 +486,7 @@ function invoiceSheetHtml(inv, hotel, cancelsNumber){
     : t.rates.map(x=>sumRow(fsT("Netto")+' '+x.rate+' %', m(x.net))+sumRow(fsT("USt")+' '+x.rate+' %', m(x.tax))).join("") + sumRow(fsT("Summe netto"), m(t.net)) + sumRow(fsT("Summe USt"), m(t.tax)) + sumRow(fsT("Gesamtbetrag"), m(t.gross), true))
     + (Number(inv.deducted) ? sumRow(fsT("abzüglich Anzahlungen"), m(-inv.deducted)) + sumRow(fsT("Zu zahlen"), m(invDue(inv)), true) : "");
   const bank = [s.bank, s.iban && "IBAN "+s.iban, s.bic && "BIC "+s.bic].filter(Boolean).join(" · ");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + '<div class="hd">'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'')+'<div class="h"><div class="hotel">'+fsEsc(s.company||s.hotel||hotel.name)+'</div><h1>'+fsT(INV_KIND_TITLE[inv.kind]||"Rechnung")+'</h1></div>'
     + '<div style="font-size:10.5px;color:#6B7280;white-space:pre-wrap;text-align:end">'+fsEsc([s.address, s.phone, s.email, s.web].filter(Boolean).join("\n"))+'</div></div>'
     + '<div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:12px"><div class="box"><h3>'+fsT("Rechnungsempfänger")+'</h3><div class="b">'+fsEsc(inv.recipient)+'</div>'+(inv.recipient_uid?'<div style="margin-top:4px;font-size:10.5px">'+fsT("UID")+': '+fsEsc(inv.recipient_uid)+'</div>':'')+'</div><div class="facts" style="grid-template-columns:1fr 1fr;margin:0">'+facts+'</div></div>'
@@ -496,7 +496,7 @@ function invoiceSheetHtml(inv, hotel, cancelsNumber){
     + (s.small_business ? '<p style="font-size:11px;margin:8px 0 0">'+fsT("Gemäß Kleinunternehmerregelung wird keine Umsatzsteuer berechnet.")+'</p>' : '')
     + (inv.note ? '<div class="box" style="margin-top:12px"><div class="b">'+fsEsc(inv.note)+'</div></div>' : '')
     + (inv.kind!=="Storno" && inv.due_on && bank ? '<p style="margin:12px 0 0">'+fsEsc(tf("Bitte überweisen Sie {0} bis {1} unter Angabe der Rechnungsnummer {2}.", m(invDue(inv)), fmtDate(inv.due_on), inv.number))+'</p>' : '')
-    + '<div style="margin-top:18px;border-top:1px solid #E4DFD3;padding-top:6px;font-size:9.5px;color:#6B7280;display:flex;flex-wrap:wrap;gap:4px 14px">'
+    + '<div style="margin-top:18px;border-top:1px solid #E2E8F0;padding-top:6px;font-size:9.5px;color:#6B7280;display:flex;flex-wrap:wrap;gap:4px 14px">'
     + [s.company||s.hotel, s.uid && tf("UID")+": "+s.uid, s.tax_number && tf("Steuernummer")+": "+s.tax_number, s.register, bank, s.footer].filter(Boolean).map(x=>'<span>'+fsEsc(x)+'</span>').join("")
     + '</div></div>';
 }

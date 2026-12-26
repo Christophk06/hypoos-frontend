@@ -36,7 +36,7 @@ function gsRegistrationSheetHtml(g, hotel){
   const row = (l, v) => '<tr><td class="k">'+fsEsc(tf(l))+'</td><td>'+(v ? fsEsc(v) : '<span style="display:inline-block;width:70%;border-bottom:1px solid #9aa3af">&nbsp;</span>')+'</td></tr>';
   const comp = Array.isArray(g.companions) ? g.companions : [];
   const compRows = (comp.length ? comp : [{},{}]).map(c=>'<tr><td>'+fsEsc(c.name||"")+'&nbsp;</td><td>'+fsEsc(c.birth_date ? fmtDate(c.birth_date) : "")+'</td><td>'+fsEsc(c.nationality ? gtCountryName(c.nationality) : "")+'</td></tr>').join("");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'
     + '<div class="hd">'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'')+'<div class="h"><div class="hotel">'+fsEsc(hotel.name)+'</div><h1>'+fsEsc(tf("Meldeschein / Gästeblatt"))+'</h1></div>'
     + (g.registration_at ? '<span class="st">'+fsEsc(tf("online ausgefüllt"))+'</span>' : '')+'</div>'
     + '<div class="facts"><div class="f"><div class="l">'+fsEsc(tf("Anreise"))+'</div><div class="v">'+fsEsc(fmtDate(g.arrival_date))+'</div></div><div class="f"><div class="l">'+fsEsc(tf("Abreise"))+'</div><div class="v">'+fsEsc(g.departure_date ? fmtDate(g.departure_date) : "–")+'</div></div>'

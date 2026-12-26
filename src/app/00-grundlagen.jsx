@@ -1,10 +1,10 @@
 const { useState, useEffect, useCallback } = React;
 
-const INK="#1C2430", INK_SOFT="#2A3444", PAPER="#F6F4EF", CARD="#FFFFFF", BORDER="#E4DFD3";
-const BRASS="#A9834B", BRASS_SOFT="#F1E8D8", GOOD="#3F7A5C", GOOD_SOFT="#E4EFE8";
-const WARN="#B9822E", WARN_SOFT="#F5E9D5", BAD="#A23B32", BAD_SOFT="#F5E1DE", INK_MUTED="#626976";
+const INK="#0F172A", INK_SOFT="#1E293B", PAPER="#F4F6F9", CARD="#FFFFFF", BORDER="#E2E8F0";
+const BRASS="#1D4ED8", BRASS_SOFT="#EEF2FF", GOOD="#047857", GOOD_SOFT="#D1FAE5";
+const WARN="#EA580C", WARN_SOFT="#FFEDD5", BAD="#B91C1C", BAD_SOFT="#FEE2E2", INK_MUTED="#475569";
 // Dunklere Varianten für Text (mind. 4,5:1 auf PAPER, CARD, BRASS_SOFT, WARN_SOFT, GOOD_SOFT); Flächen und Rahmen behalten WARN/BRASS
-const WARN_TEXT="#8A5F14", BRASS_TEXT="#7E5F2C", GOOD_TEXT="#2F6B4E";
+const WARN_TEXT="#9A3412", BRASS_TEXT="#1E40AF", GOOD_TEXT="#065F46";
 
 // Dialoge: Fokus bleibt im Dialog (Tab/Umschalt+Tab), Esc schließt, danach Fokus zurück zum Auslöser
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
@@ -123,7 +123,7 @@ class ErrorBoundary extends React.Component {
     return (
       <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
         <Card style={{maxWidth:420,width:"100%",textAlign:"center"}}>
-          <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,marginBottom:8}}>Da ist etwas schiefgelaufen</h2>
+          <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,marginBottom:8}}>Da ist etwas schiefgelaufen</h2>
           <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:16}}>Der Fehler wurde automatisch gemeldet. Deine Daten sind gespeichert – bitte die Seite neu laden.</div>
           <button className="btn-primary" onClick={()=>window.location.reload()}>Seite neu laden</button>
         </Card>
@@ -270,7 +270,7 @@ function MfaPrompt({cfg, token, factorId, onDone, onCancel}){
   return (
     <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
       <Card style={{maxWidth:400,width:"100%"}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,marginBottom:6}}>{tf("Bestätigungscode")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,marginBottom:6}}>{tf("Bestätigungscode")}</h2>
         <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:14}}>{tf("Bitte den 6-stelligen Code aus deiner Authenticator-App eingeben.")}</div>
         <input className="input" autoFocus inputMode="numeric" autoComplete="one-time-code" maxLength={8} value={code} aria-label={tf("Bestätigungscode")}
           onChange={e=>setCode(e.target.value.replace(/[^0-9]/g,""))} onKeyDown={e=>{ if(e.key==="Enter" && code.length===6) send(); }}

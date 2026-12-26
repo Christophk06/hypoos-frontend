@@ -2,37 +2,37 @@
 const EVENT_STATUS = {"Anfrage":[INK_MUTED,PAPER], "Option":[WARN_TEXT,WARN_SOFT], "Fix":[GOOD_TEXT,GOOD_SOFT], "Storniert":[BAD,BAD_SOFT]};
 // ------------------------------------------------------------ Function Sheet als gestaltetes PDF (Drucken, Herunterladen, Teilen)
 const FS_CSS = `
-  .fs{font-family:Inter,Arial,sans-serif;color:#1C2430;font-size:12.5px;line-height:1.45;width:182mm;background:#fff}
+  .fs{font-family:Inter,Arial,sans-serif;color:#0F172A;font-size:12.5px;line-height:1.45;width:182mm;background:#fff}
   .fs *{box-sizing:border-box}
   .fs .hd{display:flex;align-items:center;gap:12px;border-bottom:3px solid var(--fs-accent);padding-bottom:10px;margin-bottom:12px}
   .fs .hd img{height:38px;max-width:110px;object-fit:contain}
   .fs .hd .h{flex:1}
   .fs .hd .hotel{font-size:11px;color:#6B7280;letter-spacing:.08em}
   .fs h1{font-family:Georgia,serif;font-size:22px;margin:2px 0 0;font-weight:600}
-  .fs .st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:#F1E8D8;color:#7a5c22;white-space:nowrap}
+  .fs .st{font-size:11px;font-weight:700;padding:3px 10px;border-radius:999px;background:#EEF2FF;color:#1E40AF;white-space:nowrap}
   .fs .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-bottom:12px}
-  .fs .f{background:#F6F4EF;border-radius:6px;padding:7px 9px}
+  .fs .f{background:#F4F6F9;border-radius:6px;padding:7px 9px}
   .fs .f .l{font-size:9.5px;color:#6B7280;letter-spacing:.06em}
   .fs .f .v{font-weight:700;font-size:13px;margin-top:1px}
   .fs .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .fs .box{border:1px solid #E4DFD3;border-radius:8px;padding:9px 11px;break-inside:avoid;page-break-inside:avoid}
+  .fs .box{border:1px solid #E2E8F0;border-radius:8px;padding:9px 11px;break-inside:avoid;page-break-inside:avoid}
   .fs .box h3{margin:0 0 5px;font-size:10.5px;color:var(--fs-accent);letter-spacing:.07em}
   .fs .box .b{white-space:pre-wrap}
   .fs .full{grid-column:1 / -1}
   .fs .tl{display:flex;flex-wrap:wrap;gap:6px}
-  .fs .tl span{background:#F6F4EF;border-left:3px solid var(--fs-accent);padding:4px 8px;border-radius:4px;font-size:12px}
+  .fs .tl span{background:#F4F6F9;border-left:3px solid var(--fs-accent);padding:4px 8px;border-radius:4px;font-size:12px}
   .fs .tl b{margin-inline-end:4px}
   .fs table.dp{width:100%;border-collapse:collapse}
-  .fs table.dp td{padding:5px 4px;border-top:1px solid #F0ECE3;vertical-align:top}
+  .fs table.dp td{padding:5px 4px;border-top:1px solid #F1F5F9;vertical-align:top}
   .fs table.dp td.c{width:18px}
   .fs table.dp td.c i{display:inline-block;width:11px;height:11px;border:1.5px solid #9aa3af;border-radius:2px}
   .fs table.dp td.k{width:34%;font-weight:700}
   .fs .sig{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:22px}
-  .fs .sig div{border-top:1px solid #1C2430;padding-top:4px;font-size:10.5px;color:#6B7280}
+  .fs .sig div{border-top:1px solid #0F172A;padding-top:4px;font-size:10.5px;color:#6B7280}
   .fs .ft{margin-top:12px;font-size:9.5px;color:#9aa3af;display:flex;justify-content:space-between}
-  .fs .wk h2{font-family:Georgia,serif;font-size:15px;margin:14px 0 6px;border-bottom:1px solid #E4DFD3;padding-bottom:3px}
+  .fs .wk h2{font-family:Georgia,serif;font-size:15px;margin:14px 0 6px;border-bottom:1px solid #E2E8F0;padding-bottom:3px}
   .fs .wk table{width:100%;border-collapse:collapse;font-size:12px}
-  .fs .wk td{padding:5px 4px;border-top:1px solid #F0ECE3;vertical-align:top}
+  .fs .wk td{padding:5px 4px;border-top:1px solid #F1F5F9;vertical-align:top}
   .fs .pb{page-break-before:always;break-before:page}
 `;
 const fsEsc = (s) => String(s==null?"":s).replace(/[&<>"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -86,7 +86,7 @@ function functionSheetHtml(ev, hotel){
   const box = (l, v, cls) => v ? '<div class="box '+(cls||"")+'"><h3>'+fsT(l)+'</h3><div class="b">'+fsEsc(v)+'</div></div>' : "";
   const n = fsNotes(ev.notes);
   const contact = [ev.client, ev.contact].filter(Boolean).join(" · ");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'
     + '<div class="hd">'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'')+'<div class="h"><div class="hotel">'+fsEsc(hotel.name)+' · '+fsT("Function Sheet")+'</div><h1>'+fsEsc(ev.title)+'</h1></div><span class="st">'+fsT(ev.status||"Anfrage")+'</span></div>'
     + '<div class="facts">'+facts+'</div>'
     + (contact ? '<div class="box" style="margin-bottom:10px"><h3>'+fsT("Kunde")+'</h3><div class="b">'+fsEsc(contact)+'</div></div>' : "")
@@ -102,7 +102,7 @@ function weekSheetHtml(events, hotel, from){
   const to = addDaysIso(from, 6);
   const list = events.filter(e=>e.event_date>=from && e.event_date<=to && e.status!=="Storniert").sort((a,b)=>(a.event_date+(a.start_time||"")).localeCompare(b.event_date+(b.start_time||"")));
   const days = {}; list.forEach(e=>{ (days[e.event_date]=days[e.event_date]||[]).push(e); });
-  return '<div class="fs wk" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'
+  return '<div class="fs wk" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'
     + '<div class="hd">'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'')+'<div class="h"><div class="hotel">'+fsEsc(hotel.name)+'</div><h1>'+fsT("Veranstaltungen")+' '+fsEsc(fmtDay(from,{day:"2-digit",month:"2-digit"}))+'–'+fsEsc(fmtDay(to,{day:"2-digit",month:"2-digit",year:"numeric"}))+'</h1></div></div>'
     + (list.length ? Object.keys(days).map(d=>'<h2>'+fsEsc(fmtDay(d,{weekday:"long",day:"numeric",month:"long"}))+'</h2><table>'+days[d].map(e=>'<tr><td style="width:70px"><b>'+fsEsc((e.start_time||"").slice(0,5))+'</b>'+(e.end_time?'–'+fsEsc(e.end_time.slice(0,5)):'')+'</td><td><b>'+fsEsc(e.title)+'</b> · '+fsEsc([e.location, e.guests!=null&&e.guests!==""?tf("{0} Personen", e.guests):null].filter(Boolean).join(" · "))+'<div style="color:#6B7280;white-space:pre-wrap">'+fsEsc(e.menu||"")+'</div></td><td style="width:70px;text-align:end">'+fsT(e.status)+'</td></tr>').join("")+'</table>').join("")
       : '<p>'+fsT("Keine Veranstaltungen in diesem Zeitraum.")+'</p>')
@@ -150,12 +150,12 @@ function SheetButtons({ev, hotel}){
 
 const fsHead = (hotel, title, sub) => '<div class="hd">'+(hotel.logo_data?'<img src="'+fsEsc(hotel.logo_data)+'" />':'')+'<div class="h"><div class="hotel">'+fsEsc(hotel.name)+(sub?' · '+fsEsc(sub):'')+'</div><h1>'+fsEsc(title)+'</h1></div></div>';
 const fsFoot = () => '<div class="ft"><span>'+fsT("Erstellt mit Ouverture")+'</span><span>'+fsEsc(fmtDateTime(new Date().toISOString()))+'</span></div>';
-const FS_TABLE = '<style>.fs table.t{width:100%;border-collapse:collapse;font-size:11px}.fs table.t th{text-align:start;font-size:10px;font-weight:700;color:#6B7280;letter-spacing:.02em;padding:4px;border-bottom:2px solid var(--fs-accent)}.fs table.t td{padding:4px;border-bottom:1px solid #F0ECE3;vertical-align:top}.fs table.t tr.g td{background:#F6F4EF;font-weight:700}.fs table.t .r{text-align:end}.fs table.t .bad{color:#A23B32;font-weight:700}.fs.land{width:269mm}</style>';
+const FS_TABLE = '<style>.fs table.t{width:100%;border-collapse:collapse;font-size:11px}.fs table.t th{text-align:start;font-size:10px;font-weight:700;color:#6B7280;letter-spacing:.02em;padding:4px;border-bottom:2px solid var(--fs-accent)}.fs table.t td{padding:4px;border-bottom:1px solid #F1F5F9;vertical-align:top}.fs table.t tr.g td{background:#F4F6F9;font-weight:700}.fs table.t .r{text-align:end}.fs table.t .bad{color:#B91C1C;font-weight:700}.fs.land{width:269mm}</style>';
 
 // ------------------------------------------------------------ Dienstplan als PDF (A4 quer)
 function rosterSheetHtml({hotel, weekLabel, days, groups, shiftsFor}){
   const cell = (list) => list.map(s=>'<div>'+fsEsc(translateString(s.kind))+(s.start_time?' '+fsEsc(shiftTimes(s)):'')+'</div>').join("");
-  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Dienstplan"), weekLabel)
+  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Dienstplan"), weekLabel)
     + '<table class="t"><thead><tr><th>'+fsT("Name")+'</th>'+days.map(d=>'<th>'+fsEsc(fmtDay(d))+'</th>').join("")+'</tr></thead><tbody>'
     + groups.filter(g=>g.rows.length).map(g=>'<tr class="g"><td colspan="'+(days.length+1)+'">'+fsEsc(translateString(g.dept))+'</td></tr>'
       + g.rows.map(r=>'<tr><td><b>'+fsEsc(r.title||r.name)+'</b></td>'+days.map(d=>'<td>'+cell(shiftsFor(r,d))+'</td>').join("")+'</tr>').join("")).join("")
@@ -168,7 +168,7 @@ function timesheetHtml({hotel, name, month, entries, row}){
   const hrs = (e) => Math.max(0, (new Date(e.clock_out)-new Date(e.clock_in))/3600000 - (Number(e.break_minutes)||0)/60);
   const total = list.reduce((s,e)=>s+hrs(e),0);
   const mLabel = new Date(month+"-15T12:00:00").toLocaleDateString(UI_LOCALE,{month:"long",year:"numeric"});
-  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Arbeitszeit-Nachweis"), mLabel)
+  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Arbeitszeit-Nachweis"), mLabel)
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Name")+'</div><div class="v">'+fsEsc(name)+'</div></div><div class="f"><div class="l">'+fsT("Ist (h)")+'</div><div class="v">'+fsEsc(fmtHours(total))+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Soll (h)")+'</div><div class="v">'+fsEsc(row && row.target!=null?fmtHours(row.target):"–")+'</div></div><div class="f"><div class="l">'+fsT("Urlaubstage")+' / '+fsT("Krankentage")+'</div><div class="v">'+fsEsc((row&&row.vacation||0)+" / "+(row&&row.sick||0))+'</div></div></div>'
     + '<table class="t"><thead><tr><th>'+fsT("Datum")+'</th><th>'+fsT("Abteilung")+'</th><th>'+fsT("Kommen")+'</th><th>'+fsT("Gehen")+'</th><th class="r">'+fsT("Pause (Min.)")+'</th><th class="r">'+fsT("Stunden")+'</th><th>'+fsT("Notiz")+'</th></tr></thead><tbody>'
@@ -184,8 +184,8 @@ function haccpSheetHtml({hotel, month, readings, nameOf}){
   const mLabel = new Date(month+"-15T12:00:00").toLocaleDateString(UI_LOCALE,{month:"long",year:"numeric"});
   const byPoint = {}; readings.forEach(r=>{ (byPoint[r.point_name||"?"]=byPoint[r.point_name||"?"]||[]).push(r); });
   const out = readings.filter(r=>r.out_of_range).length;
-  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("HACCP-Temperaturprotokoll"), mLabel)
-    + '<div class="facts"><div class="f"><div class="l">'+fsT("Messungen")+'</div><div class="v">'+readings.length+'</div></div><div class="f"><div class="l">'+fsT("Messpunkte")+'</div><div class="v">'+Object.keys(byPoint).length+'</div></div><div class="f"><div class="l">'+fsT("Abweichungen")+'</div><div class="v" style="color:'+(out?'#A23B32':'#3F7A5C')+'">'+out+'</div></div><div class="f"><div class="l">'+fsT("Zeitraum")+'</div><div class="v">'+fsEsc(mLabel)+'</div></div></div>'
+  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("HACCP-Temperaturprotokoll"), mLabel)
+    + '<div class="facts"><div class="f"><div class="l">'+fsT("Messungen")+'</div><div class="v">'+readings.length+'</div></div><div class="f"><div class="l">'+fsT("Messpunkte")+'</div><div class="v">'+Object.keys(byPoint).length+'</div></div><div class="f"><div class="l">'+fsT("Abweichungen")+'</div><div class="v" style="color:'+(out?'#B91C1C':'#047857')+'">'+out+'</div></div><div class="f"><div class="l">'+fsT("Zeitraum")+'</div><div class="v">'+fsEsc(mLabel)+'</div></div></div>'
     + Object.keys(byPoint).sort().map(p=>{ const l = byPoint[p]; const r0 = l[0];
       return '<div class="box" style="margin-bottom:8px"><h3>'+fsEsc(p)+' · '+fsEsc((r0.min_c??"")+"–"+(r0.max_c??""))+' °C</h3><table class="t"><thead><tr><th>'+fsT("Datum")+'</th><th>'+fsT("Uhrzeit")+'</th><th class="r">°C</th><th>'+fsT("Maßnahme")+'</th><th>'+fsT("Gemessen von")+'</th></tr></thead><tbody>'
         + l.map(r=>'<tr><td>'+fsEsc(fmtDay(toLocalInput(r.taken_at).slice(0,10),{day:"2-digit",month:"2-digit"}))+'</td><td>'+fsEsc(fmtClock(r.taken_at))+'</td><td class="r'+(r.out_of_range?' bad':'')+'">'+fsEsc(String(r.value_c).replace(".",","))+'</td><td>'+fsEsc(r.action||"")+'</td><td>'+fsEsc(nameOf(r.taken_by))+'</td></tr>').join("")+'</tbody></table></div>'; }).join("")

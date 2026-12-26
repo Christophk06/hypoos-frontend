@@ -29,11 +29,13 @@
 &table=
 &to=
 &week=
+'Space Grotesk', sans-serif
 (Admin)
 (display-mode: standalone)
 (prefers-color-scheme: dark)
 )</span>
 )</td><td class="r">
+-0.02em
 -0.16em
 0 KB
 0 auto

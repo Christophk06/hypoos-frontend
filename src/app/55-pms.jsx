@@ -1,9 +1,9 @@
 // ============================================================ Paket 051: PMS Etappe 1 – Belegungsplan, Reservierungen, Zimmerkategorien
 const PMS_STATUS = {
-  "angefragt":   {label:"Angefragt",   fg:WARN_TEXT, bg:WARN_SOFT,  bar:"#E9CF9F"},
-  "bestätigt":   {label:"Bestätigt",   fg:INK,       bg:BRASS_SOFT, bar:"#D8C3A0"},
+  "angefragt":   {label:"Angefragt",   fg:WARN_TEXT, bg:WARN_SOFT,  bar:"#FED7AA"},
+  "bestätigt":   {label:"Bestätigt",   fg:INK,       bg:BRASS_SOFT, bar:"#BFDBFE"},
   "eingecheckt": {label:"Eingecheckt", fg:GOOD_TEXT, bg:GOOD_SOFT,  bar:"#A9CDB8"},
-  "ausgecheckt": {label:"Ausgecheckt", fg:INK_MUTED, bg:PAPER,      bar:"#DDD8CE"},
+  "ausgecheckt": {label:"Ausgecheckt", fg:INK_MUTED, bg:PAPER,      bar:"#CBD5E1"},
   "storniert":   {label:"Storniert",   fg:BAD,       bg:BAD_SOFT,   bar:"#EDC6C1"},
   "no_show":     {label:"Nicht erschienen", fg:BAD,  bg:BAD_SOFT,   bar:"#EDC6C1"},
 };
@@ -25,7 +25,7 @@ function PmsGate({hotel, api, role, onHotel, children}){
   };
   return (
     <Card style={{maxWidth:640}}>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Reservierungen in Ouverture")}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Reservierungen in Ouverture")}</h2>
       <p style={{fontSize:14,color:INK_MUTED,margin:"0 0 12px"}}>{tf("Für Häuser ohne eigenes PMS: Zimmerkategorien, Reservierungen, Belegungsplan, Zimmerzuteilung sowie Check-in und Check-out – direkt verbunden mit Housekeeping, Meldeschein und Ortstaxe. Rechnungen und Kasse folgen in einer späteren Ausbaustufe.")}</p>
       <p style={{fontSize:13,color:INK_MUTED,margin:"0 0 12px"}}>{tf("Hotels mit Mews oder einem anderen PMS behalten ihr System – die Anbindung unter Schnittstellen bleibt bestehen.")}</p>
       {err && <ErrorText>{err}</ErrorText>}
@@ -75,7 +75,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
     <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(20,24,31,0.45)",zIndex:200,display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"6vh 14px 14px",overflowY:"auto"}}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={isNew ? tf("Neue Reservierung") : tf("Reservierung bearbeiten")} tabIndex={-1} onClick={e=>e.stopPropagation()}
         style={{outline:"none",background:CARD,width:"100%",maxWidth:620,borderRadius:12,boxShadow:"0 20px 60px rgba(0,0,0,0.25)",border:`1px solid ${BORDER}`,padding:"18px 20px"}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 12px"}}>{isNew ? tf("Neue Reservierung") : tf("Reservierung {0}", initial.ref||"")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 12px"}}>{isNew ? tf("Neue Reservierung") : tf("Reservierung {0}", initial.ref||"")}</h2>
         <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(170px, 1fr))",gap:"0 12px"}}>
           <Field label={tf("Name des Gastes")}><input className="input" value={f.guest_name} onChange={e=>set("guest_name",e.target.value)} autoComplete="off" /></Field>
           <Field label={tf("E-Mail")}><input className="input" type="email" value={f.email||""} onChange={e=>set("email",e.target.value)} /></Field>
@@ -180,7 +180,7 @@ function PmsPlanView({hotel, api, role, myDepts, onHotel}){
   return (
     <PmsGate hotel={hotel} api={api} role={role} onHotel={onHotel}>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:10}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Belegungsplan")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Belegungsplan")}</h2>
         <button style={smallBtn} onClick={()=>setFrom(pmsAddDays(from,-days))} aria-label={tf("Zurück")}>‹</button>
         <button style={smallBtn} onClick={()=>setFrom(pmsAddDays(pmsToday(),-1))}>{tf("Heute")}</button>
         <button style={smallBtn} onClick={()=>setFrom(pmsAddDays(from,days))} aria-label={tf("Weiter")}>›</button>
@@ -216,9 +216,9 @@ function PmsPlanView({hotel, api, role, myDepts, onHotel}){
                   <span title={tf(rm.status)} style={{width:8,height:8,borderRadius:99,background:rm.status==="Kontrolliert"||rm.status==="Sauber"?GOOD:rm.status==="Außer Betrieb"?BAD:WARN}} />
                 </div>
                 {dates.map((dt,i)=><div key={dt} role="gridcell" onClick={()=>openNew(rm, dt)} aria-label={lead ? tf("Neue Reservierung Zimmer {0} am {1}", rm.number, pmsDay(dt)) : undefined}
-                  style={{gridColumn:i+2,gridRow:1,borderInlineStart:`1px solid ${BORDER}`,background:dt===today?"rgba(169,131,75,0.08)":undefined,cursor:lead?"pointer":"default"}} />)}
+                  style={{gridColumn:i+2,gridRow:1,borderInlineStart:`1px solid ${BORDER}`,background:dt===today?"rgba(29,78,216,0.06)":undefined,cursor:lead?"pointer":"default"}} />)}
                 {bl.map(b=>{ const s = span(b.date_from, b.date_to); if(!s) return null;
-                  return <div key={b.id} title={b.reason||tf("Gesperrt")} style={{gridColumn:`${s[0]+2} / ${s[1]+2}`,gridRow:1,margin:"5px 2px",borderRadius:5,background:"repeating-linear-gradient(45deg,rgba(128,120,100,0.22),rgba(128,120,100,0.22) 6px,rgba(128,120,100,0.08) 6px,rgba(128,120,100,0.08) 12px)",fontSize:11.5,color:INK_MUTED,padding:"3px 6px",overflow:"hidden",whiteSpace:"nowrap",zIndex:1}}>{b.reason||tf("Gesperrt")}</div>; })}
+                  return <div key={b.id} title={b.reason||tf("Gesperrt")} style={{gridColumn:`${s[0]+2} / ${s[1]+2}`,gridRow:1,margin:"5px 2px",borderRadius:5,background:"repeating-linear-gradient(45deg,rgba(100,116,139,0.22),rgba(100,116,139,0.22) 6px,rgba(100,116,139,0.08) 6px,rgba(100,116,139,0.08) 12px)",fontSize:11.5,color:INK_MUTED,padding:"3px 6px",overflow:"hidden",whiteSpace:"nowrap",zIndex:1}}>{b.reason||tf("Gesperrt")}</div>; })}
                 {mine.map(r=>{ const st = PMS_STATUS[r.status]||PMS_STATUS["bestätigt"];
                   // Balken von der Mitte des Anreisetags bis zur Mitte des Abreisetags (Abreisetag ist für die nächste Anreise frei)
                   const startsBefore = r.arrival < from, endsAfter = r.departure >= pmsAddDays(from,days);
@@ -266,7 +266,7 @@ function PmsReservationsView({hotel, api, role, myDepts, onHotel}){
   return (
     <PmsGate hotel={hotel} api={api} role={role} onHotel={onHotel}>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:10}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Reservierungen")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Reservierungen")}</h2>
         {lead && <button className="btn-primary" onClick={()=>setEdit({arrival:today, departure:pmsAddDays(today,1)})}>{tf("+ Reservierung")}</button>}
       </div>
       <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:10}} role="tablist" aria-label={tf("Ansicht")}>
@@ -319,7 +319,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
   return (
     <PmsGate hotel={hotel} api={api} role={role} onHotel={onHotel}>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap",marginBottom:10}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Zimmerkategorien")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:0,flex:1}}>{tf("Zimmerkategorien")}</h2>
         {lead && !form && <button className="btn-primary" onClick={()=>setForm({name:"", code:"", max_adults:2, max_children:0, base_price:"", description:"", active:true})}>{tf("+ Kategorie")}</button>}
       </div>
       {err && <ErrorText>{err}</ErrorText>}
@@ -477,7 +477,7 @@ function PmsFolioDialog({r, api, hotel, onClose}){
       <div ref={ref} role="dialog" aria-modal="true" aria-label={tf("Gästerechnung")} tabIndex={-1} onClick={e=>e.stopPropagation()}
         style={{outline:"none",background:CARD,width:"100%",maxWidth:760,borderRadius:12,boxShadow:"0 20px 60px rgba(0,0,0,0.25)",border:`1px solid ${BORDER}`,padding:"18px 20px"}}>
         <div style={{display:"flex",alignItems:"center",gap:8}}>
-          <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:0,flex:1}}>{tf("Gästerechnung")} <span style={{fontSize:14,color:INK_MUTED}} data-no-i18n="">{r.ref} · {r.guest_name}</span></h2>
+          <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:0,flex:1}}>{tf("Gästerechnung")} <span style={{fontSize:14,color:INK_MUTED}} data-no-i18n="">{r.ref} · {r.guest_name}</span></h2>
           <button style={linkBtn} onClick={onClose} aria-label={tf("Schließen")}>✕</button>
         </div>
         <div style={{fontSize:12.5,color:INK_MUTED,margin:"4px 0 12px"}}>{tf("Bar- und Kartenzahlungen kassierst du an der Registrierkasse des Hotels und trägst hier nur die Belegnummer ein. Ouverture erstellt die Rechnung, ersetzt aber keine Registrierkasse.")}</div>

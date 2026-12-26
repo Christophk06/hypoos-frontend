@@ -79,7 +79,7 @@ function SideNav({nav, tab, onOpen, accent}){
   // Menüpunkt und Stern sind Geschwister (keine verschachtelten Bedienelemente)
   const item = (n, fav) => { const isFav = favs.includes(n.key); return (
     <div key={(fav?"f-":"")+n.key} className="nav-row" style={{marginBottom:2,display:"flex",alignItems:"center",
-      borderInlineStart:"2px solid "+(tab===n.key?accent:"transparent"),background:tab===n.key?"rgba(201,166,107,0.08)":"transparent"}}>
+      borderInlineStart:"2px solid "+(tab===n.key?accent:"transparent"),background:tab===n.key?"rgba(29,78,216,0.08)":"transparent"}}>
       <div className="nav-item" aria-current={n.key===tab ? "page" : undefined} {...pressable(()=>onOpen(n.key))}
         style={{flex:1,minWidth:0,padding:"8px 4px 8px 12px",cursor:"pointer",fontSize:13.5,color:tab===n.key?"#fff":"rgba(255,255,255,0.72)"}}>{n.label}</div>
       <button type="button" className="nav-star" aria-pressed={isFav} aria-label={tf("{0} zu Favoriten", n.label)} title={isFav?tf("Aus Favoriten entfernen"):tf("Zu Favoriten")}

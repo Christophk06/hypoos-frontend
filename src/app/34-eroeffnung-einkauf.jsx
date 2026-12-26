@@ -51,7 +51,7 @@ function OpSupplierInput({suppliers, value, onChange}){
 // ------------------------------------------------------------ 1. Erstausstattung mit Lieferstatus
 function opEquipmentSheetHtml(hotel, d){
   const s = d.summary;
-  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Erstausstattung – fehlende Mengen"), fmtDate(todayIso()))
+  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Erstausstattung – fehlende Mengen"), fmtDate(todayIso()))
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Zimmer")+'</div><div class="v">'+fsEsc(s.rooms)+'</div></div><div class="f"><div class="l">'+fsT("Soll")+'</div><div class="v">'+fsEsc(s.need)+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Geliefert")+'</div><div class="v">'+fsEsc(s.delivered)+'</div></div><div class="f"><div class="l">'+fsT("Montiert")+'</div><div class="v">'+fsEsc(s.installed)+'</div></div></div>'
     + '<table class="t"><thead><tr><th>'+fsT("Artikel")+'</th><th class="r">'+fsT("Soll")+'</th><th class="r">'+fsT("Geliefert")+'</th><th class="r">'+fsT("Fehlt")+'</th><th class="r">'+fsT("Montiert")+'</th></tr></thead><tbody>'
@@ -184,14 +184,14 @@ function OpRoomEquipment({room, onSave}){
 function opAwardHtml(hotel, r, quotes, budget, decidedBy){
   const q = quotes.find(x=>x.id===r.decided_quote_id) || {};
   const money = moneyOf(hotel);
-  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Vergabevermerk"), r.title)
+  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Vergabevermerk"), r.title)
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Abteilung")+'</div><div class="v">'+fsEsc(translateString(r.department||""))+'</div></div><div class="f"><div class="l">'+fsT("Entschieden am")+'</div><div class="v">'+fsEsc(fmtDate(r.decided_at))+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Vergeben an")+'</div><div class="v">'+fsEsc(q.supplier_name||"–")+'</div></div><div class="f"><div class="l">'+fsT("Betrag")+'</div><div class="v">'+fsEsc(q.amount!=null?(q.currency&&q.currency!==hotel.currency?q.amount+" "+q.currency:money(q.amount)):"–")+'</div></div></div>'
     + '<h2>'+fsT("Eingeholte Angebote")+'</h2><table class="t"><thead><tr><th>'+fsT("Lieferant")+'</th><th class="r">'+fsT("Betrag")+'</th><th class="r">'+fsT("Lieferzeit (Tage)")+'</th><th>'+fsT("Gültig bis")+'</th><th>'+fsT("Notiz")+'</th></tr></thead><tbody>'
     + quotes.map(x=>'<tr'+(x.id===r.decided_quote_id?' class="g"':'')+'><td>'+fsEsc(x.supplier_name||"")+'</td><td class="r">'+fsEsc(x.currency&&x.currency!==hotel.currency?x.amount+" "+x.currency:money(x.amount))+'</td><td class="r">'+fsEsc(x.delivery_days==null?"–":x.delivery_days)+'</td><td>'+fsEsc(x.valid_until?fmtDate(x.valid_until):"–")+'</td><td>'+fsEsc(x.note||"")+'</td></tr>').join("")
     + '</tbody></table><h2>'+fsT("Begründung")+'</h2><p style="white-space:pre-wrap">'+fsEsc(r.decision_reason||"")+'</p>'
     + (budget ? '<p>'+fsT("Budgetposten")+': <b>'+fsEsc(budget.title)+'</b> ('+fsEsc(translateString(budget.department||""))+')</p>' : '')
-    + '<p style="margin-top:28px">'+fsT("Entschieden von")+': '+fsEsc(decidedBy||"")+'</p><p style="margin-top:34px;border-top:1px solid #1C2430;width:60mm;padding-top:4px;font-size:10px">'+fsT("Unterschrift")+'</p>'+fsFoot()+'</div>';
+    + '<p style="margin-top:28px">'+fsT("Entschieden von")+': '+fsEsc(decidedBy||"")+'</p><p style="margin-top:34px;border-top:1px solid #0F172A;width:60mm;padding-top:4px;font-size:10px">'+fsT("Unterschrift")+'</p>'+fsFoot()+'</div>';
 }
 function OpQuotesView({hotel, api, members, me}){
   const [list,setList] = useState(null); const [suppliers,setSuppliers] = useState([]); const [budget,setBudget] = useState([]); const [msg,setMsg] = useState(null);
@@ -278,7 +278,7 @@ function OpQuotesView({hotel, api, members, me}){
             </div>}
           </div>}
         </Card>); })}
-      {decide && <div ref={decideRef} role="dialog" aria-modal="true" aria-labelledby="decide-title" tabIndex={-1} style={{outline:"none",position:"fixed",inset:0,background:"rgba(28,36,48,.45)",display:"flex",alignItems:"center",justifyContent:"center",padding:16,zIndex:50}}>
+      {decide && <div ref={decideRef} role="dialog" aria-modal="true" aria-labelledby="decide-title" tabIndex={-1} style={{outline:"none",position:"fixed",inset:0,background:"rgba(15,23,42,.45)",display:"flex",alignItems:"center",justifyContent:"center",padding:16,zIndex:50}}>
         <Card style={{maxWidth:480,width:"100%"}}>
           <h2 id="decide-title" className="ui-h" style={{fontWeight:700}}>{tf("Entscheidung")}: <span data-no-i18n="">{decide.quote.supplier_name}</span> · {fmtAmt(decide.quote)}</h2>
           {decide.quote.amount > Math.min(...decide.request.quotes.map(q=>Number(q.amount))) && <div style={{fontSize:12.5,color:WARN_TEXT,marginTop:6}}>{tf("Nicht das günstigste Angebot – bitte begründen, warum.")}</div>}

@@ -26,7 +26,7 @@ function PhaseHint({hotel, api, onHotel}){
   const later = () => { try { window.localStorage.setItem("hpoos_phase_hint_"+hotel.id, "1"); } catch(e){} setHidden(true); };
   return (
     <Card style={{marginBottom:18,borderColor:BRASS}}>
-      <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,marginBottom:4}}>{tf("Das Hotel ist eröffnet")}</h2>
+      <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,marginBottom:4}}>{tf("Das Hotel ist eröffnet")}</h2>
       <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:12}}>{tf("Im Betrieb blendet Ouverture die Eröffnungsplanung aus und zeigt auf der Startseite die Kennzahlen des Hauses. Aufgaben, Budget und Berichte bleiben gespeichert und lassen sich jederzeit wieder einblenden.")}</div>
       {error && <ErrorText style={{marginBottom:10}}>{error}</ErrorText>}
       <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>

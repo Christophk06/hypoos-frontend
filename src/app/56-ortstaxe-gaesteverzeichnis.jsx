@@ -99,7 +99,7 @@ function grSheetHtml(e, hotel){
   const row = (l, v) => '<tr><td class="k">'+fsT(l)+'</td><td>'+(v ? fsEsc(v) : '<span style="display:inline-block;width:70%;border-bottom:1px solid #9aa3af">&nbsp;</span>')+'</td></tr>';
   const grp = e.kind==="gruppe", comp = (e.companions||[]).length ? e.companions : [{},{},{}];
   const f = (l, v) => '<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+fsEsc(v||"–")+'</div></div>';
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Gästeverzeichnisblatt"), e.register_no ? translateString("Nr.")+" "+e.register_no : "")
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Gästeverzeichnisblatt"), e.register_no ? translateString("Nr.")+" "+e.register_no : "")
     + '<div class="facts">'+f("Anreise", e.arrival_date && fmtDate(e.arrival_date))+f("Abreise", e.departed_on ? fmtDate(e.departed_on) : e.departure_date && fmtDate(e.departure_date))+f("Zimmer", e.room)+f("Personen", e.register_no ? String(1+(e.companions||[]).length) : "")+'</div>'
     + (e.replaces_no ? '<div class="box">'+fsEsc(tf("Korrektur der Eintragung Nr. {0}", e.replaces_no))+'</div>' : '')
     + '<div class="box"><table class="dp">'+row("Vorname", e.first_name)+row("Familienname", e.last_name)+row("Geburtsdatum", e.birth_date && fmtDate(e.birth_date))+row("Geschlecht", e.gender && translateString(e.gender))

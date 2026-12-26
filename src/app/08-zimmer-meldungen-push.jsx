@@ -88,7 +88,7 @@ function RoomsView({hotel, api, me, members, role, myDepts, onReport, onHotel}){
           <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fill, minmax(84px, 1fr))",gap:7}}>
             {shown.map(r=>{ const st = ROOM_STYLE[r.status] || ROOM_STYLE["Schmutzig"]; const tk = ticketsFor(r.number).length; return (
               <button key={r.id} onClick={()=>setSel(r.id)} style={{background:st.bg,color:st.fg,border:`1px solid ${sel===r.id?INK:st.fg+"40"}`,borderRadius:8,padding:"8px 6px",cursor:"pointer",textAlign:"center",position:"relative",minHeight:70}}>
-                <div style={{fontSize:18,fontWeight:700,fontFamily:"Fraunces, serif"}} data-no-i18n="">{r.number}</div>
+                <div style={{fontSize:18,fontWeight:700,fontFamily:"'Space Grotesk', sans-serif"}} data-no-i18n="">{r.number}</div>
                 <div style={{fontSize:11.5,lineHeight:1.2,marginTop:2}}>{r.status}</div>
                 {r.occupancy!=="Unbelegt" && <div style={{fontSize:11.5,lineHeight:1.2,color:INK,opacity:.7}}>{r.occupancy}</div>}
                 {r.assigned_to && <div data-no-i18n="" style={{position:"absolute",top:4,insetInlineStart:5,fontSize:11.5,fontWeight:700,color:INK,opacity:.65}}>{memberLabel(members, me, r.assigned_to).slice(0,3).toUpperCase()}</div>}
@@ -100,9 +100,9 @@ function RoomsView({hotel, api, me, members, role, myDepts, onReport, onHotel}){
       )}
       {cur && (
         <div className="no-print" style={{position:"fixed",insetInlineStart:0,insetInlineEnd:0,bottom:0,zIndex:60,display:"flex",justifyContent:"center",pointerEvents:"none"}}>
-          <div ref={sheetRef} role="dialog" aria-label={tf("Zimmer {0}", cur.number)} tabIndex={-1} style={{outline:"none",background:"#fff",borderTop:`3px solid ${(ROOM_STYLE[cur.status]||{}).fg||BRASS}`,boxShadow:"0 -12px 40px rgba(28,36,48,.22)",borderRadius:"12px 12px 0 0",padding:"14px 16px 18px",width:"100%",maxWidth:620,maxHeight:"75vh",overflowY:"auto",pointerEvents:"auto"}}>
+          <div ref={sheetRef} role="dialog" aria-label={tf("Zimmer {0}", cur.number)} tabIndex={-1} style={{outline:"none",background:"#fff",borderTop:`3px solid ${(ROOM_STYLE[cur.status]||{}).fg||BRASS}`,boxShadow:"0 -12px 40px rgba(15,23,42,.22)",borderRadius:"12px 12px 0 0",padding:"14px 16px 18px",width:"100%",maxWidth:620,maxHeight:"75vh",overflowY:"auto",pointerEvents:"auto"}}>
             <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
-              <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,flex:1}}>{roomLocation(cur.number)}<span style={{fontSize:13,color:INK_MUTED,fontFamily:"Inter, sans-serif",fontWeight:400}} data-no-i18n="">{cur.room_type ? " · "+cur.room_type : ""}</span></h2>
+              <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,flex:1}}>{roomLocation(cur.number)}<span style={{fontSize:13,color:INK_MUTED,fontFamily:"Inter, sans-serif",fontWeight:400}} data-no-i18n="">{cur.room_type ? " · "+cur.room_type : ""}</span></h2>
               <button style={{...linkBtn,fontSize:20}} onClick={()=>setSel(null)} aria-label={tf("Schließen")}><span aria-hidden="true">✕</span></button>
             </div>
             <div className="field-label">{tf("Status")}</div>

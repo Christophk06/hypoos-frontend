@@ -48,27 +48,27 @@ function drawRosterImage({hotelName, weekLabel, days, groups, logo, color}){
   x.fillStyle = "#FFFFFF"; x.fillRect(0,0,width,height);
   const font = (w, size) => w+" "+size+"px Inter, 'Segoe UI', 'Noto Sans', 'Hiragino Sans', 'Microsoft YaHei', Arial, sans-serif";
   const text = (t, px, py, opts={}) => {
-    x.font = font(opts.weight||"400", opts.size||13); x.fillStyle = opts.color||"#1C2430";
+    x.font = font(opts.weight||"400", opts.size||13); x.fillStyle = opts.color||"#0F172A";
     x.textAlign = opts.align||"left"; x.direction = rtl ? "rtl" : "ltr";
     let s = String(t||""); const max = opts.max;
     if(max){ while(s.length>1 && x.measureText(s).width>max) s = s.slice(0,-1); if(s!==String(t||"")) s = s.slice(0,-1)+"…"; }
     x.fillText(s, px, py);
   };
   // Kopf
-  x.fillStyle = "#1C2430"; x.fillRect(0,0,width,headH-22);
+  x.fillStyle = "#0F172A"; x.fillRect(0,0,width,headH-22);
   drawBrand(x, width, headH-22, logo, color);
   text("Ouverture · " + hotelName, pad, 34, {weight:"600", size:20, color:"#FFFFFF", max: width-pad*2});
-  text(tf("Dienstplan") + " · " + weekLabel, pad, 58, {size:14, color:"#C9A66B"});
+  text(tf("Dienstplan") + " · " + weekLabel, pad, 58, {size:14, color:"#1D4ED8"});
   // Tage
   days.forEach((d,i)=>text(fmtDay(d), pad+colName+i*colDay+6, headH-6, {weight:"600", size:12, color:"#6B7280"}));
   let y = headH;
   for(const g of groups){
-    x.fillStyle = "#F1E8D8"; x.fillRect(pad, y, width-pad*2, deptH);
+    x.fillStyle = "#EEF2FF"; x.fillRect(pad, y, width-pad*2, deptH);
     text(translateString(g.dept), pad+8, y+22, {weight:"700", size:14});
     y += deptH;
     const rows = g.rows.length ? g.rows : [{name:"—", empty:true}];
     rows.forEach((r,ri)=>{
-      if(ri%2===1){ x.fillStyle = "#FAF8F4"; x.fillRect(pad, y, width-pad*2, rowH); }
+      if(ri%2===1){ x.fillStyle = "#F8FAFC"; x.fillRect(pad, y, width-pad*2, rowH); }
       text(r.name, pad+8, y+24, {weight:"500", size:13, max: colName-14});
       days.forEach((d,i)=>{
         const list = r.empty ? [] : g.shiftsFor(r, d);
@@ -80,7 +80,7 @@ function drawRosterImage({hotelName, weekLabel, days, groups, logo, color}){
           text(label, bx+5, by + (list.length>1 ? 11.5 : 19), {weight:"600", size: list.length>1 ? 10 : 11.5, color: st.fg, max: bw-8});
         });
       });
-      x.strokeStyle = "#E4DFD3"; x.beginPath(); x.moveTo(pad, y+rowH); x.lineTo(width-pad, y+rowH); x.stroke();
+      x.strokeStyle = "#E2E8F0"; x.beginPath(); x.moveTo(pad, y+rowH); x.lineTo(width-pad, y+rowH); x.stroke();
       y += rowH;
     });
   }
@@ -183,19 +183,19 @@ function drawDutyImage({hotelName, dayLabel, groups, logo, color}){
   const x = c.getContext("2d"); x.scale(scale, scale);
   const rtl = document.documentElement.dir === "rtl";
   const font = (w, size) => w+" "+size+"px Inter, 'Segoe UI', 'Noto Sans', 'Hiragino Sans', 'Microsoft YaHei', Arial, sans-serif";
-  const text = (t, px, py, o={}) => { x.font = font(o.weight||"400", o.size||13); x.fillStyle = o.color||"#1C2430"; x.direction = rtl ? "rtl" : "ltr";
+  const text = (t, px, py, o={}) => { x.font = font(o.weight||"400", o.size||13); x.fillStyle = o.color||"#0F172A"; x.direction = rtl ? "rtl" : "ltr";
     let s = String(t||""); if(o.max){ while(s.length>1 && x.measureText(s).width>o.max) s = s.slice(0,-1); if(s!==String(t||"")) s = s.slice(0,-1)+"…"; } x.fillText(s, px, py); };
   x.fillStyle = "#FFFFFF"; x.fillRect(0,0,width,height);
-  x.fillStyle = "#1C2430"; x.fillRect(0,0,width,headH-16);
+  x.fillStyle = "#0F172A"; x.fillRect(0,0,width,headH-16);
   drawBrand(x, width, headH-16, logo, color);
   text("Ouverture · " + hotelName, pad, 32, {weight:"600", size:19, color:"#FFFFFF", max: width-pad*2});
-  text(tf("Tageseinteilung") + " · " + dayLabel, pad, 56, {size:14, color:"#C9A66B"});
+  text(tf("Tageseinteilung") + " · " + dayLabel, pad, 56, {size:14, color:"#1D4ED8"});
   let y = headH;
   groups.forEach(g=>{
-    x.fillStyle = "#F1E8D8"; x.fillRect(pad, y, width-pad*2, deptH);
+    x.fillStyle = "#EEF2FF"; x.fillRect(pad, y, width-pad*2, deptH);
     text(translateString(g.dept), pad+8, y+21, {weight:"700", size:14}); y += deptH;
     g.rows.forEach((r,i)=>{
-      if(i%2) { x.fillStyle = "#FAF8F4"; x.fillRect(pad, y, width-pad*2, rowH); }
+      if(i%2) { x.fillStyle = "#F8FAFC"; x.fillRect(pad, y, width-pad*2, rowH); }
       text(r.name, pad+8, y+19, {weight:"600", size:13, max:180});
       text(r.shift, pad+8, y+36, {size:11, color:"#6B7280", max:180});
       text(r.task || "–", pad+200, y+27, {size:13.5, max: width-pad*2-210});
@@ -551,7 +551,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
           <button style={navBtn} onClick={exportXlsx}>Excel</button>
         </div>
         <div style={{padding:"0 16px 6px",display:"flex",gap:12,alignItems:"center",flexWrap:"wrap"}}>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:16,fontWeight:600,flex:"1 1 auto"}}>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:16,fontWeight:600,flex:"1 1 auto"}}>
             <span>Dienstplan</span> · <span data-no-i18n="">{hotel.name}</span>
           </div>
           <div className="no-print" style={{display:"flex",border:`1px solid ${BORDER}`,borderRadius:999,overflow:"hidden"}}>
@@ -604,7 +604,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
               if(!list.length && !canManageDept(d)) return null;
               return (
                 <div key={d} style={{border:`1px solid ${BORDER}`,borderRadius:8,marginBottom:10,overflow:"hidden"}}>
-                  <div style={{background:"#F1E8D8",padding:"7px 12px",fontWeight:700,fontSize:13}}>{d}</div>
+                  <div style={{background:"#EEF2FF",padding:"7px 12px",fontWeight:700,fontSize:13}}>{d}</div>
                   {list.length===0 && <div style={{padding:"10px 12px",fontSize:13,color:INK_MUTED}}>{tf("An diesem Tag ist niemand eingeplant.")}</div>}
                   {list.map(r=>{
                     const sh = shiftsFor(r,dDay).filter(s=>WORK_KINDS.includes(s.kind)); const ex = dutyOf(r,dDay);
@@ -634,7 +634,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
               const dayShifts = shifts.filter(s=>s.shift_date===d && shownDepts.includes(s.department));
               const who = (s) => s.user_id ? ((members.find(m=>m.user_id===s.user_id)||{}).email ? shortName(members.find(m=>m.user_id===s.user_id).email) : tf("Teammitglied")) : s.employee_name;
               return (
-                <div key={d} style={{border:`1px solid ${d===today?BRASS:BORDER}`,borderRadius:8,padding:"10px 12px",marginBottom:10,background:d===today?"#FBF8F2":"#fff"}}>
+                <div key={d} style={{border:`1px solid ${d===today?BRASS:BORDER}`,borderRadius:8,padding:"10px 12px",marginBottom:10,background:d===today?"#F8FAFC":"#fff"}}>
                   <div style={{fontWeight:700,marginBottom:6}} data-no-i18n="">{fmtDay(d,{weekday:"long",day:"2-digit",month:"2-digit"})}{weekHolidays[d] && <span style={{color:BAD,fontWeight:600,fontSize:12.5}}> · ★ {weekHolidays[d]}</span>}<DayInfoCell info={dayInfo} date={d} /></div>
                   {dayShifts.length===0 && <div style={{fontSize:13,color:INK_MUTED}}>{tf("Keine Schichten eingetragen.")}</div>}
                   {shownDepts.filter(dep=>dayShifts.some(s=>s.department===dep)).map(dep=>(
@@ -693,7 +693,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
             </thead>
             {(dept ? groups : groups.filter(g=>g.rows.length)).map(g=>(
               <tbody key={g.dept}>
-                <tr style={{background:"#F1E8D8"}}>
+                <tr style={{background:"#EEF2FF"}}>
                   <th colSpan={9} scope="rowgroup" style={{padding:"7px 12px",fontWeight:700,fontSize:13,textAlign:"start"}}>
                     <span>{g.dept}</span> <span style={{fontWeight:400,color:INK_MUTED}} data-no-i18n="">· {g.rows.length}</span>
                   </th>
@@ -715,7 +715,7 @@ function RosterView({hotel, api, me, members, role, myDepts, orgId}){
                       const q = quick && quick.key===r.key && quick.date===d;
                       return (
                         <td key={d} onDragOver={canManage ? (e=>{ e.preventDefault(); setDragOver(r.key+d); }) : undefined} onDragLeave={()=>setDragOver(null)} onDrop={canManage ? (e=>dropShift(e,r,d)) : undefined}
-                          style={{position:"relative",padding:"6px 4px",verticalAlign:"top",minWidth:96,outline:dragOver===r.key+d?`2px dashed ${BRASS}`:"none",outlineOffset:-2,background:active?BRASS_SOFT:(d===today?"#FBF8F2":"transparent")}}>
+                          style={{position:"relative",padding:"6px 4px",verticalAlign:"top",minWidth:96,outline:dragOver===r.key+d?`2px dashed ${BRASS}`:"none",outlineOffset:-2,background:active?BRASS_SOFT:(d===today?"#F8FAFC":"transparent")}}>
                           {availOf(r,d) && <div title={availOf(r,d).status+(availOf(r,d).note ? " – "+availOf(r,d).note : "")}
                             style={{fontSize:11.5,color:AVAIL_STYLE[availOf(r,d).status],marginBottom:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>● <span>{availOf(r,d).status}</span></div>}
                           {list.map(s=><ShiftChip key={s.id} s={s} onClick={canManage ? ()=>openEdit(r,s) : null}

@@ -5,7 +5,7 @@
 const gzMain = {minHeight:44};
 const gzBtn = {...smallBtn, minHeight:44};
 const gzMsg = (msg) => msg ? <div role={msg.ok?"status":"alert"} style={{color:msg.ok?GOOD_TEXT:BAD,fontSize:13,margin:"8px 0"}}>{msg.text}</div> : null;
-const gzH = (text) => <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 6px"}}>{text}</h2>;
+const gzH = (text) => <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 6px"}}>{text}</h2>;
 const gzMoney = (hotel, v) => v==null || v==="" ? "–" : Number(v).toLocaleString(UI_LOCALE,{style:"currency",currency:(hotel&&hotel.currency)||"EUR"});
 const gzIsReception = () => canManageDept("Rezeption & Empfang") || (ACCESS.role!=="viewer" && (ACCESS.depts||[]).includes("Rezeption & Empfang"));
 const gzIsFb = () => canManageDept("Food & Beverage") || (ACCESS.role!=="viewer" && (ACCESS.depts||[]).includes("Food & Beverage"));
@@ -116,7 +116,7 @@ function ArrivalAllergyEditor({guest, api}){
 function gzProtocolHtml(hotel, d){
   // Bestätigung mit Momentaufnahme: weicht der damals bestätigte Stand vom heutigen ab, steht er dabei
   const yes = (a, r) => a.at ? fsEsc((a.by||"").split("@")[0]+" · "+fmtDateTime(a.at)) + (a.allergens && a.allergens.join(",")!==r.allergens.join(",") ? '<br><small>'+fsT("bestätigt für")+': '+fsEsc(a.allergens.join(", ")||"–")+'</small>' : '') : '<span class="bad">'+fsT("fehlt")+'</span>';
-  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Allergie-Protokoll Küche und Service"), fmtDate(d.from)+" – "+fmtDate(d.to))
+  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Allergie-Protokoll Küche und Service"), fmtDate(d.from)+" – "+fmtDate(d.to))
     + '<table class="t"><thead><tr><th>'+fsT("Tag")+'</th><th>'+fsT("Mahlzeit")+'</th><th>'+fsT("Gast")+'</th><th>'+fsT("Zimmer")+'</th><th>'+fsT("Allergene")+'</th><th>'+fsT("Küche")+'</th><th>'+fsT("Service")+'</th></tr></thead><tbody>'
     + (d.rows.length ? d.rows.map(r=>'<tr><td>'+fsEsc(fmtDate(r.date))+'</td><td>'+fsT(r.meal)+'</td><td>'+fsEsc(r.guest_name)+'</td><td>'+fsEsc(r.room)+'</td><td>'+fsEsc(r.allergens.map(k=>k+" "+gzAllergenName(k)).join(", "))+(r.note?'<br><i>'+fsEsc(r.note)+'</i>':'')+'</td><td>'+yes(r.acks[0], r)+'</td><td>'+yes(r.acks[1], r)+'</td></tr>').join("")
       : '<tr><td colspan="7">'+fsT("Keine Gäste mit Allergien in diesem Zeitraum.")+'</td></tr>')

@@ -7,7 +7,7 @@ const vcPublicUrl = (q) => { try { return new URL("gutschein.html?"+q, location.
 const vcMoney = (v, cur) => v==null ? "–" : Number(v).toLocaleString(UI_LOCALE,{style:"currency",currency:cur||"EUR"});
 
 function vcSheetHtml(hotel, v, text){
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'
     + fsHead(hotel, v.title || translateString("Gutschein"), hotel.city||"")
     + '<div style="border:2px solid var(--fs-accent);border-radius:8px;padding:18mm 12mm;text-align:center;margin:8mm 0">'
     + '<div style="font-size:12px;color:#6B7280;letter-spacing:.08em;text-transform:uppercase">'+fsT("Gutschein im Wert von")+'</div>'

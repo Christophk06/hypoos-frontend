@@ -1,5 +1,5 @@
 // Logo: ein Torbogen – die "Öffnung" (Ouverture)
-function Logo({size=24, color="#C9A66B"}){
+function Logo({size=24, color="#1D4ED8"}){
   return (
     <svg width={size} height={size} viewBox="0 0 32 32" aria-hidden="true" style={{flexShrink:0}}>
       <path d="M9 26V15a7 7 0 0 1 14 0v11M13 26v-9a3 3 0 0 1 6 0v9M5 26h22" fill="none" stroke={color} strokeWidth="1.6" />
@@ -21,7 +21,7 @@ function SetupView({onSave}){
   return (
     <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
       <Card style={{maxWidth:440,width:"100%"}}>
-        <div style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,marginBottom:16}}>Ouverture — Verbindung einrichten</div>
+        <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,marginBottom:16}}>Ouverture — Verbindung einrichten</div>
         <Field label="Backend-URL">
           <input className="input" value={form.backendUrl} onChange={e=>setForm({...form,backendUrl:e.target.value})} />
         </Field>
@@ -97,7 +97,7 @@ function LoginView({config,onLogin,onReset}){
     return (
       <main style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
         <Card style={{maxWidth:380,width:"100%"}}>
-          <h1 style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 8px"}}>Passwort vergessen</h1>
+          <h1 style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 8px"}}>Passwort vergessen</h1>
           <div style={{fontSize:13,color:INK_MUTED,marginBottom:16}}>Gib deine E-Mail-Adresse ein — wir schicken dir einen Link zum Zurücksetzen.</div>
           <form onSubmit={onFormSubmit} noValidate>
             <Field label="E-Mail"><input type="email" autoComplete="username" className="input" value={email} onChange={e=>setEmail(e.target.value)} aria-invalid={error?true:undefined} aria-describedby={descr} /></Field>
@@ -115,19 +115,19 @@ function LoginView({config,onLogin,onReset}){
 
   return (
     <div style={{minHeight:"100vh",display:"flex",background:PAPER}}>
-      <div className="login-side" style={{flex:"0 0 42%",background:INK,color:"#F6F4EF",padding:"48px 44px",flexDirection:"column",justifyContent:"space-between",position:"relative",overflow:"hidden"}}>
+      <div className="login-side" style={{flex:"0 0 42%",background:INK,color:"#F4F6F9",padding:"48px 44px",flexDirection:"column",justifyContent:"space-between",position:"relative",overflow:"hidden"}}>
         <svg viewBox="0 0 400 600" preserveAspectRatio="xMidYMax slice" aria-hidden="true" style={{position:"absolute",inset:0,width:"100%",height:"100%",opacity:0.5}}>
-          <g fill="none" stroke="#C9A66B" strokeOpacity="0.22">
+          <g fill="none" stroke="#93C5FD" strokeOpacity="0.22">
             <path d="M40 600V300a90 90 0 0 1 180 0v300M75 600V320a55 55 0 0 1 110 0v280" />
             <path d="M250 600V300a90 90 0 0 1 180 0v300M285 600V320a55 55 0 0 1 110 0v280" />
           </g>
         </svg>
-        <div style={{display:"flex",alignItems:"center",gap:10,fontFamily:"Fraunces, serif",fontSize:22,position:"relative"}}><Logo size={28} />Ouverture</div>
+        <div style={{display:"flex",alignItems:"center",gap:10,fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:700,letterSpacing:"-0.02em",position:"relative"}}><Logo size={28} color="#93C5FD" /><span>ouverture<span style={{color:"#93C5FD"}}>.</span></span></div>
         <div style={{position:"relative"}}>
-          <div style={{fontSize:11.5,letterSpacing:"0.18em",color:"#C9A66B",marginBottom:14}}>PRE-OPENING-SOFTWARE FÜR HOTELS</div>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:30,lineHeight:1.2,maxWidth:340}}>Bis zum ersten Gast – <span style={{fontStyle:"italic",color:"#C9A66B"}}>alles im Blick.</span></div>
+          <div style={{fontSize:11.5,letterSpacing:"0.18em",color:"#93C5FD",marginBottom:14}}>PRE-OPENING-SOFTWARE FÜR HOTELS</div>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:30,lineHeight:1.2,maxWidth:340}}>Bis zum ersten Gast – <span style={{color:"#93C5FD"}}>alles im Blick.</span></div>
         </div>
-        <div style={{fontSize:12,color:"rgba(246,244,239,0.5)",position:"relative"}}>Aufgaben · Meilensteine · Risiken · KI-Lagebericht</div>
+        <div style={{fontSize:12,color:"rgba(244,246,249,0.7)",position:"relative"}}>Aufgaben · Meilensteine · Risiken · KI-Lagebericht</div>
       </div>
       <main style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",padding:20,position:"relative"}}>
       <div style={{position:"absolute",top:16,right:16}}><LanguageSwitcher /></div>
@@ -140,7 +140,7 @@ function LoginView({config,onLogin,onReset}){
             style={{flex:1,padding:"8px 0",borderRadius:6,border:"none",cursor:"pointer",fontSize:13.5,fontWeight:600,
               background:mode==="register"?INK:"transparent",color:mode==="register"?"#fff":INK_MUTED}}>Registrieren</button>
         </div>
-        <h1 style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 18px"}}>
+        <h1 style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 18px"}}>
           {mode==="login" ? "Anmelden" : "Neues Konto erstellen"}
         </h1>
         <form onSubmit={onFormSubmit} noValidate>
@@ -177,7 +177,7 @@ function ResetPasswordView({config, accessToken, onDone}){
   return (
     <main style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
       <Card style={{maxWidth:380,width:"100%"}}>
-        <h1 style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 8px"}}>Neues Passwort festlegen</h1>
+        <h1 style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 8px"}}>Neues Passwort festlegen</h1>
         <form onSubmit={e=>{e.preventDefault(); submit();}} noValidate>
           <Field label="Neues Passwort"><input type="password" autoComplete="new-password" className="input" value={password} onChange={e=>setPassword(e.target.value)} aria-invalid={error?true:undefined} aria-describedby={error?"reset-error":undefined} /></Field>
           <Field label="Neues Passwort wiederholen"><input type="password" autoComplete="new-password" className="input" value={password2} onChange={e=>setPassword2(e.target.value)} aria-invalid={error?true:undefined} aria-describedby={error?"reset-error":undefined} /></Field>
@@ -243,7 +243,7 @@ function HotelSetupView({hotels, orgId, api, onCreated, onSelect, orgs, onSwitch
         <OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={onSwitchOrg} />
         {!showForm && hotels.length>0 && (
           <React.Fragment>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,marginBottom:14}}>Hotel auswählen</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,marginBottom:14}}>Hotel auswählen</div>
             {hotels.map(h=>(
               <div key={h.id} {...pressable(()=>onSelect(h))} style={{padding:"10px 12px",border:`1px solid ${BORDER}`,borderRadius:8,marginBottom:8,cursor:"pointer"}}>
                 <div style={{fontWeight:600,display:"flex",alignItems:"center",gap:8}}>{h.name}{h.is_demo && <Pill color={BRASS} bg={BRASS_SOFT}>Beispiel</Pill>}</div>
@@ -261,7 +261,7 @@ function HotelSetupView({hotels, orgId, api, onCreated, onSelect, orgs, onSwitch
         )}
         {showForm && (
           <React.Fragment>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,marginBottom:14}}>Neues Hotel</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,marginBottom:14}}>Neues Hotel</div>
             <Field label="Name"><input className="input" value={form.name} onChange={e=>setForm({...form,name:e.target.value})} /></Field>
             <Field label="Stadt"><input className="input" value={form.city} onChange={e=>setForm({...form,city:e.target.value})} /></Field>
             <Field label="Land"><input className="input" value={form.country} onChange={e=>setForm({...form,country:e.target.value})} /></Field>

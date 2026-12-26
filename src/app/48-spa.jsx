@@ -6,7 +6,7 @@ const SP_STATUS = {"angefragt":[WARN_TEXT,WARN_SOFT,"Angefragt"], "bestätigt":[
 const SP_PAY = [["vor_ort","Vor Ort"],["zimmer","Zimmerrechnung"],["online","Online bezahlt"],["gutschein","Gutschein"],["inklusive","Inklusive (Paket)"]];
 const SP_HEALTH = [["pregnant","Schwangerschaft"],["heart","Herz-Kreislauf-Erkrankung"],["blood_pressure","Hoher oder niedriger Blutdruck"],["allergies","Allergien (z. B. Öle, Nüsse)"],["injuries","Verletzungen oder Operationen"],["skin","Hautprobleme"],["medication","Regelmäßige Medikamente"]];
 const SP_DAYS = [["1","Montag"],["2","Dienstag"],["3","Mittwoch"],["4","Donnerstag"],["5","Freitag"],["6","Samstag"],["7","Sonntag"]];
-const SP_COLORS = ["#A9834B","#6B8F71","#5B7DB1","#9B6B9E","#C0714F","#4F8A8B","#8A7F5B"];
+const SP_COLORS = ["#1D4ED8","#6B8F71","#5B7DB1","#9B6B9E","#C0714F","#4F8A8B","#8A7F5B"];
 const spMin = (t) => { const m = String(t||"").match(/^(\d{1,2}):(\d{2})/); return m ? +m[1]*60 + +m[2] : null; };
 const spHm = (n) => String(Math.floor(n/60)).padStart(2,"0")+":"+String(n%60).padStart(2,"0");
 const spPublicUrl = (q) => { try { return new URL("buchen.html?"+q, location.href).href; } catch(e){ return "buchen.html?"+q; } };
@@ -56,7 +56,7 @@ function SpaView({hotel, api, me, members}){
   const active = (list||[]).filter(b=>["angefragt","bestätigt","angekommen"].includes(b.status));
   const printDay = () => {
     const rows = (list||[]).filter(b=>b.status!=="storniert").map(b=>'<tr><td>'+fsEsc(b.time+"–"+b.end)+'</td><td>'+fsEsc(svc(b.service_id).name||"")+'</td><td>'+fsEsc(b.guest_name)+(b.room_no?' · '+fsEsc(tf("Zimmer {0}", b.room_no)):'')+'</td><td>'+fsEsc((b.resource_ids||[]).map(id=>res(id).name).filter(Boolean).join(", "))+'</td><td>'+fsEsc(b.wishes||"")+(b.health_flag?' ⚠':'')+'</td><td>'+fsT((SP_STATUS[b.status]||[])[2]||"")+'</td></tr>').join("");
-    const html = '<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE+fsHead(hotel, translateString("Spa & Freizeit – Tagesplan"), fmtDate(day))
+    const html = '<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE+fsHead(hotel, translateString("Spa & Freizeit – Tagesplan"), fmtDate(day))
       +'<table class="t"><thead><tr><th>'+fsT("Zeit")+'</th><th>'+fsT("Leistung")+'</th><th>'+fsT("Gast")+'</th><th>'+fsT("Ressourcen")+'</th><th>'+fsT("Hinweise")+'</th><th>'+fsT("Status")+'</th></tr></thead><tbody>'+rows+'</tbody></table>'+fsFoot()+'</div>';
     sheetPdf(html, safeFile(translateString("Spa Tagesplan")+" "+day)+".pdf", true, "landscape").catch(opErr(setMsg));
   };

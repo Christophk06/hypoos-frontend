@@ -22,7 +22,7 @@ function ChannelManagerCard({hotel, api, cats}){
   return (
     <Card style={{marginTop:14}}>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
-        <h3 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:17,fontWeight:600,margin:0,flex:1}}>{tf("Channel-Manager (Booking.com, Expedia & Co.)")}</h3>
+        <h3 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:17,fontWeight:600,margin:0,flex:1}}>{tf("Channel-Manager (Booking.com, Expedia & Co.)")}</h3>
         {c && <Pill color={c.enabled?GOOD_TEXT:INK_MUTED} bg={c.enabled?GOOD_SOFT:PAPER}>{c.enabled ? tf("aktiv") : tf("aus")}</Pill>}
       </div>
       <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 10px"}}>{tf("Über Channex: Verfügbarkeit und Preise gehen automatisch an alle verbundenen Portale, Buchungen kommen sofort als Reservierung herein. Die Portale selbst verbindest du in deinem Channex-Konto.")}</div>

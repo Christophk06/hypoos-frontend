@@ -10,7 +10,7 @@ const bgmNum = (n, d) => n==null ? "–" : Number(n).toLocaleString(UI_LOCALE,{m
 const bgmPctColor = (p) => p==null ? INK_MUTED : p>=10 ? BAD : p>=5 ? WARN_TEXT : p<0 ? GOOD_TEXT : INK;
 const bgmApiBase = () => ((typeof LAST_API!=="undefined" && LAST_API && LAST_API.url) || DEFAULT_CONFIG.backendUrl).replace(/\/$/,"");
 function BgmHead({title, intro}){
-  return <div style={{marginBottom:12}}><h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,marginBottom:4}}>{title}</h2>{intro && <div style={{fontSize:13.5,color:INK_MUTED}}>{intro}</div>}</div>;
+  return <div style={{marginBottom:12}}><h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,marginBottom:4}}>{title}</h2>{intro && <div style={{fontSize:13.5,color:INK_MUTED}}>{intro}</div>}</div>;
 }
 function BgmTabs({tabs, value, onChange}){
   return <div role="tablist" style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:14}}>
@@ -113,7 +113,7 @@ function BgPriceWatchView({hotel, api}){
 // ------------------------------------------------------------ 2. Mahnwesen
 const BGM_LEVELS = ["Zahlungserinnerung","1. Mahnung","2. Mahnung","Letzte Mahnung"];
 function bgmReminderSheetHtml(hotel, inv, rem){
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, rem.subject, fmtDate(todayIso()))
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, rem.subject, fmtDate(todayIso()))
     + '<div style="font-size:11.5px;margin:10px 0 16px;white-space:pre-line">'+fsEsc(inv.recipient)+'</div>'
     + '<div style="font-size:12px;line-height:1.55;white-space:pre-line">'+fsEsc(rem.text)+'</div>'+fsFoot()+'</div>';
 }
@@ -356,7 +356,7 @@ function BgPeakView({hotel, api}){
           <div style={{overflowX:"auto"}}><table style={{borderCollapse:"separate",borderSpacing:2,fontSize:11}} aria-label={tf("Höchste Last je Stunde in kW")}>
             <thead><tr><th style={{padding:2}}><span className="sr-only">{tf("Tag")}</span></th>{Array.from({length:24},(_,h)=><th key={h} style={{padding:2,color:INK_MUTED,fontWeight:400,minWidth:22}}>{h}</th>)}</tr></thead>
             <tbody>{days.map((day,di)=><tr key={di}><th style={{padding:"2px 6px",textAlign:"start",whiteSpace:"nowrap",fontWeight:600}}>{bgmDay(day.toISOString())}</th>
-              {Array.from({length:24},(_,h)=>{ const kw = d.hours[di*24+h]||0; return <td key={h} title={kw+" kW"} style={{background:cellColor(kw),border:`1px solid ${BORDER}`,height:24,minWidth:22,textAlign:"center",color:kw/maxH>0.6?"#fff":INK}}>{kw>0 ? Math.round(kw) : ""}</td>; })}</tr>)}</tbody>
+              {Array.from({length:24},(_,h)=>{ const kw = d.hours[di*24+h]||0; return <td key={h} title={kw+" kW"} style={{background:cellColor(kw),border:`1px solid ${BORDER}`,height:24,minWidth:22,textAlign:"center",color:kw/maxH>0.85?"#fff":INK}}>{kw>0 ? Math.round(kw) : ""}</td>; })}</tr>)}</tbody>
           </table></div>
           <div style={{fontSize:12,color:INK_MUTED,marginTop:6}}>{tf("Zahlen: höchste Viertelstunde der Stunde in kW (Zeiten in deiner Zeitzone).")}</div>
         </Card>

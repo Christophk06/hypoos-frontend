@@ -153,7 +153,7 @@ function TodayStrip({hotel, api, me, todayShift, counts, onOpen}){
   return (
     <Card style={{marginBottom:14,background:INK,color:"#fff",borderColor:INK}}>
       <div style={{display:"flex",gap:10,alignItems:"baseline",flexWrap:"wrap"}}>
-        <div style={{fontFamily:"Fraunces, serif",fontSize:20,flex:1}}>{hello}{name ? <span data-no-i18n="">, {name}</span> : ""}</div>
+        <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,flex:1}}>{hello}{name ? <span data-no-i18n="">, {name}</span> : ""}</div>
         {w && <div style={{fontSize:13,opacity:.85}} title={tf(WEATHER_LABEL[w.group]||"")}><Icon n={WEATHER_ICON[w.group]} /> {w.tmin}–{w.tmax}°</div>}
       </div>
       <div style={{fontSize:13.5,opacity:.85,margin:"2px 0 10px"}}>
@@ -205,11 +205,11 @@ function LocaleDialog({onClose, withDefault, api, me, onCurrency}){
   const tile = (active) => ({border:`1px solid ${active?INK:BORDER}`,background:active?INK:"#fff",color:active?"#fff":INK,borderRadius:8,padding:"10px 12px",
     cursor:"pointer",textAlign:"start",fontSize:14,display:"flex",alignItems:"center",justifyContent:"space-between",gap:8});
   return (
-    <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(28,36,48,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
+    <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(15,23,42,0.45)",zIndex:50,display:"flex",alignItems:"center",justifyContent:"center",padding:16}}>
       <div ref={dialogRef} onClick={e=>e.stopPropagation()} role="dialog" aria-modal="true" aria-label={tf("Sprache und Währung")} tabIndex={-1}
         style={{outline:"none",background:"#fff",color:INK,borderRadius:10,width:"100%",maxWidth:520,maxHeight:"90vh",overflowY:"auto",padding:22,boxShadow:"0 20px 50px rgba(0,0,0,0.25)"}}>
         <div style={{display:"flex",alignItems:"center",marginBottom:14}}>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,flex:1}}>{tf("Sprache und Währung")}</div>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,flex:1}}>{tf("Sprache und Währung")}</div>
           <button onClick={onClose} aria-label={tf("Schließen")} style={{background:"none",border:"none",fontSize:20,cursor:"pointer",color:INK_MUTED}}>✕</button>
         </div>
         <div className="field-label">{tf("Sprache")}</div>

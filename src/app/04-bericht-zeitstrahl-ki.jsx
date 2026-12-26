@@ -37,7 +37,7 @@ function ReportView({hotel, orgName, me, readiness, tasks, milestones, risks, bu
   const Kpi = ({label, value, sub, color}) => (
     <div style={{flex:1,border:`1px solid ${BORDER}`,borderRadius:8,padding:"8px 10px"}}>
       <div style={{fontSize:11.5,color:INK_MUTED,fontWeight:600}}>{label}</div>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,color:color||INK}}>{value}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,color:color||INK}}>{value}</div>
       {sub && <div style={{fontSize:11.5,color:INK_MUTED}}>{sub}</div>}
     </div>
   );
@@ -56,7 +56,7 @@ function ReportView({hotel, orgName, me, readiness, tasks, milestones, risks, bu
           <div>
             {hotel.logo_data && <img src={hotel.logo_data} alt="" style={{height:44,maxWidth:160,objectFit:"contain",marginBottom:6,display:"block"}} />}
             <div style={{fontSize:11,color:hotel.brand_color||INK_MUTED,fontWeight:600,letterSpacing:0.5}}>STATUSBERICHT PRE-OPENING</div>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:24,fontWeight:600}}>{hotel.name}</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:24,fontWeight:600}}>{hotel.name}</div>
             <div style={{color:INK_MUTED}}>{[hotel.city, hotel.country].filter(Boolean).join(", ")}{hotel.rooms ? " · "+tf("{0} Zimmer", hotel.rooms) : ""}{orgName ? " · "+orgName : ""}</div>
           </div>
           <div style={{textAlign:"right",fontSize:11.5,color:INK_MUTED}}>
@@ -70,7 +70,7 @@ function ReportView({hotel, orgName, me, readiness, tasks, milestones, risks, bu
         <div className="avoid-break" style={{display:"flex",gap:16,marginTop:16,alignItems:"stretch"}}>
           <div style={{border:`1px solid ${BORDER}`,borderRadius:8,padding:"10px 16px",textAlign:"center",minWidth:120}}>
             <div style={{fontSize:11.5,color:INK_MUTED,fontWeight:600}}>IM ZEITPLAN</div>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:40,fontWeight:600,color:scoreColor(r.overall),lineHeight:1.1}}>{r.overall}%</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:40,fontWeight:600,color:scoreColor(r.overall),lineHeight:1.1}}>{r.overall}%</div>
             {r.progressPct!=null && <div style={{fontSize:11.5,color:INK_MUTED,marginTop:2}}>{tf("{0} % aller Aufgaben erledigt", r.progressPct)}</div>}
           </div>
           <div style={{flex:1}}>
@@ -342,7 +342,7 @@ function TimelineView({hotel, tasks, milestones}){
   const Kpi = ({label, value, color}) => (
     <Card style={{padding:"12px 14px"}}>
       <div style={{fontSize:11.5,color:INK_MUTED,fontWeight:600}}>{label}</div>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:22,fontWeight:600,color:color||INK}}>{value}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:600,color:color||INK}}>{value}</div>
     </Card>
   );
   const seg = (k, label) => <button key={k} onClick={()=>pickRange(k)} style={{border:`1px solid ${range===k?INK:BORDER}`,background:range===k?INK:"#fff",color:range===k?"#fff":INK,borderRadius:999,padding:"5px 12px",fontSize:12.5,cursor:"pointer"}}>{label}</button>;

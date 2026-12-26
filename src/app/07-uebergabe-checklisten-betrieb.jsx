@@ -362,7 +362,7 @@ function TeamTime({hotel, api, me, members, role, myDepts, onHotel}){
   return (
     <div>
       <div className="no-print" style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",margin:"18px 0 12px"}}>
-        <div style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,flex:1,minWidth:200}}>{tf("Team und Monatsauswertung")}</div>
+        <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,flex:1,minWidth:200}}>{tf("Team und Monatsauswertung")}</div>
         <select className="input" aria-label={tf("Abteilung")} style={{width:"auto"}} value={dept} onChange={e=>setDept(e.target.value)}>
           {depts.length>1 && <option value="">{tf("Alle meine Abteilungen")}</option>}
           {depts.map(d=><option key={d} value={d}>{d}</option>)}
@@ -419,11 +419,11 @@ function TeamTime({hotel, api, me, members, role, myDepts, onHotel}){
                     <td style={{...td,fontWeight:700,color:r.diff==null?INK_MUTED:r.diff>0.01?WARN_TEXT:r.diff<-0.01?BAD:GOOD}}>{r.diff==null?"–":(r.diff>0?"+":"")+fmtHours(r.diff)}</td>
                     <td style={td}>{r.night?H(r.night):"–"}</td><td style={td}>{r.sunday?H(r.sunday):"–"}</td><td style={td}>{r.holiday?H(r.holiday):"–"}</td><td style={td}>{r.vacation||"–"}</td><td style={td}>{r.sick||"–"}</td>
                   </tr>
-                  {openKey===r.key && <tr style={{background:"#FBFAF7"}}><td colSpan={10} style={{padding:"7px 12px"}}>
+                  {openKey===r.key && <tr style={{background:"#F8FAFC"}}><td colSpan={10} style={{padding:"7px 12px"}}>
                     <button style={smallBtn} onClick={async()=>{ try { await sheetPdf(timesheetHtml({hotel, name:r.name, month, entries:entries.filter(e=>e.user_id===r.user_id), row:r}), (tf("Arbeitszeit-Nachweis")+" "+r.name+" "+month).replace(/[\\/:*?"<>|]+/g,"")+".pdf"); } catch(e){ setMsg({ok:false,text:tf("PDF konnte nicht erstellt werden: {0}", e.message)}); } }}><Icon n="filetext" /> {tf("Arbeitszeit-Nachweis (PDF)")}</button>
                   </td></tr>}
                   {openKey===r.key && entries.filter(e=>e.user_id===r.user_id).map(e=>(
-                    <tr key={e.id} style={{background:"#FBFAF7",borderTop:`1px dashed ${BORDER}`}}>
+                    <tr key={e.id} style={{background:"#F8FAFC",borderTop:`1px dashed ${BORDER}`}}>
                       <td colSpan={10} style={{padding:"7px 12px",fontSize:13}}>
                         {edit && edit.id===e.id ? (
                           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>

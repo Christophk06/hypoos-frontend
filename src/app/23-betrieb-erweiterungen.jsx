@@ -144,7 +144,7 @@ function PatrolScanDialog({api, token, onClose}){
   const send = async () => { setBusy(true); setError(""); try { await api("/api/patrol/"+encodeURIComponent(token)+"/scan","POST",{...f, scanned_at:new Date().toISOString()}); setDone(true); } catch(e){ setError(e.message); } setBusy(false); };
   return (
     <Overlay onClose={onClose} width={460} label={tf("Kontrollgang bestätigen")}>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,marginBottom:6}}>{tf("Kontrollgang bestätigen")}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,marginBottom:6}}>{tf("Kontrollgang bestätigen")}</div>
       {error && <ErrorText style={{fontSize:13.5,marginBottom:10}}>{error}</ErrorText>}
       {point && !done && <div>
         <div style={{fontSize:15,marginBottom:12}}><b data-no-i18n="">{point.name}</b><div style={{fontSize:12.5,color:INK_MUTED}}>{tf(PATROL_KIND_LABEL[point.kind]||point.kind)}{point.hotels ? " · " : ""}<span data-no-i18n="">{point.hotels ? point.hotels.name : ""}</span></div></div>
@@ -216,7 +216,7 @@ function InstructionsView({hotel, api}){
         </div>
         {form.steps.map((st,i)=>(
           <div key={i} style={{display:"flex",gap:10,alignItems:"flex-start",marginBottom:10}}>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:20,color:BRASS_TEXT,minWidth:24}} data-no-i18n="">{i+1}</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,color:BRASS_TEXT,minWidth:24}} data-no-i18n="">{i+1}</div>
             <div style={{flex:1}}>
               <textarea className="input" rows={2} value={st.text} onChange={e=>setStep(i,"text",e.target.value)} aria-label={tf("Schritt {0}", i+1)} />
               <div style={{display:"flex",gap:10,alignItems:"center",marginTop:6,flexWrap:"wrap"}}>
@@ -244,7 +244,7 @@ function InstructionsView({hotel, api}){
           {open===w.id && <div style={{marginTop:12}} data-steps={w.id}>
             {canSpeak() && <div style={{marginBottom:8}}><SpeakButton target={w.id} /></div>}
             {(w.steps||[]).map((st,i)=><div key={i} style={{display:"flex",gap:12,padding:"10px 0",borderTop:`1px solid ${BORDER}`}}>
-              <div style={{fontFamily:"Fraunces, serif",fontSize:22,color:BRASS_TEXT,minWidth:26}} data-no-i18n="">{i+1}</div>
+              <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,color:BRASS_TEXT,minWidth:26}} data-no-i18n="">{i+1}</div>
               <div style={{flex:1}}><div className="speak-step" style={{fontSize:14.5,whiteSpace:"pre-wrap"}}>{st.text}</div>{st.photo_data && <img src={st.photo_data} alt="" style={{maxWidth:"100%",maxHeight:320,borderRadius:8,marginTop:8}} />}</div>
             </div>)}
             {canManageDept(w.department) && <div style={{display:"flex",gap:8,marginTop:8}}>

@@ -7,7 +7,7 @@ const hoNew = (kind) => ({kind, day:todayIso(), items:HO_ITEMS.map(l=>({label:tr
 function hoSheetHtml(hotel, h, unitName, personName){
   const rows = (h.items||[]).map(x=>'<tr><td>'+fsEsc(x.label)+'</td><td>'+(x.ok===true?fsT("in Ordnung"):x.ok===false?'<span class="bad">'+fsT("Mangel")+'</span>':"–")+'</td><td>'+fsEsc(x.note||"")+'</td></tr>').join("");
   const meters = Object.entries(h.meters||{}).map(([k,v])=>'<div class="f"><div class="l">'+fsEsc(k)+'</div><div class="v">'+fsEsc(v)+'</div></div>').join("");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, translateString(h.kind==="einzug"?"Übergabe-Protokoll Einzug":"Übergabe-Protokoll Auszug"), unitName)
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Bewohner/in")+'</div><div class="v">'+fsEsc(personName)+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Datum")+'</div><div class="v">'+fsEsc(fmtDate(h.day))+'</div></div>'

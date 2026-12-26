@@ -77,7 +77,7 @@ function AllergenPicker({value, onChange}){
 }
 function allergenMatrixHtml(hotel, menu){
   const rows = (menu||[]).filter(m=>m.name);
-  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Allergene"), translateString("Speisekarte"))
+  return FS_TABLE+'<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Allergene"), translateString("Speisekarte"))
     + '<table class="t"><thead><tr><th>'+fsT("Gericht")+'</th>'+ALLERGENS.map(([c])=>'<th class="r">'+c+'</th>').join("")+'</tr></thead><tbody>'
     + rows.map(m=>'<tr><td>'+fsEsc(m.name)+'</td>'+ALLERGENS.map(([c])=>'<td class="r">'+((m.allergens||[]).includes(c)?"●":"")+'</td>').join("")+'</tr>').join("")
     + '</tbody></table><div style="font-size:10px;color:#6B7280;margin-top:8px">'+ALLERGENS.map(([c,l])=>c+" = "+fsEsc(translateString(l))).join(" · ")+'</div>'+fsFoot()+'</div>';

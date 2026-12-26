@@ -7,7 +7,7 @@ function GfModal({title, onClose, children, width=640}){
     <div className="no-print" onClick={onClose} style={{position:"fixed",inset:0,background:"rgba(20,24,31,0.45)",zIndex:200,display:"flex",justifyContent:"center",alignItems:"flex-start",padding:"6vh 14px 14px",overflowY:"auto"}}>
       <div ref={ref} role="dialog" aria-modal="true" aria-label={title} tabIndex={-1} onClick={e=>e.stopPropagation()}
         style={{outline:"none",background:CARD,width:"100%",maxWidth:width,borderRadius:12,boxShadow:"0 20px 60px rgba(0,0,0,0.25)",border:`1px solid ${BORDER}`,padding:"18px 20px"}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,margin:"0 0 12px"}}>{title}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,margin:"0 0 12px"}}>{title}</h2>
         {children}
       </div>
     </div>
@@ -33,7 +33,7 @@ function GroupsView({hotel, api, role, myDepts, onHotel}){
   return (
     <PmsGate hotel={hotel} api={api} role={role} onHotel={onHotel}>
       <div>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Gruppen & Firmen")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Gruppen & Firmen")}</h2>
         <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:10}}>{tf("Kontingente mit Abruffrist für Gruppen, Tagungen und Hochzeiten; Firmenkunden mit eigenen Raten und Sammelrechnung.")}</div>
         <div role="tablist" aria-label={tf("Ansicht")} style={{display:"flex",gap:6,marginBottom:12,flexWrap:"wrap"}}>
           {[["groups","Kontingente"],["companies","Firmenkunden"]].map(([k,l])=><button key={k} role="tab" aria-selected={sub===k} style={{...smallBtn, ...(sub===k?{background:INK,color:"#fff",borderColor:INK}:{})}} onClick={()=>setSub(k)}>{tf(l)}</button>)}

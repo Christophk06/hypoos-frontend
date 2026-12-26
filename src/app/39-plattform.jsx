@@ -160,8 +160,8 @@ function PlatformPartnerDetail({api, id}){
   return (
     <div style={{marginTop:12,borderTop:`1px solid ${BORDER}`,paddingTop:12}}>
       {plMsg(msg)}
-      {!d.stripe_available && <div style={{fontSize:13,color:WARN,marginBottom:8}}>{tf("Stripe ist nicht eingerichtet – bezahlte Umsätze können nicht gelesen werden. Es gibt nur die Schätzung.")}</div>}
-      {d.stripe_error && <div style={{fontSize:13,color:WARN,marginBottom:8}}>{tf("Stripe war teilweise nicht erreichbar – die Zahlen sind unvollständig.")}</div>}
+      {!d.stripe_available && <div style={{fontSize:13,color:WARN_TEXT,marginBottom:8}}>{tf("Stripe ist nicht eingerichtet – bezahlte Umsätze können nicht gelesen werden. Es gibt nur die Schätzung.")}</div>}
+      {d.stripe_error && <div style={{fontSize:13,color:WARN_TEXT,marginBottom:8}}>{tf("Stripe war teilweise nicht erreichbar – die Zahlen sind unvollständig.")}</div>}
       <b>{tf("Zugeordnete Organisationen")}</b>
       {d.organizations.length===0 ? <div style={{color:INK_MUTED,fontSize:13.5,margin:"6px 0 12px"}}>{tf("Noch keine Organisation über diesen Partner.")}</div> :
       <div style={{overflowX:"auto",margin:"6px 0 14px"}}><table style={{width:"100%",borderCollapse:"collapse",fontSize:13.5}}>

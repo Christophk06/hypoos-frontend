@@ -90,7 +90,7 @@ function IgApiKeys({api, orgId, hotel}){
 }
 function IgApiDoc({hotel}){
   const base = DEFAULT_CONFIG.backendUrl.replace(/\/$/,"") + "/api/v1";
-  const pre = {background:INK,color:"#F6F4EF",borderRadius:6,padding:"10px 12px",fontSize:12.5,overflowX:"auto",whiteSpace:"pre",margin:"6px 0 12px"};
+  const pre = {background:INK,color:"#F4F6F9",borderRadius:6,padding:"10px 12px",fontSize:12.5,overflowX:"auto",whiteSpace:"pre",margin:"6px 0 12px"};
   const rows = [
     ["GET", "/tasks", "read:tasks", tf("Aufgaben (Filter status=open|done)")],
     ["GET", "/rooms", "read:rooms", tf("Zimmer mit Reinigungs- und Belegungsstatus")],

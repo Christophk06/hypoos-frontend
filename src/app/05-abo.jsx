@@ -92,7 +92,7 @@ function BillingView({billing, orgId, api, isAdmin, notice, onReload, hotel}){
         <div style={{display:"flex",justifyContent:"space-between",gap:12,flexWrap:"wrap",alignItems:"center"}}>
           <div>
             <div style={{fontSize:12.5,color:INK_MUTED,fontWeight:600}}>AKTUELLER TARIF</div>
-            <div style={{fontFamily:"Fraunces, serif",fontSize:22,fontWeight:600}}>{billing.plan_name}</div>
+            <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:600}}>{billing.plan_name}</div>
             <div style={{fontSize:13.5,color:billing.active?INK:BAD}}>{statusText}</div>
             <div style={{fontSize:13,color:INK_MUTED,marginTop:4}}>{tf("{0} von {1} Hotels genutzt", billing.hotel_count, billing.hotel_limit)}</div>
           </div>
@@ -122,7 +122,7 @@ function BillingView({billing, orgId, api, isAdmin, notice, onReload, hotel}){
             style={{border:`1px solid ${period===k?INK:BORDER}`,background:period===k?INK:"#fff",color:period===k?"#fff":INK,borderRadius:999,padding:"8px 16px",fontSize:13.5,fontWeight:600,cursor:"pointer",minHeight:40}}>{l}</button>
         ))}
       </div>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"6px 0 2px"}}>{tf("Eröffnung")}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"6px 0 2px"}}>{tf("Eröffnung")}</div>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Für Hotels vor und während der Eröffnung: Pre-Opening-Plan, KI-Lagebericht und alle Betriebsbereiche. Läuft das Haus, wechselst du in den günstigeren Betriebs-Tarif.")}</div>
       <div className="stack" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(240px, 1fr))",gap:18}}>
         {(billing.plans||[]).filter(p=>(p.group||"opening")==="opening").map(p=>{
@@ -133,7 +133,7 @@ function BillingView({billing, orgId, api, isAdmin, notice, onReload, hotel}){
                 <div style={{fontWeight:700,fontSize:16}}>{p.name}</div>
                 {current && <Pill color={BRASS_TEXT} bg={BRASS_SOFT}>Aktuell</Pill>}
               </div>
-              <div style={{fontFamily:"Fraunces, serif",fontSize:26,fontWeight:600,margin:"8px 0 2px"}}>{planPrice(p, cur, period)}</div>
+              <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:26,fontWeight:600,margin:"8px 0 2px"}}>{planPrice(p, cur, period)}</div>
               <div style={{fontSize:12,color:INK_MUTED,marginBottom:10}}>{period==="year" ? tf("pro Jahr zzgl. USt., 12 Monate Laufzeit") : "pro Monat zzgl. USt., monatlich kündbar"}</div>
               <ul style={{margin:"0 0 14px",paddingLeft:18,fontSize:13.5,lineHeight:1.6,flex:1}}>{p.features.map(f=><li key={f}>{f}</li>)}</ul>
               {isAdmin && billing.stripe_enabled && !current && (
@@ -146,7 +146,7 @@ function BillingView({billing, orgId, api, isAdmin, notice, onReload, hotel}){
         })}
         <Card style={{display:"flex",flexDirection:"column"}}>
           <h2 className="ui-h" style={{fontWeight:700,fontSize:16}}>Enterprise</h2>
-          <div style={{fontFamily:"Fraunces, serif",fontSize:22,fontWeight:600,margin:"8px 0 2px"}}>auf Anfrage</div>
+          <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:22,fontWeight:600,margin:"8px 0 2px"}}>auf Anfrage</div>
           <div style={{fontSize:12,color:INK_MUTED,marginBottom:10}}>Jahresvertrag</div>
           <ul style={{margin:"0 0 14px",paddingLeft:18,fontSize:13.5,lineHeight:1.6,flex:1}}>
             <li>Mehr als 5 Hotels</li><li>Eigene Vorlagen je Marke</li><li>Onboarding und Schulung</li>
@@ -175,7 +175,7 @@ function OperationsPlans({billing, cur, period, hotel, isAdmin, paid, busy, go})
   const price = (t) => planPrice(t, cur, period);
   return (
     <div style={{marginTop:28}}>
-      <div style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 2px"}}>{tf("Betrieb")}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 2px"}}>{tf("Betrieb")}</div>
       <div style={{fontSize:13,color:INK_MUTED,marginBottom:12}}>{tf("Für Hotels im laufenden Betrieb: Dienstplan, Zeiterfassung, Zimmer, Meldungen, Übergabebuch, Gäste und Rechnungen – ohne Eröffnungsplanung. Ein Hotel, Preis nach Zimmerzahl.")}</div>
       <Card style={{borderColor:current?BRASS:BORDER}}>
         <div className="stack" style={{display:"grid",gridTemplateColumns:"1.2fr 1fr",gap:22,alignItems:"start"}}>
@@ -185,7 +185,7 @@ function OperationsPlans({billing, cur, period, hotel, isAdmin, paid, busy, go})
                 <tr key={t.key} style={{borderTop:i?`1px solid ${BORDER}`:"none",background:mine&&mine.key===t.key?BRASS_SOFT:"transparent"}}>
                   <td style={{padding:"10px 8px",fontWeight:600}}>{t.name}</td>
                   <td style={{padding:"10px 8px",color:INK_MUTED}}>{range(t,i)}</td>
-                  <td style={{padding:"10px 8px",textAlign:"end",fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600}} data-no-i18n="">{price(t)}</td>
+                  <td style={{padding:"10px 8px",textAlign:"end",fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600}} data-no-i18n="">{price(t)}</td>
                 </tr>
               ))}
             </tbody>
@@ -231,7 +231,7 @@ function BillingExtras({billing, orgId, api, isAdmin, hotel, cur, onReload}){
   return (
     <div style={{marginTop:28}}>
       {msg && <div style={{color:msg.ok?GOOD:BAD,fontSize:13.5,marginBottom:10}}>{msg.text}</div>}
-      <div style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,margin:"0 0 2px"}}>{tf("Zusätze")}</div>
+      <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 2px"}}>{tf("Zusätze")}</div>
 
       {opsPlan && (
         <Card style={card}>
@@ -295,8 +295,8 @@ const SHIFT_KINDS = ["Früh","Spät","Nacht","Zwischen","Frei","Urlaub","Krank"]
 const WORK_KINDS = ["Früh","Spät","Nacht","Zwischen"];
 const SHIFT_TIMES = {"Früh":["06:00","14:30"],"Spät":["14:00","22:30"],"Nacht":["22:00","06:30"],"Zwischen":["10:00","18:30"]};
 const SHIFT_STYLE = {
-  "Früh":{bg:"#F1E8D8",fg:"#7A5B2B"}, "Spät":{bg:"#F5E1D0",fg:"#8A4B1E"}, "Nacht":{bg:"#DCE1EA",fg:"#1C2430"},
-  "Zwischen":{bg:"#E4EFE8",fg:"#3F7A5C"}, "Frei":{bg:"#F6F4EF",fg:"#626976"}, "Urlaub":{bg:"#E6EEF7",fg:"#2F5D8A"}, "Krank":{bg:"#F5E1DE",fg:"#A23B32"},
+  "Früh":{bg:"#EEF2FF",fg:"#1E40AF"}, "Spät":{bg:"#F5E1D0",fg:"#8A4B1E"}, "Nacht":{bg:"#DCE1EA",fg:"#0F172A"},
+  "Zwischen":{bg:"#D1FAE5",fg:"#047857"}, "Frei":{bg:"#F4F6F9",fg:"#475569"}, "Urlaub":{bg:"#E6EEF7",fg:"#2F5D8A"}, "Krank":{bg:"#FEE2E2",fg:"#B91C1C"},
 };
 const REQUEST_STATUS_STYLE = {"Offen":{color:WARN_TEXT,bg:WARN_SOFT}, "Genehmigt":{color:GOOD_TEXT,bg:GOOD_SOFT}, "Abgelehnt":{color:BAD,bg:BAD_SOFT}, "Zurückgezogen":{color:INK_MUTED,bg:PAPER}};
 

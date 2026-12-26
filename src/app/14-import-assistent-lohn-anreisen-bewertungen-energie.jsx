@@ -130,7 +130,7 @@ function SetupWizard({hotel, api, orgId, onHotel, onOpen}){
   return (
     <Card style={{marginBottom:18,borderColor:BRASS}}>
       <div style={{display:"flex",alignItems:"center",gap:10,flexWrap:"wrap",marginBottom:6}}>
-        <h2 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:19,fontWeight:600,flex:1}}>{tf("Willkommen! In fünf Schritten startklar")}</h2>
+        <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:19,fontWeight:600,flex:1}}>{tf("Willkommen! In fünf Schritten startklar")}</h2>
         <button style={linkBtn} onClick={finish}>{tf("Später einrichten")}</button>
       </div>
       <div style={{display:"flex",gap:6,flexWrap:"wrap",marginBottom:14}}>
@@ -450,8 +450,8 @@ function ReviewsView({hotel, api, role}){
   return (
     <div>
       <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(170px, 1fr))",gap:12,marginBottom:14}}>
-        <Card><div className="field-label">{tf("Durchschnitt")}</div><div style={{fontFamily:"Fraunces, serif",fontSize:28,fontWeight:600}} data-no-i18n="">{st.average!=null ? st.average.toLocaleString(UI_LOCALE,{maximumFractionDigits:2}) : "–"}<span style={{fontSize:14,color:INK_MUTED}}> / 5</span></div><Stars value={st.average} /></Card>
-        <Card><div className="field-label">{tf("Bewertungen")}</div><div style={{fontFamily:"Fraunces, serif",fontSize:28,fontWeight:600}} data-no-i18n="">{st.count}</div></Card>
+        <Card><div className="field-label">{tf("Durchschnitt")}</div><div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:28,fontWeight:600}} data-no-i18n="">{st.average!=null ? st.average.toLocaleString(UI_LOCALE,{maximumFractionDigits:2}) : "–"}<span style={{fontSize:14,color:INK_MUTED}}> / 5</span></div><Stars value={st.average} /></Card>
+        <Card><div className="field-label">{tf("Bewertungen")}</div><div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:28,fontWeight:600}} data-no-i18n="">{st.count}</div></Card>
         {st.sources.slice(0,3).map(s=><Card key={s.source}><div className="field-label">{tf(REVIEW_SOURCE_LABELS[s.source]||s.source)}</div><div style={{fontSize:20,fontWeight:700}} data-no-i18n="">{s.average!=null ? s.average.toLocaleString(UI_LOCALE,{maximumFractionDigits:1}) : "–"} <span style={{fontSize:12.5,color:INK_MUTED,fontWeight:400}}>· {tf("{0} Bewertungen", s.count)}</span></div></Card>)}
       </div>
       {st.months.length>1 && <Card style={{marginBottom:14}}>

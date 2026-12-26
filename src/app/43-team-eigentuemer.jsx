@@ -27,7 +27,7 @@ function teIncidentHtml(hotel, x, members, me){
   const ppl = (list) => (list||[]).length ? '<table class="t"><thead><tr><th>'+fsT("Name")+'</th><th>'+fsT("Rolle")+'</th><th>'+fsT("Kontakt")+'</th></tr></thead><tbody>'
     + list.map(p=>'<tr><td>'+fsEsc(p.name||"")+'</td><td>'+fsEsc(p.role||"")+'</td><td>'+fsEsc(p.contact||"")+'</td></tr>').join("")+'</tbody></table>' : '<p>–</p>';
   const photos = (x.photos||[]).filter(p=>/^data:image\/(jpeg|png|webp);base64,/.test(p));
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, translateString("Unfall- und Schadensprotokoll"), translateString(x.kind))
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Zeitpunkt")+'</div><div class="v">'+fsEsc(fmtDateTime(x.occurred_at))+'</div></div>'
     + '<div class="f"><div class="l">'+fsT("Ort")+'</div><div class="v">'+fsEsc(x.location||"–")+'</div></div>'
@@ -37,7 +37,7 @@ function teIncidentHtml(hotel, x, members, me){
     + '<h3>'+fsT("Beteiligte Personen")+'</h3>'+ppl(x.persons)
     + '<h3>'+fsT("Zeugen")+'</h3>'+ppl(x.witnesses)
     + '<div class="box" style="margin:10px 0"><h3>'+fsT("Sofortmaßnahmen")+'</h3><div class="b">'+fsEsc(x.measures||"–")+'</div></div>'
-    + (photos.length ? '<h3>'+fsT("Fotos")+'</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+photos.map(p=>'<img src="'+fsEsc(p)+'" style="width:56mm;height:42mm;object-fit:cover;border:1px solid #E4DFD3" />').join("")+'</div>' : '')
+    + (photos.length ? '<h3>'+fsT("Fotos")+'</h3><div style="display:flex;flex-wrap:wrap;gap:6px">'+photos.map(p=>'<img src="'+fsEsc(p)+'" style="width:56mm;height:42mm;object-fit:cover;border:1px solid #E2E8F0" />').join("")+'</div>' : '')
     + '<p style="font-size:10px;color:#6B7280">'+fsEsc(tf("Erfasst von {0} am {1}.", teName(members, me, x.created_by), fmtDateTime(x.created_at)))+'</p>'
     + (x.signature_data ? '<div><div style="font-size:10px;color:#6B7280">'+fsT("Unterschrift")+'</div><img src="'+fsEsc(x.signature_data)+'" style="height:22mm;max-width:80mm" /></div>' : '<div class="sig"><div>'+fsT("Datum und Unterschrift")+'</div><div></div></div>')
     + '<p style="font-size:9.5px;color:#6B7280">'+fsT("Vertraulich: enthält möglicherweise Gesundheitsdaten. Nur an Versicherung und Berechtigte weitergeben.")+'</p>'
@@ -399,7 +399,7 @@ function teCapexHtml(hotel, plan){
   const rows = plan.rows.slice().sort((a,b)=>(a.due_year||9999)-(b.due_year||9999)).map(r=>'<tr><td>'+fsEsc(r.component)+'</td><td>'+fsEsc(r.area||(r.rooms?translateString("Zimmer")+" "+r.rooms.number:""))+'</td><td>'+fsEsc(r.installed_on?fmtDate(r.installed_on):"–")+'</td><td class="r">'+fsEsc(r.lifetime_years?tf("{0} J.", fmtNum(r.lifetime_years,1)):"–")+'</td><td>'+fsEsc(r.condition?tf(TE_COND[r.condition]):"–")+'</td><td class="r">'+fsEsc(teEur(r.cost,0))+'</td>'
     + plan.years.map(y=>'<td class="r'+(r.due_year===y&&r.overdue?' bad':'')+'">'+(r.due_year===y?fsEsc(teEur(r.cost,0)):'')+'</td>').join("")+'</tr>').join("");
   const sum = '<tr class="g"><td colspan="6">'+fsT("Summe je Jahr")+'</td>'+plan.years.map(y=>'<td class="r">'+fsEsc(teEur(plan.sums[y],0))+'</td>').join("")+'</tr>';
-  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+fsHead(hotel, translateString("Renovierungs-Planer"), tf("{0} bis {1}", plan.years[0], plan.years[plan.years.length-1]))
+  return FS_TABLE+'<div class="fs land" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+fsHead(hotel, translateString("Renovierungs-Planer"), tf("{0} bis {1}", plan.years[0], plan.years[plan.years.length-1]))
     + '<div class="facts"><div class="f"><div class="l">'+fsT("Summe 5 Jahre")+'</div><div class="v">'+fsEsc(teEur(plan.total,0))+'</div></div><div class="f"><div class="l">'+fsT("Komponenten")+'</div><div class="v">'+plan.rows.length+'</div></div></div>'
     + '<table class="t"><thead>'+head+'</thead><tbody>'+rows+sum+'</tbody></table>'
     + '<p style="font-size:10px;color:#6B7280">'+fsT("Fällig = Einbaujahr + Lebensdauer. Vorgezogen bei Zustand „schlecht“ oder „sehr schlecht“ und bei vielen Meldungen im Zimmer in den letzten 12 Monaten. Überfälliges steht im ersten Jahr (rot). Schätzung auf Basis der erfassten Kosten, ohne Preissteigerung.")+'</p>'

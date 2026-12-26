@@ -8,7 +8,7 @@ function snagReportHtml({hotel, tickets, contractors, members, me, contractorId}
   const rows = Object.keys(groups).sort((a,b)=>a.localeCompare(b, undefined, {numeric:true})).map(loc=>'<tr class="g"><td colspan="6">'+fsEsc(loc)+'</td></tr>'+groups[loc].map((t,i)=>
     '<tr><td>'+(i+1)+'</td><td><b>'+fsEsc(t.title)+'</b>'+(t.description?'<div style="color:#6B7280">'+fsEsc(t.description)+'</div>':'')+(t.done_note?'<div style="color:#2F7D4F">'+fsEsc(t.done_note)+'</div>':'')+'</td><td>'+fsEsc(firm(t.contractor_id))+'</td>'
     +'<td class="'+(t.due_on && t.due_on<today && t.status!=="Erledigt"?'bad':'')+'">'+fsEsc(t.due_on?fmtDate(t.due_on):"–")+'</td><td>'+fsT(t.status)+'</td><td>'+fsEsc(t.done_at?fmtDate(t.done_at):"")+'</td></tr>').join("")).join("");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, translateString("Abnahmeprotokoll Baumängel"), contractorId ? firm(contractorId) : null)
     + '<div class="facts" style="grid-template-columns:repeat(3,1fr)">'+[["Mängel gesamt", list.length], ["Offen", open], ["Erledigt", list.length-open]].map(([l,v])=>'<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+v+'</div></div>').join("")+'</div>'
     + '<table class="t"><thead><tr><th>#</th><th>'+fsT("Mangel")+'</th><th>'+fsT("Firma")+'</th><th>'+fsT("Frist")+'</th><th>'+fsT("Status")+'</th><th>'+fsT("Erledigt am")+'</th></tr></thead><tbody>'+(rows||'<tr><td colspan="6">'+fsT("Keine Baumängel.")+'</td></tr>')+'</tbody></table>'
@@ -36,7 +36,7 @@ const MAINT_PRESETS = [
 function maintProofHtml({hotel, plan, tickets, nameOf}){
   const done = tickets.filter(t=>t.status==="Erledigt").sort((a,b)=>String(b.done_at).localeCompare(String(a.done_at)));
   const open = tickets.filter(t=>t.status!=="Erledigt");
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, plan.title, translateString("Prüfnachweis"))
     + '<div class="facts">'+[["Ort", plan.location||"–"], ["Intervall", tf("alle {0} {1}", plan.interval_value, translateString(plan.interval_unit))], ["Zuständig", translateString(plan.department)], ["Nächster Termin", fmtDate(plan.next_due)]].map(([l,v])=>'<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+fsEsc(v)+'</div></div>').join("")+'</div>'
     + (plan.description ? '<div class="box" style="margin-bottom:10px"><div class="b">'+fsEsc(plan.description)+'</div></div>' : '')
@@ -57,7 +57,7 @@ function budgetSheetHtml(hotel, items){
   const by = {}; items.forEach(b=>{ const d = by[b.department] = by[b.department] || {planned:0, actual:0, committed:0, items:[]}; d.planned += Number(b.planned||0); d.actual += Number(b.actual||0); d.committed += Number(b.committed||0); d.items.push(b); });
   const tot = Object.values(by).reduce((s,d)=>({planned:s.planned+d.planned, actual:s.actual+d.actual, committed:s.committed+d.committed}), {planned:0, actual:0, committed:0});
   const line = (l, d, cls) => '<tr class="'+(cls||"")+'"><td>'+l+'</td><td class="r">'+m(d.planned)+'</td><td class="r">'+m(d.actual)+'</td><td class="r">'+m(d.committed)+'</td><td class="r '+(d.actual+d.committed>d.planned?'bad':'')+'">'+m(d.planned-d.actual-d.committed)+'</td></tr>';
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, translateString("Budget"), fmtDate(todayIso()))
     + '<div class="facts">'+[["Plan", m(tot.planned)], ["Ist", m(tot.actual)], ["Beauftragt", m(tot.committed)], ["Noch verfügbar", m(tot.planned-tot.actual-tot.committed)]].map(([l,v])=>'<div class="f"><div class="l">'+fsT(l)+'</div><div class="v">'+v+'</div></div>').join("")+'</div>'
     + '<table class="t"><thead><tr><th>'+fsT("Posten")+'</th><th class="r">'+fsT("Plan")+'</th><th class="r">'+fsT("Ist")+'</th><th class="r">'+fsT("Beauftragt")+'</th><th class="r">'+fsT("Noch verfügbar")+'</th></tr></thead><tbody>'
@@ -106,7 +106,7 @@ function RevenueEditor({hotel, api, from, to, onSaved}){
 // ------------------------------------------------------------ Unterweisungen: Unterschrift und Nachweis
 function SignaturePad({onChange}){
   const ref = React.useRef(null); const drawing = React.useRef(false); const has = React.useRef(false);
-  useEffect(()=>{ const c = ref.current; const ctx = c.getContext("2d"); const r = window.devicePixelRatio||1; c.width = c.offsetWidth*r; c.height = 150*r; ctx.scale(r,r); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#1C2430"; },[]);
+  useEffect(()=>{ const c = ref.current; const ctx = c.getContext("2d"); const r = window.devicePixelRatio||1; c.width = c.offsetWidth*r; c.height = 150*r; ctx.scale(r,r); ctx.lineWidth = 2.2; ctx.lineCap = "round"; ctx.strokeStyle = "#0F172A"; },[]);
   const pos = (e) => { const b = ref.current.getBoundingClientRect(); const p = e.touches ? e.touches[0] : e; return [p.clientX-b.left, p.clientY-b.top]; };
   const start = (e) => { e.preventDefault(); drawing.current = true; const ctx = ref.current.getContext("2d"); const [x,y] = pos(e); ctx.beginPath(); ctx.moveTo(x,y); };
   const move = (e) => { if(!drawing.current) return; e.preventDefault(); const ctx = ref.current.getContext("2d"); const [x,y] = pos(e); ctx.lineTo(x,y); ctx.stroke(); has.current = true; };
@@ -140,7 +140,7 @@ function trainingProofHtml({hotel, training, acks, target, nameOf}){
   const latest = {}; acks.forEach(a=>{ if(!latest[a.user_id] || a.acked_at > latest[a.user_id].acked_at) latest[a.user_id] = a; });
   const rows = Object.values(latest).sort((a,b)=>String(a.signer_name||nameOf(a.user_id)).localeCompare(String(b.signer_name||nameOf(b.user_id))));
   const missing = target.filter(m=>!latest[m.user_id]);
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, training.title, translateString("Unterweisungsnachweis"))
     + '<div class="box" style="margin-bottom:10px"><h3>'+fsT("Inhalt")+'</h3><div class="b">'+fsEsc(training.body||"–")+'</div></div>'
     + '<table class="t"><thead><tr><th>'+fsT("Name")+'</th><th>'+fsT("Bestätigt am")+'</th><th>'+fsT("Unterschrift")+'</th></tr></thead><tbody>'
@@ -153,7 +153,7 @@ function trainingProofHtml({hotel, training, acks, target, nameOf}){
 
 // ------------------------------------------------------------ Fundsachen: Liste als PDF
 function lostFoundSheetHtml(hotel, list, nameOf){
-  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#A9834B")+'">'+FS_TABLE
+  return '<div class="fs" style="--fs-accent:'+fsEsc(hotel.brand_color||"#1D4ED8")+'">'+FS_TABLE
     + fsHead(hotel, translateString("Fundsachen"), fmtDate(todayIso()))
     + '<table class="t"><thead><tr><th>'+fsT("Gefunden am")+'</th><th>'+fsT("Gegenstand")+'</th><th>'+fsT("Wo?")+'</th><th>'+fsT("Aufbewahrt in")+'</th><th>'+fsT("Gast")+'</th><th>'+fsT("Status")+'</th></tr></thead><tbody>'
     + list.map(x=>'<tr><td>'+fsEsc(fmtDate(x.found_on))+'<div style="color:#6B7280;font-size:10px">'+fsEsc(nameOf(x.found_by))+'</div></td><td>'+fsEsc(x.description)+'</td><td>'+fsEsc(x.location||"")+'</td><td>'+fsEsc(x.storage||"")+(x.keep_until?'<div style="color:#6B7280;font-size:10px">'+fsEsc(tf("bis {0}", fmtDate(x.keep_until)))+'</div>':'')+'</td><td>'+fsEsc([x.guest_name, x.guest_contact].filter(Boolean).join(" · "))+'</td><td>'+fsT(x.status)+(x.returned_to?'<div style="font-size:10px">'+fsEsc(x.returned_to)+'</div>':'')+'</td></tr>').join("")

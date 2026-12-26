@@ -284,7 +284,7 @@ function App(){
   if(recoveryDone) return (
     <div style={{minHeight:"100vh",display:"flex",alignItems:"center",justifyContent:"center",background:PAPER,padding:20}}>
       <Card style={{maxWidth:380,width:"100%",textAlign:"center"}}>
-        <div style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:600,marginBottom:10}}>Passwort geändert</div>
+        <div style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:18,fontWeight:600,marginBottom:10}}>Passwort geändert</div>
         <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:16}}>Du kannst dich jetzt mit deinem neuen Passwort anmelden.</div>
         <button className="btn-primary" style={{width:"100%"}} onClick={()=>setRecoveryDone(false)}>Zur Anmeldung</button>
       </Card>
@@ -328,20 +328,20 @@ function App(){
   return (
     <div className="app-shell" style={{fontFamily:"Inter, sans-serif",background:PAPER,minHeight:"100vh",display:"flex"}}>
       <a href="#inhalt" className="skip-link no-print" onClick={(e)=>{ e.preventDefault(); const m = document.getElementById("inhalt"); if(m){ m.focus(); m.scrollIntoView(); } }}>{tf("Zum Inhalt springen")}</a>
-      <nav className="sidebar" aria-label={tf("Hauptmenü")} style={{width:210,background:INK,color:"#fff",padding:"22px 14px",flexShrink:0}}>
-        <div className="brand" style={{fontFamily:"Fraunces, serif",fontSize:18,fontWeight:500,letterSpacing:0.3,padding:"0 8px 20px",borderBottom:"1px solid "+(hotel.brand_color||"rgba(201,166,107,0.3)"),marginBottom:16,display:"flex",alignItems:"center",gap:9}}><Logo size={22} color={hotel.brand_color||"#C9A66B"} />Ouverture</div>
-        <OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={switchOrg} dark />
-        <WorkspaceNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} accent={hotel.brand_color||"#C9A66B"} />
-        <div className="nav-item" {...pressable(leaveHotel)} style={{padding:"9px 10px",borderRadius:7,cursor:"pointer",marginTop:14,fontSize:13,color:"rgba(255,255,255,0.65)"}}>Hotel wechseln</div>
-        <div style={{marginTop:18}}><LanguageSwitcher dark withDefault api={api} me={me} onCurrency={()=>setFxTick(x=>x+1)} /></div>
-        <div style={{marginTop:8}}><InstallAppButton dark /></div>
-        <div className="logout" {...pressable(logout)} style={{marginTop:20,fontSize:13,color:"rgba(255,255,255,0.5)",cursor:"pointer"}}>Abmelden</div>
+      <nav className="sidebar" aria-label={tf("Hauptmenü")} style={{width:232,background:CARD,color:INK,borderRight:`1px solid ${BORDER}`,padding:"22px 14px",flexShrink:0}}>
+        <div className="brand" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:700,letterSpacing:"-0.02em",padding:"0 8px 20px",marginBottom:4,display:"flex",alignItems:"center",gap:9}}><Logo size={22} color={hotel.brand_color||BRASS} /><span>ouverture<span style={{color:BRASS}}>.</span></span></div>
+        <OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={switchOrg} />
+        <WorkspaceNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} accent={BRASS} />
+        <div className="nav-item" {...pressable(leaveHotel)} style={{padding:"9px 10px",borderRadius:8,cursor:"pointer",marginTop:14,fontSize:13,color:INK_MUTED}}>Hotel wechseln</div>
+        <div style={{marginTop:18}}><LanguageSwitcher withDefault api={api} me={me} onCurrency={()=>setFxTick(x=>x+1)} /></div>
+        <div style={{marginTop:8}}><InstallAppButton /></div>
+        <div className="logout" {...pressable(logout)} style={{marginTop:20,fontSize:13,color:INK_MUTED,cursor:"pointer"}}>Abmelden</div>
       </nav>
       <main id="inhalt" tabIndex={-1} style={{flex:1,minWidth:0,outline:"none"}}>
         <div className="page-header" style={{padding:"18px 28px",borderBottom:`1px solid ${BORDER}`,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
           <div>
             <FocusMainOnChange tabKey={tab} />
-            <h1 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:20,fontWeight:600,display:"flex",alignItems:"center",gap:10}}>{hotel.logo_data && <img src={hotel.logo_data} alt="" style={{height:30,maxWidth:90,objectFit:"contain"}} />}<span data-no-i18n="">{hotel.name}</span>{(NAV.find(n=>n.key===tab)||{}).label && <span className="sr-only">{" – "}{(NAV.find(n=>n.key===tab)||{}).label}</span>}{hotel.is_demo && <Pill color={BRASS_TEXT} bg={BRASS_SOFT}>Beispielhotel</Pill>}</h1>
+            <h1 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,display:"flex",alignItems:"center",gap:10}}>{hotel.logo_data && <img src={hotel.logo_data} alt="" style={{height:30,maxWidth:90,objectFit:"contain"}} />}<span data-no-i18n="">{hotel.name}</span>{(NAV.find(n=>n.key===tab)||{}).label && <span className="sr-only">{" – "}{(NAV.find(n=>n.key===tab)||{}).label}</span>}{hotel.is_demo && <Pill color={BRASS_TEXT} bg={BRASS_SOFT}>Beispielhotel</Pill>}</h1>
             <div style={{fontSize:12.5,color:INK_MUTED}}>{hotel.city} · {tf("{0} Zimmer · Eröffnung {1}", hotel.rooms, fmtDate(hotel.opening_date))}</div>
           </div>
           <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"center"}}>

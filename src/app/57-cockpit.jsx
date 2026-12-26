@@ -72,6 +72,52 @@ function CockpitView({hotel, api}){
         {(Array.isArray(dc.departed_without_invoice) ? dc.departed_without_invoice.length : dc.departed_without_invoice)>0 && <div style={{marginTop:10,fontSize:13,color:WARN_TEXT}}>
           {tf("Abgereist ohne Rechnung:")} {Array.isArray(dc.departed_without_invoice) ? <span data-no-i18n="">{dc.departed_without_invoice.map(x=>x.ref+" "+x.guest_name).join(", ")}</span> : dc.departed_without_invoice}</div>}
       </Card>}
+      {hotel.pms_mode==="intern" && <NightAuditCard hotel={hotel} api={api} />}
     </div>
+  );
+}
+
+// Paket 058: Nachtabschluss – Einstellungen, letzter Lauf, Verlauf der letzten 14 Tage
+function NightAuditCard({hotel, api}){
+  const [d,setD] = useState(null); const [err,setErr] = useState(""); const [busy,setBusy] = useState(false); const [open,setOpen] = useState(null);
+  const money = moneyOf(hotel);
+  const load = useCallback(()=>api("/api/hotels/"+hotel.id+"/night-audit").then(setD).catch(e=>setErr(e.message)),[api, hotel.id]);
+  useEffect(()=>{ load(); },[load]);
+  const save = async (patch) => { setErr(""); try { const r = await api("/api/hotels/"+hotel.id+"/night-audit","PUT",{...d.settings, ...patch}); setD(x=>({...x, settings:r.settings})); } catch(e){ setErr(e.message); } };
+  const run = async () => { setBusy(true); setErr(""); try { await api("/api/hotels/"+hotel.id+"/night-audit/run","POST",{}); await load(); } catch(e){ setErr(e.message); } finally { setBusy(false); } };
+  if(!d) return err ? <Card style={{marginTop:14}}><ErrorText>{err}</ErrorText></Card> : null;
+  const a = d.audits[0], s = d.settings;
+  const List = ({title, list, warn}) => list && list.length ? <div style={{marginTop:6,fontSize:13}}><b style={{color:warn?WARN_TEXT:INK}}>{title}: {list.length}</b><div data-no-i18n="" style={{color:INK_MUTED}}>{list.slice(0,12).map(r=>(r.ref||"")+" "+r.guest_name).join(", ")}{list.length>12?" …":""}</div></div> : null;
+  return (
+    <Card style={{marginTop:14}}>
+      <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+        <h3 className="ui-h" style={{fontFamily:"Fraunces, serif",fontSize:17,fontWeight:600,margin:0,flex:1}}>{tf("Nachtabschluss")}</h3>
+        {d.can_edit && <button style={smallBtn} disabled={busy} onClick={run}>{busy ? tf("Läuft…") : tf("Für gestern jetzt ausführen")}</button>}
+      </div>
+      <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 8px"}}>{tf("Jeden Morgen für den Vortag: nicht angereiste Gäste, vergessene Check-outs, Abreisen ohne Rechnung und die Kennzahlen des Tages.")}</div>
+      {d.can_edit && <div style={{display:"flex",gap:14,flexWrap:"wrap",fontSize:13.5,marginBottom:8}}>
+        <label style={{display:"flex",gap:6,alignItems:"center"}}><input type="checkbox" checked={s.enabled} onChange={e=>save({enabled:e.target.checked})} /> {tf("eingeschaltet")}</label>
+        <label style={{display:"flex",gap:6,alignItems:"center"}}><input type="checkbox" checked={s.auto_no_show} disabled={!s.enabled} onChange={e=>save({auto_no_show:e.target.checked})} /> {tf("Nicht angereiste Gäste automatisch als No-Show markieren")}</label>
+        <label style={{display:"flex",gap:6,alignItems:"center"}}><input type="checkbox" checked={s.mail} disabled={!s.enabled} onChange={e=>save({mail:e.target.checked})} /> {tf("Bericht per E-Mail an Admins und Leitung Rezeption")}</label>
+      </div>}
+      {err && <ErrorText>{err}</ErrorText>}
+      {!a && <div style={{fontSize:13.5,color:INK_MUTED}}>{tf("Noch kein Nachtabschluss gelaufen. Er läuft automatisch jeden Morgen.")}</div>}
+      {a && <div>
+        <div style={{fontSize:14}}><b>{fmtDate(a.day)}</b> · {tf("Belegung")} <span data-no-i18n="">{String(a.kpi?.occupancy ?? 0).replace(".", ",")} %</span> · {tf("Logisumsatz")} <span data-no-i18n="">{money(a.kpi?.revenue||0)}</span> · {tf("Zahlungen")} <span data-no-i18n="">{money(a.payments_total||0)}</span></div>
+        {a.marked>0 && <div style={{fontSize:13,marginTop:4}}>{tf("{0} Reservierungen als No-Show markiert.", a.marked)}</div>}
+        <List title={tf("Nicht angereist")} list={a.marked ? [] : a.no_shows} warn />
+        <List title={tf("Noch eingecheckt nach der Abreise")} list={a.forgotten_checkouts} warn />
+        <List title={tf("Abreisen ohne Rechnung (7 Tage)")} list={a.uninvoiced} warn />
+        {!a.no_shows.length && !a.forgotten_checkouts.length && !a.uninvoiced.length && <div style={{fontSize:13,color:GOOD_TEXT,marginTop:4}}>{tf("Keine offenen Punkte.")}</div>}
+      </div>}
+      {d.audits.length>1 && <details style={{marginTop:10}} open={!!open} onToggle={e=>setOpen(e.target.open)}>
+        <summary style={{cursor:"pointer",fontSize:13}}>{tf("Verlauf")}</summary>
+        <table className="gf-table" style={{width:"100%",fontSize:13,marginTop:6}}>
+          <caption className="sr-only">{tf("Verlauf")}</caption>
+          <thead><tr><th style={{textAlign:"start"}}>{tf("Tag")}</th><th style={{textAlign:"end"}}>{tf("Belegung")}</th><th style={{textAlign:"end"}}>{tf("Logisumsatz")}</th><th style={{textAlign:"end"}}>{tf("No-Shows")}</th><th style={{textAlign:"end"}}>{tf("Offen")}</th></tr></thead>
+          <tbody>{d.audits.map(x=><tr key={x.day+x.at}><td>{fmtDate(x.day)}{x.manual ? " · "+tf("von Hand") : ""}</td><td style={{textAlign:"end"}} data-no-i18n="">{String(x.kpi?.occupancy ?? 0).replace(".", ",")} %</td><td style={{textAlign:"end"}} data-no-i18n="">{money(x.kpi?.revenue||0)}</td><td style={{textAlign:"end"}}>{x.no_shows.length}</td><td style={{textAlign:"end"}}>{x.forgotten_checkouts.length + x.uninvoiced.length}</td></tr>)}</tbody>
+        </table>
+      </details>}
+    </Card>
   );
 }

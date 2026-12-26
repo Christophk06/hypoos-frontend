@@ -3418,6 +3418,15 @@
       var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
       var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
       return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
+    // Paket 058: Nachtabschluss
+    if (p === H + "/night-audit" || p === H + "/night-audit/run") {
+      var naY = add(todayIso, -1), naA = function (d, man) { return { day: d, at: d + "T05:00:00Z", manual: !!man, kpi: { occupancy: 84.4, adr: 193.92, revenue: 26180, arrivals: 56, departures: 53 }, payments_total: 24890.5, marked: 0,
+        no_shows: d === naY ? [{ ref: "R-2026-000412", guest_name: "Mehmet Kaya" }] : [], forgotten_checkouts: d === naY ? [{ ref: "R-2026-000388", guest_name: "Sven Andersson" }] : [], uninvoiced: d === naY ? [{ ref: "R-2026-000371", guest_name: "Laura Gruber" }, { ref: "R-2026-000369", guest_name: "Paul Huber" }] : [] }; };
+      D.nightAudit = D.nightAudit || { settings: { enabled: true, auto_no_show: false, mail: true }, audits: [naA(naY), naA(add(todayIso, -2)), naA(add(todayIso, -3)), naA(add(todayIso, -4))] };
+      if (p === H + "/night-audit/run") { D.nightAudit.audits = [naA(naY, true)].concat(D.nightAudit.audits.filter(function (a) { return a.day !== naY; })); return ok(D.nightAudit.audits[0]); }
+      if (m === "PUT") { D.nightAudit.settings = { enabled: b.enabled !== false, auto_no_show: !!b.auto_no_show, mail: !!b.mail }; return ok({ settings: D.nightAudit.settings }); }
+      return ok({ settings: D.nightAudit.settings, audits: D.nightAudit.audits, can_edit: ROLE !== "member", pms_mode: "intern" });
+    }
     // Paket 057: Gäste-Reise (Übersicht der automatischen Stationen)
     if (p === H + "/guest-journey") return ok({ pms_mode: "intern", rate: 64, steps: [
       { key: "booking", phase: "vorher", on: true, tab: "roomcats", stats: { online: 18, confirmed: 15 } },

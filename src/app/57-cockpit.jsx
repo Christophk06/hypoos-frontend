@@ -73,6 +73,8 @@ function CockpitView({hotel, api}){
           {tf("Abgereist ohne Rechnung:")} {Array.isArray(dc.departed_without_invoice) ? <span data-no-i18n="">{dc.departed_without_invoice.map(x=>x.ref+" "+x.guest_name).join(", ")}</span> : dc.departed_without_invoice}</div>}
       </Card>}
       {hotel.pms_mode==="intern" && <NightAuditCard hotel={hotel} api={api} />}
+      {hotel.pms_mode==="intern" && <UpsellCard hotel={hotel} api={api} />}
+      {hotel.pms_mode==="intern" && <GapFillerCard hotel={hotel} api={api} />}
     </div>
   );
 }

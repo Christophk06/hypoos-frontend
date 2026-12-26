@@ -3447,6 +3447,41 @@
       var qn = [], qt = 0, qm = false; for (var qdd = qa; qdd < qd; qdd = add(qdd, 1)) { var np = dmNight(qc, qdd); if (np == null) qm = true; else qt += np; qn.push({ day: qdd, price: np }); }
       var qmin = Math.max.apply(null, [1].concat(PMS.rates.seasons.filter(function (x) { return x.from <= qa && qa < x.to; }).map(function (x) { return x.min_nights; })));
       return ok({ total: qm ? null : Math.round(qt * 100) / 100, nights: qn, min_nights: qmin }); }
+    // Paket 059: Upgrade-Verkäufer
+    if (p === H + "/upsell" || p === H + "/upsell/run" || /^\/api\/room-upgrade-offers\/[^/]+\/withdraw$/.test(p)) {
+      var UP = PMS.upsell || (PMS.upsell = { settings: { enabled: true, days_before: 3, discount_pct: 50, min_price: 15, max_per_day: 20, ai: true }, offers: [] });
+      if (!UP.offers.length) {
+        [["rc-ez", "rc-dz", 29, 2, "angenommen", 24, "Anna Berger"], ["rc-dz", "rc-dzs", 39, 3, "angenommen", 20, "Marco Rossi"], ["rc-dz", "rc-dzs", 39, 1, "abgelehnt", 17, "Sophie Martin"],
+         ["rc-dzs", "rc-js", 59, 2, "angenommen", 14, "Jonas Weber"], ["rc-ez", "rc-dz", 29, 2, "abgelaufen", 10, "Lena Fischer"], ["rc-dz", "rc-dzs", 39, 4, "abgelehnt", 7, "Carlos Ruiz"],
+         ["rc-dz", "rc-dzs", 39, 2, "offen", 2, "Emma Clarke"], ["rc-dzs", "rc-js", 59, 3, "offen", 1, "Yuki Tanaka"]].forEach(function (x, i) {
+          var cf = byId(PMS.cats, x[0]), ct = byId(PMS.cats, x[1]), arr = add(todayIso, x[5] * -1 + 3), sent = add(todayIso, x[5] * -1);
+          UP.offers.push({ id: "uo-" + (i + 1), reservation_id: "rv-u" + (i + 1), from_category_id: x[0], to_category_id: x[1], price_per_night: x[2], nights: x[3], total: x[2] * x[3], list_difference: ct.base_price - cf.base_price,
+            status: x[4], expires_at: add(arr, -1) + "T12:00:00Z", sent_at: sent + "T08:00:00Z", decided_at: x[4] === "angenommen" || x[4] === "abgelehnt" ? sent + "T15:30:00Z" : null, created_at: sent + "T08:00:00Z",
+            reservations: { ref: "R-" + todayIso.slice(0, 4) + "-" + String(900 + i).padStart(6, "0"), guest_name: x[6], arrival: arr, departure: add(arr, x[3]) } }); }); }
+      if (p === H + "/upsell") {
+        if (m === "PUT") { if (ROLE === "member") return deny("Den Upgrade-Verkäufer stellt die Leitung ein.");
+          var us = UP.settings, un = function (v, lo, hi, d) { var n = Math.round(Number(v)); return isFinite(n) ? Math.max(lo, Math.min(hi, n)) : d; };
+          UP.settings = { enabled: b.enabled !== undefined ? !!b.enabled : us.enabled, days_before: un(b.days_before, 1, 14, us.days_before), discount_pct: un(b.discount_pct, 0, 90, us.discount_pct), min_price: un(b.min_price, 0, 500, us.min_price),
+            max_per_day: un(b.max_per_day, 1, 200, us.max_per_day), ai: b.ai !== undefined ? !!b.ai : us.ai }; return ok({ settings: UP.settings }); }
+        var uacc = UP.offers.filter(function (o) { return o.status === "angenommen"; }), uoff = UP.offers.filter(function (o) { return o.status !== "zurueckgezogen"; }).length;
+        return ok({ settings: UP.settings, can_edit: ROLE !== "member", ai: true, offers: UP.offers.slice().sort(function (a, b2) { return a.created_at < b2.created_at ? 1 : -1; }),
+          stats: { offered: uoff, accepted: uacc.length, revenue: uacc.reduce(function (s, o) { return s + o.total; }, 0), rate: uoff ? Math.round(uacc.length / uoff * 100) : 0 } }); }
+      if (p === H + "/upsell/run" && m === "POST") {
+        if (ROLE === "member") return deny("Den Upgrade-Verkäufer startet die Leitung.");
+        var uday = add(todayIso, 3), ures = PMS.res.filter(function (r) { return r.status === "bestätigt" && r.arrival === uday && r.category_id && r.category_id !== "rc-js"; });
+        if (!ures.length) ures = PMS.res.filter(function (r) { return r.status === "bestätigt" && r.arrival > todayIso && r.category_id && r.category_id !== "rc-js"; }).sort(function (a, b2) { return a.arrival < b2.arrival ? -1 : 1; });
+        var uord = ["rc-ez", "rc-dz", "rc-dzs", "rc-js"], uprice = { "rc-dz": 29, "rc-dzs": 39, "rc-js": 59 };
+        var upl = ures.slice(0, Math.max(2, Math.min(4, ures.length))).map(function (r) {
+          var fc = byId(PMS.cats, r.category_id), tc = byId(PMS.cats, uord[uord.indexOf(r.category_id) + 1]), nn = Math.max(1, Math.round((new Date(r.departure) - new Date(r.arrival)) / 864e5)), pp = uprice[tc.id];
+          return { reservation_id: r.id, ref: r.ref, guest_name: r.guest_name, from: fc.name, to: tc.name, from_category_id: fc.id, to_category_id: tc.id, price_per_night: pp, nights: nn, total: pp * nn, list_difference: tc.base_price - fc.base_price }; });
+        if (b.dry_run) return ok({ day: uday, planned: upl });
+        upl.forEach(function (x) { UP.offers.push({ id: nid("uo"), reservation_id: x.reservation_id, from_category_id: x.from_category_id, to_category_id: x.to_category_id, price_per_night: x.price_per_night, nights: x.nights, total: x.total,
+          list_difference: x.list_difference, status: "offen", expires_at: add(uday, -1) + "T12:00:00Z", sent_at: new Date().toISOString(), decided_at: null, created_at: new Date().toISOString(),
+          reservations: { ref: x.ref, guest_name: x.guest_name, arrival: uday, departure: add(uday, x.nights) } }); });
+        return ok({ day: uday, planned: upl, sent: upl.length }); }
+      var uw = byId(UP.offers, p.split("/")[3]); if (!uw) return ok({ error: "Nicht gefunden." }, 404);
+      if (ROLE === "member") return deny("Angebote zieht die Leitung zurück.");
+      uw.status = "zurueckgezogen"; return ok({ ok: true }); }
     // Paket 058: Nachtabschluss
     if (p === H + "/night-audit" || p === H + "/night-audit/run") {
       var naY = add(todayIso, -1), naA = function (d, man) { return { day: d, at: d + "T05:00:00Z", manual: !!man, kpi: { occupancy: 84.4, adr: 193.92, revenue: 26180, arrivals: 56, departures: 53 }, payments_total: 24890.5, marked: 0,
@@ -3521,6 +3556,75 @@
     if (p === H + "/pms-mode" && m === "PUT") {
       if (!pmsW) return deny("Nur die Hotelleitung kann das PMS umstellen.");
       D.hotel.pms_mode = b.mode === "intern" ? "intern" : "extern"; return ok({ id: D.hotel.id, pms_mode: D.hotel.pms_mode }); }
+
+    /* Lückenfüller (Angebote für schwache Tage) – Antworten wie server.js */
+    if (p === H + "/gaps" || p.indexOf(H + "/gaps/") === 0) {
+      var GP = PMS.gaps = PMS.gaps || null;
+      if (!GP) {
+        var gDays = [], gI, gD, gDow, gOcc, gAv = 140;
+        for (gI = 1; gI <= 30; gI++) {
+          gD = add(todayIso, gI); gDow = new Date(gD + "T00:00:00Z").getUTCDay();
+          if (gDow === 5 || gDow === 6) gOcc = 85 + ((gI * 7) % 11);
+          else if ((gI >= 4 && gI <= 10) || (gI >= 19 && gI <= 25)) gOcc = 40 + ((gI * 7) % 21);
+          else gOcc = 68 + ((gI * 5) % 14);
+          gDays.push({ day: gD, occupied: Math.round(gAv * gOcc / 100), available: gAv, occupancy: Math.round(Math.round(gAv * gOcc / 100) / gAv * 1000) / 10 });
+        }
+        var gGaps = [], gCur = null;
+        gDays.forEach(function (d) {
+          if (d.occupancy < 65) { if (!gCur) gCur = { from: d.day, list: [] }; gCur.list.push(d); }
+          else if (gCur) { gGaps.push(gCur); gCur = null; } });
+        if (gCur) gGaps.push(gCur);
+        gGaps = gGaps.map(function (g) { var avg = g.list.reduce(function (s, x) { return s + x.occupancy; }, 0) / g.list.length;
+          return { from: g.from, to: add(g.list[g.list.length - 1].day, 1), nights: g.list.length, occupancy: Math.round(avg * 10) / 10, free_rooms: Math.round(g.list.reduce(function (s, x) { return s + x.available - x.occupied; }, 0) / g.list.length) }; });
+        var g0 = gGaps[0] || { from: add(todayIso, 4), to: add(todayIso, 7) };
+        GP = PMS.gaps = { days: gDays, gaps: gGaps, offers: [{ id: "go1", from: g0.from, to: g0.to, title: "3 Nächte zum Preis von 2", discount_pct: 20, min_nights: 3,
+          mail_subject: "Drei Nächte, zwei bezahlen – Ihr Kurzurlaub bei uns",
+          mail_text: "Gönnen Sie sich eine Auszeit: Für Aufenthalte vom " + g0.from + " bis " + g0.to + " schenken wir Ihnen bei mindestens drei Nächten 20 % Nachlass. Genießen Sie Frühstück, Spa und ruhige Tage ohne Trubel. Antworten Sie einfach auf diese Nachricht oder buchen Sie direkt online.",
+          social_text: "Kurz raus, lange entspannen: 3 Nächte zum Preis von 2 #Kurzurlaub #Hotel #Auszeit", season: true, sent: 84, sent_at: new Date(Date.now() - 4 * 864e5).toISOString(), created_at: new Date(Date.now() - 5 * 864e5).toISOString(), bookings: 6, revenue: 2430 }] };
+      }
+      var gEdit = ROLE !== "member";
+      if (p === H + "/gaps" && m === "GET") return ok({ pms_mode: "intern", settings: { threshold: 65 }, days: GP.days, gaps: GP.gaps, offers: GP.offers, can_edit: gEdit, ai: true });
+      if (!gEdit) return deny("Die Angebote stellt die Leitung ein.");
+      if (p === H + "/gaps/suggest" && m === "POST") {
+        var sg = GP.gaps.filter(function (g) { return g.from === b.from; })[0];
+        var sgN = sg ? sg.nights : Math.max(1, Math.round((new Date(b.to) - new Date(b.from)) / 864e5));
+        return ok({ gap: { from: b.from, to: b.to, nights: sgN, occupancy: sg ? sg.occupancy : 52, free_rooms: sg ? sg.free_rooms : 66 },
+          offer: { title: "Auszeit unter der Woche", discount_pct: 15, min_nights: 2, mail_subject: "Ihre Auszeit unter der Woche – 15 % Nachlass",
+            mail_text: "Gönnen Sie sich eine ruhige Auszeit: Für Aufenthalte vom " + b.from + " bis " + b.to + " erhalten Sie bei mindestens zwei Nächten 15 % Nachlass auf unsere Zimmerpreise. Genießen Sie Frühstück, Wellness und entspannte Tage abseits des Trubels. Antworten Sie einfach auf diese Nachricht oder buchen Sie direkt über unsere Website – wir freuen uns auf Sie.",
+            social_text: "Auszeit unter der Woche: 15 % Nachlass vom " + b.from + " bis " + b.to + " #Auszeit #Kurzurlaub #Hotel" }, source: "ki" }); }
+      if (p === H + "/gaps/offers" && m === "POST") {
+        var go = Object.assign({ discount_pct: 15, min_nights: 2, season: false }, b, { id: nid("go"), sent: 0, sent_at: null, bookings: 0, revenue: 0, created_at: new Date().toISOString() });
+        GP.offers.unshift(go); return ok(go); }
+      if ((mm = p.match(/^\/api\/hotels\/[^/]+\/gaps\/offers\/([^/]+)(\/send)?$/))) {
+        var gof = byId(GP.offers, mm[1]); if (!gof) return ok({ error: "Angebot nicht gefunden." }, 404);
+        if (m === "DELETE") { GP.offers = GP.offers.filter(function (x) { return x.id !== mm[1]; }); return ok({ ok: true }); }
+        if (m === "POST" && mm[2]) { gof.sent = (gof.sent || 0) + 126; gof.sent_at = new Date().toISOString(); return ok({ sent: 126, recipients: 131 }); } }
+    }
+
+    /* Stammgast-Kampagnen */
+    if (p === H + "/campaigns" || p === H + "/campaigns/draft" || p === H + "/campaigns/send") {
+      var CG = PMS.campaigns = PMS.campaigns || { segments: {
+        alle: { label: "Alle Gäste mit Einwilligung", total: 412, ready: 388 }, familien: { label: "Familien", total: 96, ready: 90 }, paare: { label: "Paare", total: 174, ready: 165 },
+        geschaeftlich: { label: "Geschäftsreisende", total: 61, ready: 58 }, laengere_aufenthalte: { label: "Längere Aufenthalte (ab 4 Nächten)", total: 88, ready: 80 }, stammgaeste: { label: "Stammgäste (2+ Aufenthalte)", total: 133, ready: 120 } },
+        campaigns: [{ id: "dc1", at: new Date(Date.now() - 20 * 864e5).toISOString(), segment: "stammgaeste", subject: "Ihr Dankeschön: Frühstück für zwei", sent: 120, bookings: 9, revenue: 3180 },
+          { id: "dc2", at: new Date(Date.now() - 45 * 864e5).toISOString(), segment: "familien", subject: "Herbstferien mit der ganzen Familie", sent: 90, bookings: 5, revenue: 2250 }] };
+      var cEdit = ROLE !== "member";
+      if (p === H + "/campaigns" && m === "GET") return ok({ segments: CG.segments, campaigns: CG.campaigns, can_edit: cEdit, ai: true });
+      if (!cEdit) return deny("Die Kampagnen stellt die Leitung ein.");
+      if (p === H + "/campaigns/draft" && m === "POST") {
+        var cTxt = { familien: "Die Ferien kommen näher, und wir haben für Familien viel vorbereitet: großzügige Zimmer mit Platz für alle, ein Kinderfrühstück mit frischem Obst und ein Spielbereich, in dem die Kleinen sich austoben können. Verbringen Sie unbeschwerte Tage mit Ihren Liebsten und lassen Sie uns den Rest übernehmen. Wenn Sie in den nächsten Wochen bei uns buchen, legen wir ein kleines Willkommensgeschenk für die Kinder aufs Zimmer.",
+          paare: "Zeit zu zweit ist kostbar. Gönnen Sie sich einen ruhigen Abend mit Menü bei Kerzenschein, einen Morgen mit spätem Frühstück und Stunden im Spa, in denen nichts zählt außer Ihnen beiden. Für Paare halten wir in den kommenden Wochen besondere Zimmer bereit. Wenn Sie direkt bei uns buchen, begrüßen wir Sie mit einer Flasche Sekt auf dem Zimmer.",
+          geschaeftlich: "Wir wissen, wie wertvoll Ihre Zeit ist. Deshalb finden Sie bei uns schnelles WLAN, einen ruhigen Arbeitsplatz im Zimmer, frühes Frühstück ab 6 Uhr und unkomplizierten Check-in. Bei Buchung direkt über uns erhalten Sie flexible Stornierung bis zum Anreisetag und eine Rechnung, die Ihre Buchhaltung ohne Rückfragen verarbeiten kann.",
+          laengere_aufenthalte: "Wer länger bleibt, soll sich wie zu Hause fühlen. Für Aufenthalte ab vier Nächten bieten wir Ihnen deshalb einen besonderen Nachlass, eine kostenlose Zwischenreinigung und auf Wunsch eine Wäsche-Auffrischung. Nehmen Sie sich die Zeit, die Gegend in Ruhe zu entdecken, und kommen Sie abends in ein Zimmer, das zu Ihrem Rückzugsort wird.",
+          stammgaeste: "Sie waren schon öfter bei uns zu Gast, und genau darüber freuen wir uns sehr. Als kleines Dankeschön haben wir etwas für Sie vorbereitet: Bei Ihrer nächsten Buchung direkt bei uns erhalten Sie ein Upgrade, sofern verfügbar, und ein Frühstück für zwei Personen aufs Haus. Wir haben Ihre Lieblingszimmer im Blick und halten gern eines für Sie frei." };
+        var cSeg = b.segment, cIdea = String(b.idea || "").trim();
+        var cBody = cTxt[cSeg] || "Es ist eine Weile her, und wir würden uns freuen, Sie bald wieder bei uns zu begrüßen. In den kommenden Wochen haben wir einige Neuigkeiten für Sie: frisch renovierte Zimmer, eine erweiterte Frühstückskarte und ein ruhiges Spa mit neuen Anwendungen. Wenn Sie direkt bei uns buchen, erwartet Sie ein kleines Willkommensgeschenk auf dem Zimmer.";
+        return ok({ subject: cIdea ? cIdea.slice(0, 60) : (CG.segments[cSeg] ? "Neues für " + CG.segments[cSeg].label : "Neues aus unserem Haus"), text: cBody, source: "ki" }); }
+      if (p === H + "/campaigns/send" && m === "POST") {
+        var cs = CG.segments[b.segment]; if (!cs) return ok({ error: "Unbekanntes Segment." }, 400);
+        CG.campaigns.unshift({ id: nid("dc"), at: new Date().toISOString(), segment: b.segment, subject: b.subject, sent: cs.ready, bookings: 0, revenue: 0 });
+        return ok({ sent: cs.ready, eligible: cs.ready }); }
+    }
 
     /* Paket 054: Gästerechnung (Folio) – Antworten wie routes-folio.js */
     if ((mm = p.match(/^\/api\/reservations\/([^/]+)\/(folio|folio\/items|folio\/import|folio\/payments|folio\/reopen|invoice)$/)) || (mm = p.match(/^\/api\/(folio-items|folio-payments)\/([^/]+)$/))) {

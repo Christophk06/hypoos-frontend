@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<meta name="referrer" content="no-referrer" />
+<title>Upgrade</title>
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --ink:#0F172A; --paper:#F4F6F9; --brass:#1D4ED8; --border:#E2E8F0; --muted:#475569; --good:#047857; --bad:#B91C1C; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); }
+  .w { max-width: 560px; margin: 0 auto; padding: 22px 16px 40px; }
+  header { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
+  header img { height: 40px; max-width: 120px; object-fit: contain; }
+  .hotel { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 20px; font-weight: 600; flex: 1; }
+  select.lang { font: inherit; font-size: 13px; border: 1px solid var(--border); border-radius: 8px; padding: 5px 6px; background: #fff; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 25px; margin: 4px 0 10px; }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 12px; }
+  .arrow { font-size: 15px; color: var(--muted); }
+  .to { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 22px; font-weight: 600; margin: 2px 0 6px; }
+  .desc { font-size: 14px; color: #374151; white-space: pre-wrap; margin: 6px 0 0; }
+  .price { font-size: 28px; font-weight: 700; margin: 4px 0; } .price small { font-size: 14px; font-weight: 400; color: var(--muted); }
+  dl { margin: 10px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14.5px; } dt { color: var(--muted); } dd { margin: 0; font-weight: 600; }
+  button { font: inherit; border-radius: 10px; min-height: 48px; cursor: pointer; width: 100%; }
+  button.main { background: var(--ink); color: #fff; border: none; font-weight: 700; margin-top: 8px; }
+  button.sec { background: #fff; color: var(--muted); border: 1px solid var(--border); margin-top: 8px; }
+  button:disabled { opacity: .5; }
+  .msg { padding: 14px; border-radius: 10px; font-size: 15px; margin-bottom: 12px; }
+  .err { background: #FEE2E2; color: var(--bad); } .ok { background: #D1FAE5; color: var(--good); }
+  .note { font-size: 12.5px; color: var(--muted); margin-top: 10px; }
+  [dir="rtl"] dl { direction: rtl; }
+</style>
+</head>
+<body>
+<div class="w">
+  <header><img id="logo" alt="" hidden><div class="hotel" id="hotel"></div>
+    <select class="lang" id="lang" aria-label="Sprache / Language"></select></header>
+  <main id="app" aria-live="polite"><p id="loading"></p></main>
+</div>
+<script>
+var API = "https://hpoos-backend-1.onrender.com";
+var L = {
+  de: { load: "Lädt …", title: "Ihr Upgrade-Angebot", now: "Ihre Buchung", up: "Upgrade auf", per: "pro Nacht", total: "Gesamt für {n} Nächte", stay: "Aufenthalt", valid: "Gültig bis", yes: "Upgrade buchen", no: "Nein, danke", done: "Ihr Upgrade ist bestätigt. Wir freuen uns auf Sie!", declined: "Schade – Ihre Buchung bleibt unverändert. Wir freuen uns auf Sie!", gone: "Dieses Angebot ist nicht mehr gültig. Ihre Buchung bleibt unverändert.", notfound: "Dieses Angebot gibt es nicht (mehr).", note: "Der Aufpreis wird zu Ihrer Zimmerrechnung hinzugefügt. Ihre übrige Buchung bleibt unverändert.", err: "Das hat nicht geklappt. Bitte versuchen Sie es erneut." },
+  en: { load: "Loading …", title: "Your upgrade offer", now: "Your booking", up: "Upgrade to", per: "per night", total: "Total for {n} nights", stay: "Stay", valid: "Valid until", yes: "Book the upgrade", no: "No, thanks", done: "Your upgrade is confirmed. We look forward to welcoming you!", declined: "No problem – your booking stays as it is. We look forward to welcoming you!", gone: "This offer is no longer valid. Your booking stays as it is.", notfound: "This offer does not exist (anymore).", note: "The surcharge will be added to your room bill. The rest of your booking stays unchanged.", err: "That did not work. Please try again." },
+  fr: { load: "Chargement …", title: "Votre offre de surclassement", now: "Votre réservation", up: "Surclassement en", per: "par nuit", total: "Total pour {n} nuits", stay: "Séjour", valid: "Valable jusqu’au", yes: "Réserver le surclassement", no: "Non, merci", done: "Votre surclassement est confirmé. Au plaisir de vous accueillir !", declined: "Pas de souci – votre réservation reste inchangée. Au plaisir de vous accueillir !", gone: "Cette offre n’est plus valable. Votre réservation reste inchangée.", notfound: "Cette offre n’existe pas (ou plus).", note: "Le supplément sera ajouté à votre facture. Le reste de votre réservation reste inchangé.", err: "Cela n’a pas fonctionné. Veuillez réessayer." },
+  it: { load: "Caricamento …", title: "La sua offerta di upgrade", now: "La sua prenotazione", up: "Upgrade a", per: "a notte", total: "Totale per {n} notti", stay: "Soggiorno", valid: "Valida fino al", yes: "Prenota l’upgrade", no: "No, grazie", done: "Il suo upgrade è confermato. La aspettiamo!", declined: "Nessun problema – la sua prenotazione resta invariata. La aspettiamo!", gone: "Questa offerta non è più valida. La sua prenotazione resta invariata.", notfound: "Questa offerta non esiste (più).", note: "Il supplemento verrà aggiunto al conto della camera. Il resto della prenotazione resta invariato.", err: "Non ha funzionato. Riprovi, per favore." },
+  es: { load: "Cargando …", title: "Su oferta de mejora", now: "Su reserva", up: "Mejora a", per: "por noche", total: "Total por {n} noches", stay: "Estancia", valid: "Válida hasta", yes: "Reservar la mejora", no: "No, gracias", done: "Su mejora está confirmada. ¡Le esperamos!", declined: "No hay problema: su reserva sigue igual. ¡Le esperamos!", gone: "Esta oferta ya no es válida. Su reserva sigue igual.", notfound: "Esta oferta no existe (o ya no existe).", note: "El suplemento se añadirá a su factura de la habitación. El resto de la reserva no cambia.", err: "No ha funcionado. Inténtelo de nuevo." },
+  pt: { load: "A carregar …", title: "A sua oferta de upgrade", now: "A sua reserva", up: "Upgrade para", per: "por noite", total: "Total por {n} noites", stay: "Estadia", valid: "Válida até", yes: "Reservar o upgrade", no: "Não, obrigado", done: "O seu upgrade está confirmado. Esperamos por si!", declined: "Sem problema – a sua reserva mantém-se. Esperamos por si!", gone: "Esta oferta já não é válida. A sua reserva mantém-se.", notfound: "Esta oferta não existe (mais).", note: "O suplemento será adicionado à fatura do quarto. O resto da reserva mantém-se.", err: "Não funcionou. Tente novamente." },
+  tr: { load: "Yükleniyor …", title: "Oda yükseltme teklifiniz", now: "Rezervasyonunuz", up: "Yükseltme:", per: "gecelik", total: "{n} gece toplam", stay: "Konaklama", valid: "Geçerlilik", yes: "Yükseltmeyi rezerve et", no: "Hayır, teşekkürler", done: "Oda yükseltmeniz onaylandı. Sizi bekliyoruz!", declined: "Sorun değil – rezervasyonunuz aynı kalıyor. Sizi bekliyoruz!", gone: "Bu teklif artık geçerli değil. Rezervasyonunuz aynı kalıyor.", notfound: "Bu teklif mevcut değil (artık).", note: "Ek ücret oda faturanıza eklenecektir. Rezervasyonunuzun geri kalanı değişmez.", err: "İşlem başarısız oldu. Lütfen tekrar deneyin." },
+  ja: { load: "読み込み中 …", title: "アップグレードのご案内", now: "ご予約", up: "アップグレード先", per: "1泊あたり", total: "{n}泊の合計", stay: "ご滞在", valid: "有効期限", yes: "アップグレードを予約", no: "いいえ、結構です", done: "アップグレードが確定しました。お越しをお待ちしております。", declined: "承知しました。ご予約はそのままです。お越しをお待ちしております。", gone: "このご案内は有効期限が切れています。ご予約はそのままです。", notfound: "このご案内は存在しません。", note: "追加料金はお部屋のご請求に加算されます。その他のご予約内容は変わりません。", err: "うまくいきませんでした。もう一度お試しください。" },
+  zh: { load: "加载中 …", title: "您的升级优惠", now: "您的预订", up: "升级至", per: "每晚", total: "{n}晚合计", stay: "入住", valid: "有效期至", yes: "预订升级", no: "不用了，谢谢", done: "您的升级已确认。期待您的光临！", declined: "没问题，您的预订保持不变。期待您的光临！", gone: "此优惠已失效，您的预订保持不变。", notfound: "此优惠不存在（或已失效）。", note: "差价将计入您的房费账单，预订的其他内容不变。", err: "操作失败，请重试。" },
+  ar: { load: "جارٍ التحميل …", title: "عرض الترقية الخاص بك", now: "حجزك", up: "الترقية إلى", per: "لليلة", total: "الإجمالي لـ {n} ليالٍ", stay: "الإقامة", valid: "صالح حتى", yes: "احجز الترقية", no: "لا، شكرًا", done: "تم تأكيد ترقيتك. نتطلع إلى استقبالك!", declined: "لا مشكلة – يبقى حجزك كما هو. نتطلع إلى استقبالك!", gone: "هذا العرض لم يعد صالحًا. يبقى حجزك كما هو.", notfound: "هذا العرض غير موجود.", note: "ستُضاف الرسوم الإضافية إلى فاتورة غرفتك. يبقى باقي الحجز دون تغيير.", err: "لم ينجح ذلك. يرجى المحاولة مرة أخرى." }
+};
+var NAMES = { de: "Deutsch", en: "English", fr: "Français", it: "Italiano", es: "Español", pt: "Português", tr: "Türkçe", ja: "日本語", zh: "中文", ar: "العربية" };
+var token = new URLSearchParams(location.search).get("t") || "";
+var data = null, lang = (new URLSearchParams(location.search).get("lang") || navigator.language || "de").slice(0, 2).toLowerCase();
+if (!L[lang]) lang = "de";
+function t(k, n) { return (L[lang][k] || L.en[k] || "").replace("{n}", n); }
+function h(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+function money(n) { try { return new Intl.NumberFormat(lang === "en" ? "en-GB" : lang, { style: "currency", currency: (data && data.hotel.currency) || "EUR" }).format(n); } catch (e) { return n + " €"; } }
+function day(iso) { try { return new Date(String(iso).slice(0, 10) + "T12:00:00Z").toLocaleDateString(lang === "en" ? "en-GB" : lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }); } catch (e) { return iso; } }
+var sel = document.getElementById("lang");
+Object.keys(NAMES).forEach(function (k) { var o = document.createElement("option"); o.value = k; o.textContent = NAMES[k]; sel.appendChild(o); });
+sel.onchange = function () { lang = sel.value; render(); };
+function render(msg, cls) {
+  document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr"; sel.value = lang;
+  var app = document.getElementById("app");
+  if (!data) { app.innerHTML = msg ? '<div class="msg ' + (cls || "err") + '">' + h(msg) + "</div>" : "<p>" + h(t("load")) + "</p>"; return; }
+  document.getElementById("hotel").textContent = data.hotel.name || "";
+  document.title = (data.hotel.name || "") + " – " + t("title");
+  if (data.hotel.logo && /^data:image\/(png|jpe?g|webp|svg\+xml);base64,/.test(data.hotel.logo)) { var lg = document.getElementById("logo"); lg.src = data.hotel.logo; lg.hidden = false; }
+  var top = msg ? '<div class="msg ' + (cls || "err") + '" role="status">' + h(msg) + "</div>" : "";
+  if (data.status !== "offen") {
+    var m = data.status === "angenommen" ? t("done") : data.status === "abgelehnt" ? t("declined") : t("gone");
+    app.innerHTML = top + '<div class="msg ' + (data.status === "angenommen" ? "ok" : data.status === "abgelehnt" ? "ok" : "err") + '">' + h(m) + "</div>"; return;
+  }
+  app.innerHTML = top + "<h1>" + h(t("title")) + "</h1>" +
+    '<div class="box"><div class="arrow">' + h(t("now")) + ": " + h(data.from || "") + "</div>" +
+    '<div class="arrow">' + h(t("up")) + "</div><div class=\"to\">" + h(data.to) + "</div>" +
+    (data.to_description ? '<p class="desc">' + h(data.to_description) + "</p>" : "") +
+    '<div class="price">+ ' + h(money(data.price_per_night)) + " <small>" + h(t("per")) + "</small></div>" +
+    "<dl><dt>" + h(t("total", data.nights)) + "</dt><dd>" + h(money(data.total)) + "</dd><dt>" + h(t("stay")) + "</dt><dd>" + h(day(data.arrival)) + " – " + h(day(data.departure)) + "</dd><dt>" + h(t("valid")) + "</dt><dd>" + h(day(data.expires_at)) + "</dd></dl></div>" +
+    '<button class="main" id="yes">' + h(t("yes")) + '</button><button class="sec" id="no">' + h(t("no")) + "</button>" +
+    '<p class="note">' + h(t("note")) + "</p>";
+  document.getElementById("yes").onclick = function () { act("accept"); };
+  document.getElementById("no").onclick = function () { act("decline"); };
+}
+function act(a) {
+  var b = document.querySelectorAll("button"); for (var i = 0; i < b.length; i++) b[i].disabled = true;
+  fetch(API + "/api/public/upgrade/" + encodeURIComponent(token) + "/" + a, { method: "POST", headers: { "Content-Type": "application/json", "X-Lang": lang } })
+    .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+    .then(function (x) { if (x.ok) { data.status = x.j.status; render(); } else { render(x.j && x.j.error || t("err")); } })
+    .catch(function () { render(t("err")); });
+}
+render();
+if (!/^[A-Za-z0-9_-]{24,}$/.test(token)) render(t("notfound"));
+else fetch(API + "/api/public/upgrade/" + encodeURIComponent(token), { headers: { "X-Lang": lang } })
+  .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
+  .then(function (x) { if (!x.ok) return render(x.j && x.j.error || t("notfound")); data = x.j; if (!new URLSearchParams(location.search).get("lang") && L[data.language]) lang = data.language; render(); })
+  .catch(function () { render(t("err")); });
+</script>
+</body>
+</html>

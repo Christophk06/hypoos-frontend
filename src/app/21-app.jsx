@@ -462,6 +462,7 @@ function App(){
           {tab==="emergency" && role!=="member" && role!=="viewer" && <EmergencyMailSettings hotel={hotel} api={api} me={me} />}
           {tab==="laundry" && <LaundryView hotel={hotel} api={api} />}
           {tab==="minibar" && <MinibarView hotel={hotel} api={api} />}
+          {tab==="breakfast" && hotel.pms_mode==="intern" && <PrognosisCard hotel={hotel} api={api} part="breakfast" />}
           {tab==="breakfast" && <BreakfastView hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="housing" && <HousingView hotel={hotel} api={api} members={members} />}
           {tab==="rates" && <RatesView hotel={hotel} api={api} />}
@@ -488,6 +489,7 @@ function App(){
           {tab==="arrivals" && <ArrivalsView hotels={hotels} hotel={hotel} api={api} role={role} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="reviews" && (role==="admin" || canManageDept("Rezeption & Empfang")) && <GoogleReviewsSync hotel={hotel} api={api} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} onDone={()=>{}} />}
           {tab==="reviews" && <ReviewsView hotel={hotel} api={api} role={role} />}
+          {tab==="energy" && hotel.pms_mode==="intern" && <PrognosisCard hotel={hotel} api={api} part="energy" />}
           {tab==="energy" && <EnergyView hotel={hotel} api={api} role={role} />}
           {tab==="help" && <HelpView onOpen={setTab} />}
           {tab==="wishes" && <FeatureRequestsView api={api} me={me} orgId={orgId} />}

@@ -42,6 +42,57 @@ function GuestJourneyView({hotel, api, setTab}){
               </Card>; })}
           </div>
         </div>; })}
+      <CampaignCard hotel={hotel} api={api} />
     </div>
+  );
+}
+
+// ============================================================ Paket 061: KI-Stammgast-Kampagnen
+const CAMP_SEG = { alle:"Alle Gäste mit Einwilligung", familien:"Familien", paare:"Paare", geschaeftlich:"Geschäftsreisende", laengere_aufenthalte:"Längere Aufenthalte (ab 4 Nächten)", stammgaeste:"Stammgäste (2+ Aufenthalte)" };
+function CampaignCard({hotel, api}){
+  const [d,setD] = useState(null); const [err,setErr] = useState(""); const [msg,setMsg] = useState(""); const [busy,setBusy] = useState("");
+  const [seg,setSeg] = useState("alle"); const [idea,setIdea] = useState(""); const [draft,setDraft] = useState(null);
+  const money = moneyOf(hotel);
+  const load = useCallback(()=>api("/api/hotels/"+hotel.id+"/campaigns").then(setD).catch(e=>setErr(e.message)),[api, hotel.id]);
+  useEffect(()=>{ load(); },[load]);
+  if(!d) return err && !/sehen die Leitung/.test(err) ? <Card style={{marginTop:14}}><ErrorText>{err}</ErrorText></Card> : null;
+  const write = async () => { setBusy("draft"); setErr(""); setMsg(""); try { setDraft(await api("/api/hotels/"+hotel.id+"/campaigns/draft","POST",{segment:seg, idea})); } catch(e){ setErr(e.message); } finally { setBusy(""); } };
+  const send = async () => { const n = d.segments[seg]?.ready||0;
+    if(!window.confirm(tf("Kampagne an {0} Gäste schicken? Jeder Gast bekommt höchstens eine Werbe-Mail in 30 Tagen.", n))) return;
+    setBusy("send"); setErr(""); try { const r = await api("/api/hotels/"+hotel.id+"/campaigns/send","POST",{segment:seg, subject:draft.subject, text:draft.text}); setDraft(null); setMsg(tf("{0} Mails verschickt.", r.sent)); load(); } catch(e){ setErr(e.message); } finally { setBusy(""); } };
+  const total = d.segments.alle?.total || 0;
+  return (
+    <Card style={{marginTop:14}}>
+      <h3 className="ui-h" style={{fontSize:17,fontWeight:600,margin:0}}>{tf("Stammgast-Kampagnen")}</h3>
+      <div style={{fontSize:13,color:INK_MUTED,margin:"4px 0 10px"}}>{tf("Frühere Gäste mit Einwilligung gezielt ansprechen – in ihrer Sprache und mit Abmeldelink. Jede Direktbuchung spart die Provision der Buchungsportale.")}</div>
+      {total===0 ? <div style={{fontSize:13.5,color:INK_MUTED}}>{tf("Noch keine Gäste mit bestätigter Einwilligung. Gäste können bei der Anreise oder an der Rezeption zustimmen (Anlass-Mails / Gästeprofil).")}</div> : <>
+        <div style={{display:"flex",gap:8,flexWrap:"wrap",marginBottom:10}}>
+          {Object.entries(d.segments).filter(([,v])=>v.total>0).map(([k,v])=><button key={k} aria-pressed={seg===k} onClick={()=>{ setSeg(k); setDraft(null); }}
+            style={{...smallBtn, ...(seg===k?{background:INK,color:"#fff",borderColor:INK}:{})}}>{tf(CAMP_SEG[k]||v.label)} <span data-no-i18n="">({v.ready}/{v.total})</span></button>)}
+        </div>
+        <div style={{fontSize:12,color:INK_MUTED,marginBottom:8}}>{tf("Zahlen: erreichbar jetzt / gesamt (wer in den letzten 30 Tagen schon eine Werbe-Mail bekam, wartet).")}</div>
+        {d.can_edit && !draft && <div style={{display:"flex",gap:8,flexWrap:"wrap",alignItems:"flex-end"}}>
+          <div style={{flex:1,minWidth:240}}><Field label={tf("Idee oder Anlass (optional)")}><input className="input" value={idea} onChange={e=>setIdea(e.target.value)} placeholder={tf("z. B. Frühlings-Wellness, Skisaison, Pfingstferien, 10 % für Direktbucher")} /></Field></div>
+          <button className="btn-primary" style={{marginBottom:10}} disabled={!!busy} onClick={write}>{busy==="draft" ? tf("Schreibt…") : d.ai ? tf("Text von der KI schreiben lassen") : tf("Textvorlage laden")}</button>
+        </div>}
+        {draft && <div style={{border:`1px solid ${BORDER}`,borderRadius:10,padding:12}}>
+          <div style={{fontSize:12,color:INK_MUTED,marginBottom:6}}>{draft.source==="ki" ? tf("Vorschlag der KI – bitte prüfen und anpassen. Gäste in anderen Sprachen bekommen eine Übersetzung.") : tf("Textvorlage – bitte anpassen.")}</div>
+          <Field label={tf("Betreff")}><input className="input" value={draft.subject} onChange={e=>setDraft(x=>({...x,subject:e.target.value}))} /></Field>
+          <Field label={tf("Text")}><textarea className="input" rows={6} value={draft.text} onChange={e=>setDraft(x=>({...x,text:e.target.value}))} /></Field>
+          <div style={{display:"flex",gap:8,justifyContent:"flex-end"}}>
+            <button style={smallBtn} onClick={()=>setDraft(null)}>{tf("Abbrechen")}</button>
+            <button className="btn-primary" disabled={!!busy || !(d.segments[seg]?.ready>0)} onClick={send}>{busy==="send" ? tf("Verschickt…") : tf("An {0} Gäste schicken", d.segments[seg]?.ready||0)}</button>
+          </div>
+        </div>}
+      </>}
+      {err && <ErrorText>{err}</ErrorText>}
+      {msg && <div role="status" style={{fontSize:13.5,color:GOOD_TEXT,marginTop:6}}>{msg}</div>}
+      {d.campaigns.length>0 && <div style={{marginTop:12}}>
+        <div style={{fontSize:13,fontWeight:600,marginBottom:4}}>{tf("Verschickte Kampagnen")}</div>
+        {d.campaigns.map(c=><div key={c.id} style={{fontSize:13,padding:"5px 0",borderBottom:`1px solid ${BORDER}`}}>
+          <b data-no-i18n="">{c.subject}</b> <span style={{color:INK_MUTED}}>· {fmtDate(c.at.slice(0,10))} · {tf(CAMP_SEG[c.segment] || c.segment)} · {tf("{0} Mails", c.sent)} · {tf("{0} Direktbuchungen · {1}", c.bookings, money(c.revenue))}</span>
+        </div>)}
+      </div>}
+    </Card>
   );
 }

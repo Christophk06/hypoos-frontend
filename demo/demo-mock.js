@@ -388,6 +388,12 @@
       if (st === "eingecheckt") { var orm = byId(D.rooms, roomId); if (orm) orm.occupancy = "Belegt"; }
       PMS.res.push(row);
     }
+    [["Hannah Brandt", "de", "rc-dz", 6, 3, "Booking.com 4012345678", "Booking.com"], ["Thomas Wright", "en", "rc-dzs", 9, 2, "Expedia 7391025846", "Expedia"], ["Claire Fontaine", "fr", "rc-js", 15, 4, "Booking.com 4012345912", "Booking.com"]].forEach(function (x, k) {
+      var kc = PMS.cats.find(function (c) { return c.id === x[2]; }), ka = add(todayIso, x[3]);
+      PMS.res.push({ id: "rv-k" + (k + 1), hotel_id: hid, ref: PMS.nextRef(), status: "bestätigt", arrival: ka, departure: add(ka, x[4]), guest_name: x[0], email: null, phone: null, language: x[1], adults: 2, children: 0,
+        category_id: x[2], room_id: null, source: "kanal", channel_name: x[6], price_total: kc.base_price * x[4], deposit_amount: null, deposit_paid: false, notes: x[5], arrival_guest_id: null,
+        created_at: new Date(Date.now() - (k + 1) * 3 * 3600000).toISOString(), checked_in_at: null, checked_out_at: null, cancelled_at: null, cancel_reason: null });
+    });
   })();
 
   /* Kasse, Schlüssel, Dienstkleidung, Umfrage, Tagesinfo */
@@ -3324,6 +3330,29 @@
       if (has("active")) o.active = bb.active !== false;
       if (has("online")) o.online = !!bb.online;
       return o; };
+    if (p === H + "/channel" || p === H + "/channel/remote" || p === H + "/channel/sync" || p === H + "/channel/webhook-secret") {
+      var CH = D.channel_demo = D.channel_demo || { conn: null, init: false };
+      var chMin = function (n) { return new Date(Date.now() - n * 60000).toISOString(); };
+      if (!CH.init) { CH.init = true; var chMap = {}; ["rc-dz", "rc-ez", "rc-dzs"].forEach(function (id, i) { chMap[id] = { room_type_id: "a1b2c3d4-0000-4000-8000-00000000000" + (i + 1), rate_plan_id: "b1b2c3d4-0000-4000-8000-00000000000" + (i + 1) }; });
+        CH.conn = { environment: "staging", property_id: "6f1c2b4e-8a3d-4c57-9e21-5b7d0a4f3c18", mapping: chMap, enabled: true, has_key: true, webhook_url: "https://hpoos-backend-1.onrender.com/api/channel/channex/demo-token-7f3a9c1e5b2d4086",
+          last_ari_at: chMin(12), last_pull_at: chMin(4), last_result: { ari: { availability: 46, restrictions: 58, warnings: [] }, pull: { new: 3, modified: 1, cancelled: 0, unmapped: 0 }, error: null } }; }
+      if (p === H + "/channel") {
+        if (m === "GET") return ok({ connection: CH.conn, pms_mode: D.hotel.pms_mode || "intern" });
+        if (ROLE !== "admin") return deny("Den Channel-Manager richten Admins ein.");
+        if (m === "DELETE") { CH.conn = null; return ok({ ok: true }); }
+        if (m === "PUT") { var old = CH.conn || {}, key = String(b.api_key || "").trim();
+          CH.conn = Object.assign({ webhook_url: "https://hpoos-backend-1.onrender.com/api/channel/channex/demo-token-7f3a9c1e5b2d4086", last_ari_at: null, last_pull_at: null, last_result: null }, old,
+            { environment: b.environment === "production" ? "production" : "staging", property_id: String(b.property_id || old.property_id || ""), mapping: b.mapping && typeof b.mapping === "object" ? b.mapping : (old.mapping || {}), enabled: b.enabled !== false, has_key: !!key || !!old.has_key });
+          return ok({ connection: CH.conn }); } }
+      if (p === H + "/channel/remote" && m === "GET") { if (ROLE !== "admin") return deny("Den Channel-Manager richten Admins ein.");
+        var rts = [["a1b2c3d4-0000-4000-8000-000000000001", "Double Room", 14], ["a1b2c3d4-0000-4000-8000-000000000002", "Single Room", 6], ["a1b2c3d4-0000-4000-8000-000000000003", "Superior Double", 8], ["a1b2c3d4-0000-4000-8000-000000000004", "Junior Suite", 4]];
+        var rps = []; rts.forEach(function (t, i) { rps.push({ id: "b1b2c3d4-0000-4000-8000-00000000000" + (i + 1), title: "Best Available Rate", room_type_id: t[0], currency: "EUR" }, { id: "c1b2c3d4-0000-4000-8000-00000000000" + (i + 1), title: "Non-Refundable", room_type_id: t[0], currency: "EUR" }); });
+        return ok({ room_types: rts.map(function (t) { return { id: t[0], title: t[1], count: t[2] }; }), rate_plans: rps }); }
+      if (p === H + "/channel/sync" && m === "POST") { if (ROLE !== "admin") return deny("Den Channel-Manager richten Admins ein."); if (!CH.conn) return ok({ error: "Kein Channel-Manager verbunden." }, 400);
+        var sres = { ari: { availability: 46, restrictions: 58, warnings: [] }, pull: { new: 2, modified: 0, cancelled: 1, unmapped: 0 }, error: null };
+        CH.conn.last_ari_at = CH.conn.last_pull_at = new Date().toISOString(); CH.conn.last_result = sres; return ok({ pull: sres.pull, ari: { availability: 46, restrictions: 58 } }); }
+      if (p === H + "/channel/webhook-secret" && m === "GET") { if (ROLE !== "admin") return deny("Den Channel-Manager richten Admins ein."); return ok({ header: "X-Channex-Webhook-Secret", secret: "demo-geheimnis-4f8a1c7e92b3d605a8e1f47c3" }); }
+    }
     if (p === H + "/room-categories") {
       if (m === "POST") { if (!pmsW) return deny(PMS_DENIED); var pco; try { pco = pmsCat(b, false); } catch (e) { return pmsBad(e.message); }
         var pcn = Object.assign({ id: nid("rc"), hotel_id: D.hotel.id, code: null, max_adults: 2, max_children: 0, base_price: null, description: null, sort: 0, active: true, online: false, created_at: new Date().toISOString() }, pco); PMS.cats.push(pcn); return ok(pcn); }

@@ -91,7 +91,7 @@ function PmsReservationDialog({hotel, api, initial, categories, rooms, onClose, 
           <Field label={tf("Preis gesamt")}><input className="input" inputMode="decimal" value={f.price_total} onChange={e=>set("price_total",e.target.value)} placeholder={quote && quote.total!=null ? String(quote.total) : ""} /></Field>
           <Field label={tf("Anzahlung")}><input className="input" inputMode="decimal" value={f.deposit_amount} onChange={e=>set("deposit_amount",e.target.value)} /></Field>
           <Field label={tf("Herkunft")}><select className="input" value={f.source} onChange={e=>set("source",e.target.value)}>
-            {[["telefon","Telefon"],["mail","E-Mail"],["hand","Persönlich"],["online","Online"]].map(([v,l])=><option key={v} value={v}>{tf(l)}</option>)}</select></Field>
+            {[["telefon","Telefon"],["mail","E-Mail"],["hand","Persönlich"],["online","Online"],...(f.source==="kanal" ? [["kanal","Kanal"]] : [])].map(([v,l])=><option key={v} value={v}>{v==="kanal" && initial.channel_name ? initial.channel_name : tf(l)}</option>)}</select></Field>
           {groups && (groups.companies.length>0 || f.company_id) && <Field label={tf("Firma")}><select className="input" value={f.company_id||""} onChange={e=>set("company_id",e.target.value)}>
             <option value="">{tf("– ohne –")}</option>{groups.companies.map(c=><option key={c.id} value={c.id}>{c.name}</option>)}</select></Field>}
           {groups && (groups.allots.length>0 || f.allotment_id) && <Field label={tf("Kontingent")}><select className="input" value={f.allotment_id||""} onChange={e=>{ const a = groups.allots.find(x=>x.id===e.target.value); setF(x=>({...x, allotment_id:e.target.value, company_id: a?.company_id || x.company_id, arrival: x.arrival || a?.arrival || "", departure: x.departure || a?.departure || ""})); }}>
@@ -133,7 +133,7 @@ function PmsReservationActions({r, rooms, api, hotel, onEdit, onChanged, onClose
           <b style={{fontSize:17,flex:1}} data-no-i18n="">{r.guest_name}</b>
           <button style={linkBtn} onClick={onClose} aria-label={tf("Schließen")}>✕</button>
         </div>
-        <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}} data-no-i18n="">{r.ref} · <Pill color={st.fg} bg={st.bg}>{tf(st.label)}</Pill></div>
+        <div style={{fontSize:13,color:INK_MUTED,marginBottom:10}} data-no-i18n="">{r.ref} · <Pill color={st.fg} bg={st.bg}>{tf(st.label)}</Pill>{r.channel_name ? <> · <Pill color={BRASS_TEXT} bg={BRASS_SOFT}>{r.channel_name}</Pill></> : null}</div>
         <div style={{fontSize:14,lineHeight:1.7}}>
           <div>{pmsDay(r.arrival,{weekday:"short",day:"2-digit",month:"short"})} – {pmsDay(r.departure,{weekday:"short",day:"2-digit",month:"short"})} · {tfNights(pmsNights(r.arrival,r.departure))}</div>
           <div>{tf("{0} Erwachsene", r.adults)}{r.children ? " · "+tf("{0} Kinder", r.children) : ""}</div>
@@ -283,7 +283,7 @@ function PmsReservationsView({hotel, api, role, myDepts, onHotel}){
           <thead><tr style={{background:PAPER,textAlign:"start"}}>{["Gast","Zeitraum","Personen","Zimmer","Status",""].map(h=><th key={h} scope="col" style={{padding:"8px 10px",textAlign:"start",fontWeight:600}}>{h ? tf(h) : <span className="sr-only">{tf("Aktionen")}</span>}</th>)}</tr></thead>
           <tbody>{list.map(r=>{ const st = PMS_STATUS[r.status]||PMS_STATUS["bestätigt"];
             return <tr key={r.id} style={{borderTop:`1px solid ${BORDER}`}}>
-              <td style={{padding:"8px 10px"}}><b data-no-i18n="">{r.guest_name}</b><div style={{fontSize:12,color:INK_MUTED}} data-no-i18n="">{r.ref}{r.email ? " · "+r.email : ""}</div></td>
+              <td style={{padding:"8px 10px"}}><b data-no-i18n="">{r.guest_name}</b><div style={{fontSize:12,color:INK_MUTED}} data-no-i18n="">{r.ref}{r.channel_name ? " · "+r.channel_name : ""}{r.email ? " · "+r.email : ""}</div></td>
               <td style={{padding:"8px 10px"}} data-no-i18n="">{pmsDay(r.arrival,{day:"2-digit",month:"2-digit"})} – {pmsDay(r.departure,{day:"2-digit",month:"2-digit",year:"2-digit"})}</td>
               <td style={{padding:"8px 10px"}}>{r.adults}{r.children ? " + "+r.children : ""}</td>
               <td style={{padding:"8px 10px"}}>{r.room_id ? <><span data-no-i18n="">{roomNo(r.room_id)||"–"}</span>{["angefragt","bestätigt"].includes(r.status) && r.arrival<=today && (()=>{ const rs = (grid.rooms.find(x=>x.id===r.room_id)||{}).status; const ok = rs==="Sauber"||rs==="Kontrolliert";
@@ -353,6 +353,7 @@ function PmsCategoriesView({hotel, api, role, myDepts, onHotel}){
       </Card>}
       <PmsRatesCard hotel={hotel} api={api} cats={cats||[]} />
       <PmsOnlineBookingCard hotel={hotel} api={api} cats={cats||[]} />
+      {role==="admin" && <ChannelManagerCard hotel={hotel} api={api} cats={cats||[]} />}
       {role==="admin" && <div style={{marginTop:18,fontSize:13,color:INK_MUTED}}>
         <button style={{...linkBtn,color:BAD,paddingInlineStart:0}} onClick={async()=>{ if(!window.confirm(tf("Ouverture als PMS für dieses Hotel ausschalten? Reservierungen bleiben gespeichert, die Bereiche werden ausgeblendet."))) return;
           try { const r = await api("/api/hotels/"+hotel.id+"/pms-mode","PUT",{mode:"extern"}); onHotel && onHotel({...hotel, pms_mode:r.pms_mode}); } catch(e){ setErr(e.message); } }}>{tf("Ouverture als PMS ausschalten")}</button>

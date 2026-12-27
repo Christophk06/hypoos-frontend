@@ -489,6 +489,7 @@ function ReviewsView({hotel, api, role}){
           </div>
         </div>}
       </Card>
+      {(sum || lead) && <ReviewActionsCard hotel={hotel} api={api} summaryId={data.summary?.id} problems={sum?.probleme||[]} />}
       {lead && <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",marginBottom:12}}>
         <select className="input" aria-label={tf("Quelle")} style={{width:"auto"}} value={source} onChange={e=>setSource(e.target.value)}>{Object.entries(REVIEW_SOURCE_LABELS).map(([k,l])=><option key={k} value={k}>{tf(l)}</option>)}</select>
         <FileButton primary label={tf("Bewertungen importieren (Excel/CSV)")} busy={busy==="import"} onFile={importFile} title={tf("Spalten z. B. Bewertung, Text, Datum, Autor – wie im Export des Portals")} />

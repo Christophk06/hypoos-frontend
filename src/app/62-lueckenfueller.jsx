@@ -27,7 +27,7 @@ function GapFillerCard({hotel, api}){
       {msg && <div role="status" style={{fontSize:13.5,color:GOOD_TEXT,marginBottom:6}}>{msg}</div>}
       {!d.gaps.length && <div style={{fontSize:13.5,color:GOOD_TEXT}}>{tf("Keine schwachen Nächte in den nächsten 30 Tagen.")}</div>}
       {d.gaps.map(g=><div key={g.from} style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap",padding:"6px 0",borderBottom:`1px solid ${BORDER}`,fontSize:13.5}}>
-        <b style={{flex:1,minWidth:200}}>{fmtDate(g.from)} – {fmtDate(g.to)} <span style={{fontWeight:400,color:INK_MUTED}}>· {tfNights(g.nights)} · {tf("Ø {0} % belegt", g.occupancy)} · {tf("{0} Zimmer frei", g.free_rooms)}</span></b>
+        <b style={{flex:1,minWidth:200}}>{fmtDate(g.from)} – {fmtDate(g.to)} <span style={{fontWeight:400,color:INK_MUTED}}>· {tfNights(g.nights)} · {tf("Ø {0} % belegt", String(g.occupancy).replace(".", ","))} · {tf("{0} Zimmer frei", g.free_rooms)}</span></b>
         {d.can_edit && <button style={smallBtn} disabled={!!busy} onClick={()=>suggest(g)}>{busy==="s"+g.from ? tf("Denkt nach…") : d.ai ? tf("Angebot von der KI") : tf("Angebot vorschlagen")}</button>}
       </div>)}
       {draft && <div style={{border:`1px solid ${BORDER}`,borderRadius:10,padding:12,marginTop:10}}>

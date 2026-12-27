@@ -213,6 +213,14 @@
     { id: "ctr-1", hotel_id: AH, kind: "betrag", value: 3, valid_from: yr0 + "-01-01", vat_rate: 10, min_age: 15, note: "Beispiel für die Demo. Satz und Befreiungen bitte bei der Gemeinde bestätigen lassen.", source_url: null },
     { id: "ctr-2", hotel_id: AH, kind: "betrag", value: 3.2, valid_from: new Date(Date.UTC(yr0, curM, 1)).toISOString().slice(0, 10), vat_rate: 10, min_age: 15, note: "Beispiel: Satzänderung im nächsten Monat", source_url: null }];
   function nid(p) { return "demo-" + p + "-" + (nextId++); }
+  var PROG = { settings: { breakfast_pct: 90, margin_pct: 5, kwh_per_room_night: 8, kwh_price: 0.28, min_floor_rooms: 3, basket: [
+    { name: "Eier", unit: "Stk", per_guest: 1.2 }, { name: "Gebäck / Semmeln", unit: "Stk", per_guest: 2 }, { name: "Brot", unit: "g", per_guest: 60 }, { name: "Butter", unit: "g", per_guest: 20 },
+    { name: "Marmelade / Honig", unit: "g", per_guest: 30 }, { name: "Wurst und Käse", unit: "g", per_guest: 70 }, { name: "Joghurt", unit: "g", per_guest: 80 }, { name: "Obst", unit: "g", per_guest: 150 },
+    { name: "Müsli / Cerealien", unit: "g", per_guest: 40 }, { name: "Kaffee (Bohnen)", unit: "g", per_guest: 18 }, { name: "Milch", unit: "l", per_guest: 0.2 }, { name: "Orangensaft", unit: "l", per_guest: 0.15 }] } };
+  var RACT = [
+    { summary_id: "rs-1", thema: "WLAN im 3. Stock schwach", abteilung: "IT & Systeme", anzahl: 6, vorschlag: "Zusätzlichen Access Point auf Etage 3 installieren und Kanäle prüfen.", task_id: "demo-task-ra1", created_at: new Date(Date.now() - 28 * 86400000).toISOString(), task_status: "Abgeschlossen", due_date: add(todayIso, -14), trend: "nicht_mehr_genannt", now_count: 0 },
+    { summary_id: "rs-1", thema: "Frühstück: Eier oft kalt", abteilung: "Food & Beverage", anzahl: 5, vorschlag: "Warmhaltung am Buffet erneuern und Eier in kleineren Chargen nachlegen.", task_id: "demo-task-ra2", created_at: new Date(Date.now() - 24 * 86400000).toISOString(), task_status: "In Arbeit", due_date: add(todayIso, 3), trend: "weniger", now_count: 1 },
+    { summary_id: "rs-1", thema: "Lange Wartezeit beim Check-in", abteilung: "Rezeption & Empfang", anzahl: 4, vorschlag: "Zwischen 15 und 18 Uhr zweite Person am Empfang einplanen, Online-Check-in bewerben.", task_id: "demo-task-ra3", created_at: new Date(Date.now() - 21 * 86400000).toISOString(), task_status: "Nicht begonnen", due_date: add(todayIso, 7), trend: "offen", now_count: null }];
   // --- Ortstaxe: Rechenstelle wie city-tax.js im Server
   function ctR2(n) { return Math.round((Number(n) + Number.EPSILON) * 100) / 100; }
   function ctIsDay(v) { return /^\d{4}-\d{2}-\d{2}$/.test(String(v || "")) && !isNaN(Date.parse(v + "T12:00:00Z")) && new Date(v + "T12:00:00Z").toISOString().slice(0, 10) === v; }
@@ -3778,6 +3786,35 @@
       var cg = cl.reduce(function (s2, r) { return s2 + Number(r.price_total || 0) + (r.co_folio ? r.co_folio.gross : 0); }, 0), cyr = Number(todayIso.slice(0, 4)), cseq = D.invoices.filter(function (x) { return x.year === cyr; }).length + 1;
       var cinv = { id: nid("inv"), hotel_id: D.hotel.id, event_id: null, kind: "Rechnung", year: cyr, seq: cseq, number: cyr + "-" + String(cseq).padStart(4, "0"), issued_on: todayIso, due_on: add(todayIso, coi.payment_days || 14), recipient: coi.name + "\n" + (coi.address || ""), recipient_uid: coi.vat_id || null, items: cl.map(function (r) { return { label: r.guest_name + " (" + r.ref + ")", qty: 1, unit: "", unit_price: Number(r.price_total || 0), tax_rate: 10 }; }), prices_gross: true, gross_total: Math.round(cg * 100) / 100, net_total: Math.round(cg / 1.1 * 100) / 100, tax_total: Math.round(cg * 10 / 11 * 100) / 100, deducted: 0, currency: D.hotel.currency || "EUR", status: "offen", created_at: new Date().toISOString() };
       D.invoices.unshift(cinv); cl.forEach(function (r) { r.invoice_id = cinv.id; }); return ok({ id: cinv.id, number: cinv.number, gross_total: cinv.gross_total, status: "offen" }); }
+
+    // Paket 062: Prognose (Frühstück, Einkauf, Etagen, Energie)
+    if (p === H + "/prognosis" && m === "PUT") { PROG.settings = Object.assign({}, PROG.settings, b || {}); return ok({ settings: PROG.settings }); }
+    if (p === H + "/prognosis/tips" && m === "POST") {
+      var wd = function (n) { return ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"][new Date(add(todayIso, n) + "T00:00:00Z").getUTCDay()]; };
+      var fri = 1; while (wd(fri) !== "Fr" && fri < 8) fri++;
+      return ok({ tips: [
+        "Einkauf bis " + wd(fri) + ", " + add(todayIso, fri) + ": Am Wochenende werden rund 225 Frühstücke erwartet, also etwa 12 % mehr Eier, Gebäck und Joghurt bestellen.",
+        "Frühstücksdienst am " + add(todayIso, fri + 1) + " um eine Person verstärken, da über 220 Frühstücksgäste erwartet werden.",
+        "Etage 5 von Dienstag bis Donnerstag absenken (Heizung/Klima aus, Reinigung bündeln): Es bleiben 28 Zimmer leer, etwa 63 kWh pro Nacht.",
+        "Ankünfte der nächsten Tage auf den Etagen 1 bis 3 zuteilen, damit Etage 4 (schwache Auslastung) nicht unnötig geöffnet werden muss."
+      ] }); }
+    if (p === H + "/prognosis" && m === "GET") {
+      var days = Number(q && q.get ? q.get("days") : 7) === 14 ? 14 : 7, S = PROG.settings, bf = [], fl = [], tot = 0, emp = 0;
+      for (var pd = 1; pd <= days; pd++) { var dw = new Date(add(todayIso, pd) + "T00:00:00Z").getUTCDay(), we = (dw === 5 || dw === 6) ? 1 : 0, rms = 96 + ((pd * 7) % 11) + we * 18, gs = Math.round(rms * 1.62), bk = Math.round(gs * S.breakfast_pct / 100 * 1.07);
+        bk = Math.max(150, Math.min(235, bk + we * 6)); tot += bk; bf.push({ day: add(todayIso, pd), rooms: rms, guests: gs, breakfast: bk }); }
+      for (var fd = 0; fd <= days; fd++) { var fw = new Date(add(todayIso, fd) + "T00:00:00Z").getUTCDay(), ef = (fw >= 2 && fw <= 4) ? [5] : [], er = ef.length * 28;
+        emp += er; fl.push({ day: add(todayIso, fd), occupied: 140 - er - 22 - ((fd * 5) % 14), unassigned: (fd * 2) % 7, empty_floors: ef, weak_floors: fw === 1 || fw === 2 ? [4] : [], empty_rooms: er }); }
+      var shop = S.basket.map(function (a) { var qn = a.per_guest * tot * 1.05, u = a.unit;
+        if (u === "g") { if (qn >= 1000) { qn = Math.round(qn / 10) / 100; u = "kg"; } else qn = Math.ceil(qn); } else if (u === "Stk") qn = Math.ceil(qn); else qn = Math.round(qn * 100) / 100;
+        return { name: a.name, quantity: qn, unit: u }; });
+      return ok({ pms_mode: "intern", settings: S, can_edit: ROLE !== "member", ai: true, breakfast: bf, shopping: shop, floors: fl,
+        energy: { empty_room_nights: emp, kwh: emp * S.kwh_per_room_night, saving: Math.round(emp * S.kwh_per_room_night * S.kwh_price * 100) / 100 } }); }
+    // Paket 063: Bewertungen -> Maßnahmen
+    if (p === H + "/review-actions" && m === "POST") {
+      var rsid = (b && b.summary_id) || "rs-demo", tps = (b && b.topics) || [];
+      tps.slice().reverse().forEach(function (t) { RACT.unshift({ summary_id: rsid, thema: t, abteilung: "Rezeption & Empfang", anzahl: 1, vorschlag: "Ursache klären und im nächsten Teammeeting besprechen.", task_id: nid("task"), created_at: new Date().toISOString(), task_status: "Nicht begonnen", due_date: add(todayIso, 14), trend: "offen", now_count: null }); });
+      return ok({ created: tps.length }); }
+    if (p === H + "/review-actions" && m === "GET") return ok({ can_edit: ROLE !== "member", latest_id: D.review_summary ? D.review_summary.id : "rs-demo", actions: RACT });
 
     return ok({});
   };

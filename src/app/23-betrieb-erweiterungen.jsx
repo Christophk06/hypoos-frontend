@@ -429,13 +429,16 @@ function StaffingAdviceCard({hotel, api, from}){
     try { for(let i=0;i<Math.min(3,x.aenderung);i++) await api("/api/hotels/"+hotel.id+"/open-shifts","POST",{department:x.abteilung, shift_date:datum, kind, note:tf("Mehrbedarf laut KI-Einschätzung: {0}", x.grund).slice(0,300)}); setTaken({...taken,[k]:kind}); }
     catch(e){ setMsg(e.message); } };
   useEffect(()=>{ setRes(null); setMsg(""); },[from, hotel.id]);
-  const run = async () => { setBusy(true); setMsg(""); try { setRes(await api("/api/hotels/"+hotel.id+"/staffing-advice","POST",{from, lang:UI_LANG})); } catch(e){ setMsg(e.message); } setBusy(false); };
+  const run = async () => { setBusy(true); setMsg(""); try {
+    // Paket 064: mit Ouverture-PMS zuerst die Belegung frisch aus den Reservierungen übernehmen
+    if(hotel.pms_mode==="intern") await api("/api/hotels/"+hotel.id+"/occupancy-sync","POST",{}).catch(()=>{});
+    setRes(await api("/api/hotels/"+hotel.id+"/staffing-advice","POST",{from, lang:UI_LANG})); } catch(e){ setMsg(e.message); } setBusy(false); };
   const a = res && res.advice;
   return (
     <Card style={{marginTop:14,borderColor:a?BRASS:BORDER}}>
       <div style={{display:"flex",gap:10,alignItems:"center",flexWrap:"wrap"}}>
         <div style={{flex:1,minWidth:220}}><b><Icon n="sparkle" /> {tf("KI-Einschätzung Personalbedarf")}</b>
-          <div style={{fontSize:12.5,color:INK_MUTED}}>{tf("Prüft die Woche gegen Belegung, An- und Abreisen, Veranstaltungen, Wetter, Hinweise und Besetzungsregeln – und schlägt Anpassungen je Abteilung vor.")}</div></div>
+          <div style={{fontSize:12.5,color:INK_MUTED}}>{tf("Prüft die Woche gegen Belegung, An- und Abreisen, Veranstaltungen, Wetter, Hinweise und Besetzungsregeln – und schlägt Anpassungen je Abteilung vor.")}</div>{hotel.pms_mode==="intern" && <div style={{fontSize:12,color:GOOD_TEXT}}>{tf("Belegung, An- und Abreisen kommen automatisch aus den Reservierungen.")}</div>}</div>
         <button className="btn-primary" style={{padding:"7px 12px",fontSize:12.5}} disabled={busy} onClick={run}>{busy ? tf("Wird eingeschätzt…") : a ? tf("Neu einschätzen") : tf("Woche einschätzen")}</button>
       </div>
       {msg && <ErrorText style={{marginTop:8}}>{msg}</ErrorText>}

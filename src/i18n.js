@@ -44407,4 +44407,14 @@ I18N.ja["{0}× genannt"] = "{0}回言及";
 I18N.zh["{0}× genannt"] = "被提及 {0} 次";
 I18N.ar["{0}× genannt"] = "ذُكر {0}×";
 
+I18N.en["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "Occupancy, arrivals and departures come automatically from the reservations.";
+I18N.fr["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "L’occupation, les arrivées et les départs proviennent automatiquement des réservations.";
+I18N.it["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "Occupazione, arrivi e partenze arrivano automaticamente dalle prenotazioni.";
+I18N.es["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "La ocupación, las llegadas y las salidas se toman automáticamente de las reservas.";
+I18N.pt["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "A ocupação, as chegadas e as partidas vêm automaticamente das reservas.";
+I18N.tr["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "Doluluk, girişler ve çıkışlar rezervasyonlardan otomatik gelir.";
+I18N.ja["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "稼働・到着・出発は予約から自動で取り込まれます。";
+I18N.zh["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "入住率、到店和离店数据自动来自预订。";
+I18N.ar["Belegung, An- und Abreisen kommen automatisch aus den Reservierungen."] = "تأتي نسبة الإشغال والوصول والمغادرة تلقائيًا من الحجوزات.";
+
 startI18n(initialUiLanguage());

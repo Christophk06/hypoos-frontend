@@ -27,6 +27,20 @@
   .btn { display: inline-block; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px; margin: 6px 8px 6px 0; }
   .b1 { background: #1D4ED8; color: #fff; } .b2 { border: 1px solid #1D4ED8; color: #0F172A; }
   footer { padding: 40px 0; font-size: 13px; color: #4B5563; } footer a { color: inherit; margin-inline-end: 14px; }
+  .dl { background: #0F172A; color: #F8FAFC; border-radius: 14px; padding: 26px; margin: 32px 0; }
+  .dl h2 { margin: 0 0 6px; color: #fff; } .dl p { color: #CBD5E1; margin: 0 0 14px; }
+  .dl form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dl input[type=email], .dl input[type=text] { font: inherit; padding: 11px 12px; border-radius: 8px; border: 1px solid #334155; background: #1E293B; color: #fff; }
+  .dl label.ck { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #CBD5E1; }
+  .dl label.ck input { margin-top: 4px; }
+  .dl button { grid-column: 1 / -1; justify-self: start; font: inherit; font-weight: 600; background: #3B82F6; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; cursor: pointer; }
+  .dl button:disabled { opacity: .6; cursor: default; }
+  .dl .msg { grid-column: 1 / -1; font-size: 14px; min-height: 1em; } .dl .msg.err { color: #FCA5A5; } .dl .msg.ok { color: #86EFAC; }
+  .dl [hidden] { display: none !important; }
+  .dl .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .dl a.btn { background: #3B82F6; color: #fff; }
+  .dl small { display: block; margin-top: 10px; color: #94A3B8; font-size: 12px; } .dl small a { color: #CBD5E1; }
+  @media (max-width: 600px) { .dl form { grid-template-columns: 1fr; } }
   @media (max-width: 600px) { h1 { font-size: 30px; } }
 </style>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [{"@type": "Question", "name": "Wie viele Aufgaben enthält die Pre-Opening-Vorlage?", "acceptedAnswer": {"@type": "Answer", "text": "Über 90 typische Aufgaben und 7 Meilensteine in 10 Abteilungen – von Personal und Einkauf bis Revenue Management und Finanzen."}}, {"@type": "Question", "name": "Was passiert, wenn sich die Eröffnung verschiebt?", "acceptedAnswer": {"@type": "Answer", "text": "Alle Termine der Vorlage wandern automatisch mit dem Eröffnungsdatum mit – bis Sie einen Termin selbst ändern."}}]}</script>
@@ -36,6 +50,21 @@
 <main class="w">
   <h1>Pre-Opening-Checkliste für Hotels</h1>
   <p class="lead">Eine Hotel-Eröffnung hat hunderte Abhängigkeiten. Ouverture liefert eine fertige Pre-Opening-Checkliste mit über 90 Aufgaben – terminiert relativ zu Ihrem Eröffnungsdatum.</p>
+  <section class="dl" id="download" aria-labelledby="dl-h">
+    <h2 id="dl-h">Die Checkliste als PDF</h2>
+    <p>12, 8, 4 und 2 Wochen vor dem ersten Gast und die erste Woche im Betrieb – auf 7 Seiten zum Ausdrucken und Abhaken. Kostenlos per E-Mail.</p>
+    <div id="dl-confirm" hidden><p id="dl-confirm-text">Einen Moment …</p></div>
+    <form id="dl-form" novalidate>
+      <input type="email" name="email" required autocomplete="email" placeholder="E-Mail-Adresse *" aria-label="E-Mail-Adresse (Pflichtfeld)">
+      <input type="text" name="name" autocomplete="name" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)">
+      <input type="text" name="hotel" autocomplete="organization" placeholder="Hotel (freiwillig)" aria-label="Hotel (freiwillig)" style="grid-column:1/-1">
+      <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="ck"><input type="checkbox" name="consent" required aria-labelledby="dl-consent"><span id="dl-consent">Ich möchte die Pre-Opening-Checkliste per E-Mail erhalten. Ouverture darf mir außerdem höchstens einmal im Monat Praxistipps und Neuigkeiten zur Software schicken. Ich kann mich jederzeit abmelden (Antwort auf eine Mail genügt).</span></label>
+      <button type="submit">Checkliste anfordern</button>
+      <div class="msg" role="status" aria-live="polite"></div>
+    </form>
+    <small>Sie bekommen zuerst eine Mail mit einem Bestätigungslink. <a href="rechtliches.html#datenschutz">Datenschutz</a></small>
+  </section>
   <h2>Die wichtigsten Meilensteine</h2>
   <ul>
     <li>Schlüsselpersonal an Bord – etwa 150 Tage vor Eröffnung</li>
@@ -65,5 +94,49 @@
   </div>
 </main>
 <footer><div class="w"><a href="landing.html">Ouverture</a><a href="dienstplan-hotel.html">Dienstplan für Hotels</a><a href="pre-opening-checkliste.html">Pre-Opening-Checkliste</a><a href="rechtliches.html#impressum">Impressum</a><a href="rechtliches.html#datenschutz">Datenschutz</a></div></footer>
+<script>
+(function () {
+  var API = "https://hpoos-backend-1.onrender.com/api/public/checkliste";
+  var f = document.getElementById("dl-form"), msg = f.querySelector(".msg"), btn = f.querySelector("button");
+  function say(t, ok) { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); }
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { email: f.email.value.trim(), name: f.name.value.trim(), hotel: f.hotel.value.trim(), website: f.website.value, consent: f.consent.checked };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email)) { say("Bitte eine gültige E-Mail-Adresse angeben."); f.email.focus(); return; }
+    if (!d.consent) { say("Bitte bestätigen Sie die Einwilligung, damit wir Ihnen die Checkliste schicken dürfen."); f.consent.focus(); return; }
+    btn.disabled = true; say("Wird gesendet …", true);
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (x.ok) { say("Fast geschafft: Bitte öffnen Sie die Mail an " + d.email + " und bestätigen Sie Ihre Adresse.", true); f.reset(); }
+        else { say(x.j.error || "Das hat nicht geklappt. Bitte später erneut versuchen."); btn.disabled = false; }
+      })
+      .catch(function () { say("Keine Verbindung. Bitte später erneut versuchen."); btn.disabled = false; });
+  });
+  var t = new URLSearchParams(location.search).get("bestaetigen");
+  if (t) {
+    var box = document.getElementById("dl-confirm"), txt = document.getElementById("dl-confirm-text");
+    f.hidden = true; box.hidden = false; document.getElementById("download").scrollIntoView();
+    txt.innerHTML = "";
+    var b = document.createElement("button"); b.className = "btn"; b.textContent = "Anmeldung bestätigen und Checkliste öffnen";
+    b.style.cssText = "font:inherit;font-weight:600;background:#3B82F6;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer";
+    box.appendChild(b);
+    b.addEventListener("click", function () {
+      b.disabled = true; b.textContent = "Wird bestätigt …";
+      fetch(API + "/bestaetigen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (x.ok && x.j.pdf) {
+            history.replaceState(null, "", location.pathname + "#download");
+            box.innerHTML = "<p>Vielen Dank, Ihre Adresse ist bestätigt. Die Checkliste kommt auch noch per Mail.</p>";
+            var a = document.createElement("a"); a.className = "btn"; a.href = x.j.pdf; a.textContent = "Checkliste herunterladen (PDF)"; a.target = "_blank"; a.rel = "noopener";
+            box.appendChild(a);
+          } else { box.innerHTML = ""; var p = document.createElement("p"); p.textContent = x.j.error || "Das hat nicht geklappt."; box.appendChild(p); f.hidden = false; }
+        })
+        .catch(function () { b.disabled = false; b.textContent = "Erneut versuchen"; });
+    });
+  }
+})();
+</script>
 </body>
 </html>

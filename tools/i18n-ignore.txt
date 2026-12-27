@@ -206,6 +206,7 @@ fr-FR
 frei:
 from=
 fälligkeit
+gast@example.com
 geschäftstag
 guest_order.created
 gutschein.html?

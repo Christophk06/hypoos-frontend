@@ -3361,6 +3361,47 @@
         CH.conn.last_ari_at = CH.conn.last_pull_at = new Date().toISOString(); CH.conn.last_result = sres; return ok({ pull: sres.pull, ari: { availability: 46, restrictions: 58 } }); }
       if (p === H + "/channel/webhook-secret" && m === "GET") { if (ROLE !== "admin") return deny("Den Channel-Manager richten Admins ein."); return ok({ header: "X-Channex-Webhook-Secret", secret: "demo-geheimnis-4f8a1c7e92b3d605a8e1f47c3" }); }
     }
+    // KI-Posteingang
+    if (p === H + "/inbox/draft" && m === "POST") {
+      var ibt = String(b.text || ""); if (ibt.trim().length < 20) return ok({ error: "Bitte den Text der Anfrage einfügen." }, 400);
+      var ibEn = /\b(the|we|our|room|dear|would|please|nights?|booking|stay)\b/i.test(ibt) && !/\b(wir|ich|und|Zimmer|Hallo|Sehr geehrte|Nächte|bitte)\b/i.test(ibt), ibLang = ibEn ? "en" : "de";
+      var ibMail = (ibt.match(/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/) || [null])[0];
+      var ibNm = (ibt.match(/(?:Gr(?:ü|ue)(?:ß|ss)e,?|Regards,?|Best,?|Sincerely,?|Mit freundlichen Grüßen,?)\s*\n+\s*([A-ZÄÖÜ][\wäöüß.-]+(?: [A-ZÄÖÜ][\wäöüß.-]+)?)/) || [])[1] || "Familie Berger";
+      var ibWish = []; if (/hund|dog/i.test(ibt)) ibWish.push(ibEn ? "Dog" : "Hund"); if (/spät|late/i.test(ibt)) ibWish.push(ibEn ? "Late arrival" : "Späte Anreise");
+      var ibCats = PMS.cats.filter(function (c) { return c.active !== false; }), ibMax = ibCats.reduce(function (a, c) { return Math.max(a, Number(c.base_price) || 0); }, 0), ibFree = [3, 5, 2, 4, 6, 1];
+      var ibOff = ibCats.map(function (c, i) { var bp = Number(c.base_price) || 0, fr = bp && bp === ibMax ? 0 : ibFree[i % ibFree.length];
+        return { category_id: c.id, name: c.name, free: fr, fits: true, total: bp * 3, per_night: bp, min_nights: 1, bookable: fr > 0 }; });
+      var ibBk = ibOff.filter(function (o) { return o.bookable; }), ibA = ibBk[0], ibB = ibBk[1] || ibBk[0];
+      var ibEur = function (v) { return String(v).replace(".", ",") + " €"; };
+      var ibPer = ibEn ? (add(todayIso, 14) + " to " + add(todayIso, 17)) : (add(todayIso, 14) + " bis " + add(todayIso, 17));
+      var ibTxt = ibEn
+        ? "Dear " + ibNm + ",\n\nthank you very much for your enquiry and your interest in " + D.hotel.name + ". For the period " + ibPer + " (3 nights) we still have rooms available. " +
+          (ibA ? "The " + ibA.name + " is available for " + ibEur(ibA.total) + " in total (" + ibEur(ibA.per_night) + " per night)" : "We would be happy to offer you a room") + (ibB && ibB !== ibA ? ", and the " + ibB.name + " for " + ibEur(ibB.total) + " in total (" + ibEur(ibB.per_night) + " per night)" : "") + ". " +
+          "You can book directly and conveniently online at any time, and your room is then confirmed immediately. If you have any questions about breakfast or your special requests, just reply to this message and we will gladly help.\n\nKind regards,\nYour reception team\n" + D.hotel.name
+        : "Guten Tag " + ibNm + ",\n\nvielen Dank für Ihre Anfrage und Ihr Interesse an unserem Haus, dem " + D.hotel.name + ". Für den Zeitraum " + ibPer + " (3 Nächte) haben wir noch Zimmer frei. " +
+          (ibA ? "Das " + ibA.name + " erhalten Sie für insgesamt " + ibEur(ibA.total) + " (" + ibEur(ibA.per_night) + " pro Nacht)" : "Gerne machen wir Ihnen ein Angebot") + (ibB && ibB !== ibA ? ", das " + ibB.name + " für insgesamt " + ibEur(ibB.total) + " (" + ibEur(ibB.per_night) + " pro Nacht)" : "") + ". " +
+          "Am einfachsten buchen Sie direkt und bequem online, dann ist Ihr Zimmer sofort bestätigt. Bei Fragen zum Frühstück oder zu Ihren Wünschen antworten Sie einfach auf diese Nachricht, wir helfen Ihnen gerne weiter.\n\nFreundliche Grüße\nIhr Rezeptionsteam\n" + D.hotel.name;
+      return ok({ extracted: { sprache: ibLang, name: ibNm, email: ibMail, anreise: add(todayIso, 14), abreise: add(todayIso, 17), erwachsene: 2, kinder: /kind|child/i.test(ibt) ? 1 : 0, zimmer: 1, kategorie_wunsch: null, wuensche: ibWish, fragen: [ibEn ? "Price with breakfast" : "Preis mit Frühstück"], art: "buchungsanfrage" },
+        offers: ibOff, reply: { subject: ibEn ? "Re: Your enquiry" : "Re: Ihre Anfrage", text: ibTxt }, book_url: "zimmer.html?demo=1", pms: true }); }
+    if (p === H + "/inbox/send" && m === "POST") {
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.to || "").trim())) return ok({ error: "Ungültige E-Mail-Adresse." }, 400);
+      return ok({ ok: true, reply_to: "info@alpenblick-demo.at" }); }
+    // Morgenbriefing
+    if (p === H + "/morning-briefing") {
+      if (ROLE === "member") return deny("Das Morgenbriefing sieht die Leitung.");
+      D.mbr = D.mbr || { briefing: null, settings: { mail: false } };
+      if (m === "POST") {
+        D.mbr.briefing = { day: todayIso, lang: "de", source: "ki", at: new Date().toISOString(), ueberschrift: "Starker Tag mit 84 % Belegung – zwei VIPs und eine Gruppe reisen an", punkte: [
+          { thema: "Belegung und Umsatz gestern", text: "Gestern waren 84 % der Zimmer belegt, der Umsatz lag leicht über dem Vorwochentag.", wichtig: false },
+          { thema: "Anreisen heute", text: "Heute reisen 14 Gäste an, darunter 2 VIPs: bitte Zimmer vorbereiten und persönlich begrüßen.", wichtig: true },
+          { thema: "Gruppe übermorgen", text: "Die Gruppe „Jahrestagung Medizin-Kongress“ reist übermorgen an; Zimmerliste und Tagungsraum sind noch abzustimmen.", wichtig: true },
+          { thema: "Nachtabschluss", text: "2 Abreisen sind noch ohne Rechnung und blockieren den Nachtabschluss.", wichtig: true },
+          { thema: "Meldungen", text: "1 dringende Meldung in der Technik ist offen und braucht heute eine Entscheidung.", wichtig: true },
+          { thema: "Upgrades", text: "2 Upgrades wurden angenommen und bringen zusätzlich 154 €.", wichtig: false }],
+          empfehlung: "Vormittags die zwei offenen Rechnungen abschließen und die Gruppenzimmer bis 14 Uhr zuteilen." };
+        return ok({ briefing: D.mbr.briefing }); }
+      if (m === "PUT") { if (ROLE !== "admin") return deny("Das Morgenbriefing stellt der Admin ein."); D.mbr.settings = { mail: !!b.mail }; return ok({ settings: D.mbr.settings }); }
+      return ok({ briefing: D.mbr.briefing, settings: D.mbr.settings, can_edit: ROLE === "admin", ai: true }); }
     if (p === H + "/room-categories") {
       if (m === "POST") { if (!pmsW) return deny(PMS_DENIED); var pco; try { pco = pmsCat(b, false); } catch (e) { return pmsBad(e.message); }
         var pcn = Object.assign({ id: nid("rc"), hotel_id: D.hotel.id, code: null, max_adults: 2, max_children: 0, base_price: null, description: null, sort: 0, active: true, online: false, created_at: new Date().toISOString() }, pco); PMS.cats.push(pcn); return ok(pcn); }

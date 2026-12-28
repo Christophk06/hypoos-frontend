@@ -102,6 +102,10 @@ function NightAuditCard({hotel, api}){
         <label style={{display:"flex",gap:6,alignItems:"center"}}><input type="checkbox" checked={s.auto_no_show} disabled={!s.enabled} onChange={e=>save({auto_no_show:e.target.checked})} /> {tf("Nicht angereiste Gäste automatisch als No-Show markieren")}</label>
         <label style={{display:"flex",gap:6,alignItems:"center"}}><input type="checkbox" checked={s.mail} disabled={!s.enabled} onChange={e=>save({mail:e.target.checked})} /> {tf("Bericht per E-Mail an Admins und Leitung Rezeption")}</label>
       </div>}
+      {d.daily_run && <div style={{fontSize:12.5,marginBottom:8,color:d.daily_run.ok?GOOD_TEXT:BAD}}>
+        {tf("Automatischer Tageslauf zuletzt: {0}", new Date(d.daily_run.at).toLocaleString(undefined,{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))} · {d.daily_run.ok ? tf("alles erledigt") : tf("Fehler bei: {0}", (d.daily_run.failed||[]).map(x=>tf(x)).join(", "))}
+        {d.daily_run.day < new Date(Date.now()-36*3600000).toISOString().slice(0,10) && <div style={{color:BAD}}>{tf("Der Tageslauf ist länger nicht gelaufen. Bitte die GitHub-Aktion „Tägliche Übersicht“ prüfen.")}</div>}
+      </div>}
       {err && <ErrorText>{err}</ErrorText>}
       {!a && <div style={{fontSize:13.5,color:INK_MUTED}}>{tf("Noch kein Nachtabschluss gelaufen. Er läuft automatisch jeden Morgen.")}</div>}
       {a && <div>
@@ -123,3 +127,7 @@ function NightAuditCard({hotel, api}){
     </Card>
   );
 }
+
+// Namen der Bausteine des Tageslaufs (kommen vom Server) – hier, damit die Übersetzung sie kennt
+// eslint-disable-next-line no-unused-vars
+function dailyRunNames(){ return [tf("Housekeeping und Online-Anfragen"), tf("Nachtabschluss"), tf("Gäste-Reise"), tf("Abruffristen"), tf("Upgrade-Verkäufer"), tf("Belegung für Dienstplan"), tf("Morgenbriefing"), tf("Anlass-Mails und Gästedaten"), tf("Tageslauf")]; }

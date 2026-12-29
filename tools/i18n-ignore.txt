@@ -185,6 +185,7 @@ beleg.
 beleg.pdf
 buchen.html?
 calc(
+calc(100vh -
 class="g"
 code_128
 code_39
@@ -255,6 +256,7 @@ read:tickets
 repeat(3, 1fr)
 repeating-linear-gradient(45deg,
 review.created
+rotate(180deg)
 rotate(45deg)
 sb_publishable_z7UkYgbek05ZFR199O93eg_0MxUM3Nx
 script[src="
@@ -277,6 +279,7 @@ ticket.created
 ticket.done
 tisch.html?
 tr-TR
+transform .15s
 translateX(-50%)
 ui-monospace, monospace
 vendor/docx.js

@@ -44780,4 +44780,14 @@ I18N.ja["Tageslauf"] = "日次処理";
 I18N.zh["Tageslauf"] = "每日运行";
 I18N.ar["Tageslauf"] = "التشغيل اليومي";
 
+I18N.en["Menü"] = "Menu";
+I18N.fr["Menü"] = "Menu";
+I18N.it["Menü"] = "Menu";
+I18N.es["Menü"] = "Menú";
+I18N.pt["Menü"] = "Menu";
+I18N.tr["Menü"] = "Menü";
+I18N.ja["Menü"] = "メニュー";
+I18N.zh["Menü"] = "菜单";
+I18N.ar["Menü"] = "القائمة";
+
 startI18n(initialUiLanguage());

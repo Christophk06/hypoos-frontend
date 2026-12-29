@@ -326,17 +326,18 @@ function App(){
   const callId = (resource, id, method, body) => api("/api/"+resource+"/"+id, method, body);
 
   return (
-    <div className="app-shell" style={{fontFamily:"Inter, sans-serif",background:PAPER,minHeight:"100vh",display:"flex"}}>
+    <div className="app-shell" style={{fontFamily:"Inter, sans-serif",background:PAPER,minHeight:"100vh",display:"flex",flexDirection:"column"}}>
       <a href="#inhalt" className="skip-link no-print" onClick={(e)=>{ e.preventDefault(); const m = document.getElementById("inhalt"); if(m){ m.focus(); m.scrollIntoView(); } }}>{tf("Zum Inhalt springen")}</a>
-      <nav className="sidebar" aria-label={tf("Hauptmenü")} style={{width:232,background:CARD,color:INK,borderRight:`1px solid ${BORDER}`,padding:"22px 14px",flexShrink:0}}>
-        <div className="brand" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:700,letterSpacing:"-0.02em",padding:"0 8px 20px",marginBottom:4,display:"flex",alignItems:"center",gap:9}}><Logo size={22} color={hotel.brand_color||BRASS} /><span>ouverture<span style={{color:BRASS}}>.</span></span></div>
-        <OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={switchOrg} />
-        <WorkspaceNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} accent={BRASS} />
-        <div className="nav-item" {...pressable(leaveHotel)} style={{padding:"9px 10px",borderRadius:8,cursor:"pointer",marginTop:14,fontSize:13,color:INK_MUTED}}>Hotel wechseln</div>
-        <div style={{marginTop:18}}><LanguageSwitcher withDefault api={api} me={me} onCurrency={()=>setFxTick(x=>x+1)} /></div>
-        <div style={{marginTop:8}}><InstallAppButton /></div>
-        <div className="logout" {...pressable(logout)} style={{marginTop:20,fontSize:13,color:INK_MUTED,cursor:"pointer"}}>Abmelden</div>
-      </nav>
+      <header className="topbar" style={{position:"sticky",top:0,zIndex:100,background:CARD,color:INK,borderBottom:`1px solid ${BORDER}`,display:"flex",alignItems:"center",gap:16,padding:"0 20px",minHeight:60}}>
+        <div className="brand" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:700,letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:9,flexShrink:0}}><Logo size={22} color={hotel.brand_color||BRASS} /><span className="brand-text">ouverture<span style={{color:BRASS}}>.</span></span></div>
+        <nav className="topnav" aria-label={tf("Hauptmenü")} style={{flex:1,minWidth:0,padding:"10px 0"}}>
+          <TopNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />
+        </nav>
+        <div className="topbar-end" style={{display:"flex",alignItems:"center",gap:6,flexShrink:0}}>
+          <LanguageSwitcher withDefault api={api} me={me} onCurrency={()=>setFxTick(x=>x+1)} />
+          <AccountMenu orgs={orgs} orgId={orgId} onSwitch={switchOrg} onLeaveHotel={leaveHotel} onLogout={logout} />
+        </div>
+      </header>
       <main id="inhalt" tabIndex={-1} style={{flex:1,minWidth:0,outline:"none"}}>
         <div className="page-header" style={{padding:"18px 28px",borderBottom:`1px solid ${BORDER}`,display:"flex",justifyContent:"space-between",alignItems:"center",gap:12}}>
           <div>

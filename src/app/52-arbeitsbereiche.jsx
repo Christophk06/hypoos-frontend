@@ -38,28 +38,114 @@ function wsLastTab(g){
   return g.items[0].key;
 }
 
-// Seitenleiste: Arbeitsbereiche, darunter die eigenen Favoriten
-function WorkspaceNav({nav, tab, onOpen, accent, hotel}){
+// Pfeil nach unten für die Klappmenüs der oberen Leiste
+function Chevron({open}){
+  return <svg aria-hidden="true" width="12" height="12" viewBox="0 0 12 12" style={{transition:"transform .15s",transform:open?"rotate(180deg)":"none",flexShrink:0}}>
+    <path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+}
+
+// Klappmenü der oberen Leiste: schließt bei Klick daneben, bei Esc (Fokus zurück zum Knopf) und wenn der Fokus es verlässt.
+// Liegt „fixed“ unter dem Knopf, damit es in der waagrecht scrollbaren Leiste (Handy) nicht abgeschnitten wird.
+function TopMenu({id, label, active, openId, setOpenId, width, align, ariaLabel, children}){
+  const btnRef = React.useRef(null), boxRef = React.useRef(null);
+  const open = openId===id;
+  const [pos,setPos] = useState(null);
+  useEffect(()=>{
+    if(!open) return;
+    const r = btnRef.current.getBoundingClientRect(), vw = window.innerWidth, w = Math.min(width, vw-16);
+    let left = align==="end" ? r.right-w : r.left; left = Math.max(8, Math.min(left, vw-w-8));
+    setPos({top:r.bottom+6, left, width:w});
+    const away = (e) => { if(!btnRef.current.contains(e.target) && !(boxRef.current && boxRef.current.contains(e.target))) setOpenId(null); };
+    const key = (e) => { if(e.key==="Escape" && !document.querySelector('[role="dialog"]')){ setOpenId(null); btnRef.current && btnRef.current.focus(); } };
+    const shut = () => setOpenId(null);
+    document.addEventListener("mousedown", away); document.addEventListener("touchstart", away); document.addEventListener("keydown", key); window.addEventListener("resize", shut);
+    return () => { document.removeEventListener("mousedown", away); document.removeEventListener("touchstart", away); document.removeEventListener("keydown", key); window.removeEventListener("resize", shut); };
+  },[open]);
+  const blur = (e) => { const to = e.relatedTarget; if(to && !btnRef.current.contains(to) && !(boxRef.current && boxRef.current.contains(to)) && !to.closest('[role="dialog"]')) setOpenId(null); };
+  return (
+    <div style={{position:"relative",flexShrink:0}} onBlur={blur}>
+      <button ref={btnRef} type="button" className="topnav-btn" aria-expanded={open} aria-controls={"menu-"+id} aria-label={ariaLabel}
+        onClick={()=>setOpenId(open ? null : id)}
+        style={{font:"inherit",display:"flex",alignItems:"center",gap:6,background:active||open?BRASS_SOFT:"transparent",color:active?BRASS:INK,fontWeight:active?600:500,
+          border:"none",borderRadius:8,padding:"8px 11px",cursor:"pointer",whiteSpace:"nowrap",fontSize:14}}>
+        {label}<Chevron open={open} />
+      </button>
+      {open && pos && <div ref={boxRef} id={"menu-"+id} className="topnav-menu"
+        style={{position:"fixed",top:pos.top,left:pos.left,width:pos.width,maxHeight:"calc(100vh - "+(pos.top+16)+"px)",overflowY:"auto",zIndex:120,
+          background:CARD,border:`1px solid ${BORDER}`,borderRadius:12,boxShadow:"0 12px 32px rgba(15,23,42,0.14)",padding:6}}>
+        {children}
+      </div>}
+    </div>
+  );
+}
+
+// Obere Leiste: Arbeitsbereiche als Klappmenüs (Pfeil nach unten öffnet die Reiter), danach die eigenen Favoriten
+function TopNav({nav, tab, onOpen, hotel}){
   const [favs] = useStoredList(LS_NAV_FAVS);
+  const [openId,setOpenId] = useState(null);
   const groups = wsGroups(nav, hotel);
   const current = groups.find(g=>g.items.some(n=>n.key===tab));
   const favItems = favs.map(k=>nav.find(n=>n.key===k)).filter(Boolean);
-  const row = (key, active, label, icon, open, small) => (
-    <div key={key} className="nav-item ws-item" role="link" aria-current={active ? "page" : undefined} {...pressable(open)}
-      style={{display:"flex",alignItems:"center",gap:10,padding:small?"6px 10px":"9px 10px",marginBottom:2,borderRadius:8,cursor:"pointer",
-        fontSize:small?13:14,color:active?accent:INK,fontWeight:active?600:400,background:active?BRASS_SOFT:"transparent"}}>
-      {icon && <span style={{color:active?accent:INK_MUTED,display:"inline-flex",width:18,justifyContent:"center"}}><Icon n={icon} size={17} /></span>}
-      <span style={{flex:1,minWidth:0}}>{label}</span>
-    </div>
+  const go = (k) => { setOpenId(null); onOpen(k); };
+  const list = (items, single) => (
+    <ul style={{listStyle:"none",margin:0,padding:0,display:"grid",gridTemplateColumns:items.length>9 && !single?"repeat(2, minmax(0, 1fr))":"1fr",gap:2}}>
+      {items.map(n=><li key={n.key}>
+        <button type="button" className="topnav-link" aria-current={n.key===tab ? "page" : undefined} onClick={()=>go(n.key)}
+          style={{font:"inherit",display:"block",width:"100%",textAlign:"start",background:n.key===tab?BRASS_SOFT:"transparent",color:n.key===tab?BRASS:INK,fontWeight:n.key===tab?600:400,
+            border:"none",borderRadius:8,padding:"9px 12px",fontSize:14,cursor:"pointer"}}>{n.label}</button>
+      </li>)}
+    </ul>
   );
   return (
-    <div className="ws-nav">
-      {groups.map(g=>row(g.key, current===g, tf(g.label), g.icon, ()=>onOpen(wsLastTab(g))))}
-      {favItems.length>0 && <div className="ws-favs" style={{marginTop:14,paddingTop:10,borderTop:`1px solid ${BORDER}`}}>
-        <div style={{fontSize:11.5,fontWeight:600,letterSpacing:0.8,textTransform:"uppercase",color:INK_MUTED,margin:"0 0 4px 12px"}}><span aria-hidden="true">★ </span>{tf("Favoriten")}</div>
-        {favItems.map(n=>row("f-"+n.key, n.key===tab, n.label, null, ()=>onOpen(n.key), true))}
-      </div>}
+    <React.Fragment>
+      <div className="ws-nav topnav-wide" style={{display:"flex",alignItems:"center",flexWrap:"wrap",gap:2}}>
+        {groups.map(g=><TopMenu key={g.key} id={g.key} label={tf(g.label)} active={current===g} openId={openId} setOpenId={setOpenId} width={g.items.length>9?460:260}>
+          {list(g.items)}
+        </TopMenu>)}
+        {favItems.length>0 && <TopMenu id="favs" label={tf("Favoriten")} active={false} openId={openId} setOpenId={setOpenId} width={favItems.length>9?460:260}>
+          {list(favItems)}
+        </TopMenu>}
+      </div>
+      <div className="topnav-compact">
+        <TopMenu id="all" label={tf("Menü")} active={false} openId={openId} setOpenId={setOpenId} width={340}>
+          <CompactNav groups={favItems.length ? [...groups, {key:"favs", label:"Favoriten", items:favItems}] : groups} current={current} tab={tab} list={list} />
+        </TopMenu>
+      </div>
+    </React.Fragment>
+  );
+}
+
+// Handy und Tablet: ein Menü, darin die Bereiche zum Aufklappen (der aktuelle ist offen)
+function CompactNav({groups, current, tab, list}){
+  const [exp,setExp] = useState(current ? current.key : null);
+  return (
+    <div>
+      {groups.map(g=>{ const on = exp===g.key; return (
+        <div key={g.key}>
+          <button type="button" className="topnav-link" aria-expanded={on} onClick={()=>setExp(on ? null : g.key)}
+            style={{font:"inherit",display:"flex",alignItems:"center",justifyContent:"space-between",width:"100%",textAlign:"start",background:"transparent",
+              color:current===g?BRASS:INK,fontWeight:600,border:"none",borderRadius:8,padding:"11px 12px",fontSize:15,cursor:"pointer"}}>
+            <span>{tf(g.label)}</span><Chevron open={on} />
+          </button>
+          {on && <div style={{padding:"0 0 6px 10px"}}>{list(g.items, true)}</div>}
+        </div>
+      ); })}
     </div>
+  );
+}
+
+// Konto-Menü rechts oben: Organisation, Hotel wechseln, App installieren, Abmelden
+function AccountMenu({orgs, orgId, onSwitch, onLeaveHotel, onLogout}){
+  const [openId,setOpenId] = useState(null);
+  const item = {display:"block",width:"100%",textAlign:"start",background:"transparent",color:INK,border:"none",borderRadius:8,padding:"9px 12px",font:"inherit",fontSize:14,cursor:"pointer"};
+  return (
+    <TopMenu id="account" label={tf("Konto")} active={false} openId={openId} setOpenId={setOpenId} width={260} align="end">
+      <div style={{padding:"8px 12px 4px"}}><OrgSwitcher orgs={orgs} orgId={orgId} onSwitch={(id)=>{ setOpenId(null); onSwitch(id); }} /></div>
+      <button type="button" className="topnav-link" style={item} onClick={()=>{ setOpenId(null); onLeaveHotel(); }}>{tf("Hotel wechseln")}</button>
+      <div style={{padding:"4px 12px"}}><InstallAppButton /></div>
+      <div style={{borderTop:`1px solid ${BORDER}`,margin:"6px 0"}}></div>
+      <button type="button" className="topnav-link" style={{...item,color:INK_MUTED}} onClick={()=>{ setOpenId(null); onLogout(); }}>{tf("Abmelden")}</button>
+    </TopMenu>
   );
 }
 

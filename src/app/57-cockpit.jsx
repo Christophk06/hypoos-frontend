@@ -89,7 +89,8 @@ function NightAuditCard({hotel, api}){
   const run = async () => { setBusy(true); setErr(""); try { await api("/api/hotels/"+hotel.id+"/night-audit/run","POST",{}); await load(); } catch(e){ setErr(e.message); } finally { setBusy(false); } };
   if(!d) return err ? <Card style={{marginTop:14}}><ErrorText>{err}</ErrorText></Card> : null;
   const a = d.audits[0], s = d.settings;
-  const List = ({title, list, warn}) => list && list.length ? <div style={{marginTop:6,fontSize:13}}><b style={{color:warn?WARN_TEXT:INK}}>{title}: {list.length}</b><div data-no-i18n="" style={{color:INK_MUTED}}>{list.slice(0,12).map(r=>(r.ref||"")+" "+r.guest_name).join(", ")}{list.length>12?" …":""}</div></div> : null;
+  const List = ({title, list, count, warn}) => { const n = count ?? (list||[]).length; return n ? <div style={{marginTop:6,fontSize:13}}><b style={{color:warn?WARN_TEXT:INK}}>{title}: {n}</b><div data-no-i18n="" style={{color:INK_MUTED}}>{(list||[]).slice(0,12).map(r=>(r.ref||"")+" "+r.guest_name).join(", ")}{n>(list||[]).slice(0,12).length?" …":""}</div></div> : null; };
+  const cnt = (x, k) => x[k+"_count"] ?? (x[k]||[]).length;
   return (
     <Card style={{marginTop:14}}>
       <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
@@ -111,17 +112,17 @@ function NightAuditCard({hotel, api}){
       {a && <div>
         <div style={{fontSize:14}}><b>{fmtDate(a.day)}</b> · {tf("Belegung")} <span data-no-i18n="">{String(a.kpi?.occupancy ?? 0).replace(".", ",")} %</span> · {tf("Logisumsatz")} <span data-no-i18n="">{money(a.kpi?.revenue||0)}</span> · {tf("Zahlungen")} <span data-no-i18n="">{money(a.payments_total||0)}</span></div>
         {a.marked>0 && <div style={{fontSize:13,marginTop:4}}>{tf("{0} Reservierungen als No-Show markiert.", a.marked)}</div>}
-        <List title={tf("Nicht angereist")} list={a.marked ? [] : a.no_shows} warn />
-        <List title={tf("Noch eingecheckt nach der Abreise")} list={a.forgotten_checkouts} warn />
-        <List title={tf("Abreisen ohne Rechnung (7 Tage)")} list={a.uninvoiced} warn />
-        {!a.no_shows.length && !a.forgotten_checkouts.length && !a.uninvoiced.length && <div style={{fontSize:13,color:GOOD_TEXT,marginTop:4}}>{tf("Keine offenen Punkte.")}</div>}
+        <List title={tf("Nicht angereist")} list={a.marked ? [] : a.no_shows} count={a.marked ? 0 : cnt(a,"no_shows")} warn />
+        <List title={tf("Noch eingecheckt nach der Abreise")} list={a.forgotten_checkouts} count={cnt(a,"forgotten_checkouts")} warn />
+        <List title={tf("Abreisen ohne Rechnung (7 Tage)")} list={a.uninvoiced} count={cnt(a,"uninvoiced")} warn />
+        {!cnt(a,"no_shows") && !cnt(a,"forgotten_checkouts") && !cnt(a,"uninvoiced") && <div style={{fontSize:13,color:GOOD_TEXT,marginTop:4}}>{tf("Keine offenen Punkte.")}</div>}
       </div>}
       {d.audits.length>1 && <details style={{marginTop:10}} open={!!open} onToggle={e=>setOpen(e.target.open)}>
         <summary style={{cursor:"pointer",fontSize:13}}>{tf("Verlauf")}</summary>
         <table className="gf-table" style={{width:"100%",fontSize:13,marginTop:6}}>
           <caption className="sr-only">{tf("Verlauf")}</caption>
           <thead><tr><th style={{textAlign:"start"}}>{tf("Tag")}</th><th style={{textAlign:"end"}}>{tf("Belegung")}</th><th style={{textAlign:"end"}}>{tf("Logisumsatz")}</th><th style={{textAlign:"end"}}>{tf("No-Shows")}</th><th style={{textAlign:"end"}}>{tf("Offen")}</th></tr></thead>
-          <tbody>{d.audits.map(x=><tr key={x.day+x.at}><td>{fmtDate(x.day)}{x.manual ? " · "+tf("von Hand") : ""}</td><td style={{textAlign:"end"}} data-no-i18n="">{String(x.kpi?.occupancy ?? 0).replace(".", ",")} %</td><td style={{textAlign:"end"}} data-no-i18n="">{money(x.kpi?.revenue||0)}</td><td style={{textAlign:"end"}}>{x.no_shows.length}</td><td style={{textAlign:"end"}}>{x.forgotten_checkouts.length + x.uninvoiced.length}</td></tr>)}</tbody>
+          <tbody>{d.audits.map(x=><tr key={x.day+x.at}><td>{fmtDate(x.day)}{x.manual ? " · "+tf("von Hand") : ""}</td><td style={{textAlign:"end"}} data-no-i18n="">{String(x.kpi?.occupancy ?? 0).replace(".", ",")} %</td><td style={{textAlign:"end"}} data-no-i18n="">{money(x.kpi?.revenue||0)}</td><td style={{textAlign:"end"}}>{cnt(x,"no_shows")}</td><td style={{textAlign:"end"}}>{cnt(x,"forgotten_checkouts") + cnt(x,"uninvoiced")}</td></tr>)}</tbody>
         </table>
       </details>}
     </Card>

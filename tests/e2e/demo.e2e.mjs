@@ -43,7 +43,7 @@ async function openDemo(role, lang = "de") {
   page.on("pageerror", (e) => problems.push("Programmfehler: " + e.message));
   page.on("console", (m) => { if (m.type() === "error" && !/favicon|Failed to load resource/.test(m.text())) problems.push("Konsole: " + m.text().slice(0, 200)); });
   await page.goto(`${BASE}/index.html?demo=1&role=${role}`);
-  await page.locator(".ws-item").first().waitFor({ timeout: 20000 });
+  await page.locator(".topnav-btn").first().waitFor({ timeout: 20000 });
   // Einführungstour schließen, falls offen
   await page.waitForTimeout(800); // Einführungstour erscheint verzögert
   const end = page.getByRole("button", { name: "Beenden", exact: true });
@@ -51,8 +51,15 @@ async function openDemo(role, lang = "de") {
   return { ctx, page, problems };
 }
 
+// Menü oben (seit 11c40db): Bereich anklicken öffnet ein Klappmenü mit den Reitern
+async function openWs(page, ws) {
+  await page.locator(".topnav-btn:visible").filter({ hasText: ws }).first().click();
+  await page.locator(".topnav-link:visible").first().waitFor({ timeout: 10000 });
+}
 async function goTo(page, ws, tab) {
-  await page.locator(".ws-item").filter({ hasText: ws }).first().click();
+  await openWs(page, ws);
+  const link = page.locator(".topnav-link").filter({ hasText: new RegExp("^" + tab + "$") }).first();
+  if (await link.count()) await link.click(); else await page.locator(".topnav-link").first().click();
   const t = page.locator("main [role=tab]").filter({ hasText: new RegExp("^" + tab + "$") }).first();
   await t.waitFor({ timeout: 10000 });
   if ((await t.getAttribute("aria-selected")) !== "true") await t.click();
@@ -69,9 +76,10 @@ async function test(name, fn) {
 async function crawl(role, minTabs) {
   const { ctx, page, problems } = await openDemo(role);
   const found = []; let tabs = 0;
-  const wsNames = await page.locator(".ws-item").allTextContents();
+  const wsNames = await page.locator(".topnav-btn:visible").allTextContents();
   for (const ws of wsNames.map((s) => s.trim())) {
-    await page.locator(".ws-item", { hasText: ws }).first().click();
+    await openWs(page, ws);
+    await page.locator(".topnav-link:visible").first().click();
     await page.waitForTimeout(300);
     const tabNames = (await page.locator("main [role=tab]").allTextContents()).map((s) => s.trim());
     for (const tn of tabNames) {
@@ -140,9 +148,9 @@ await test("Sprache Englisch und Arabisch laden", async () => {
     const { ctx, page, problems } = await openDemo("admin");
     await page.evaluate((l) => localStorage.setItem("hpoos_ui_lang_choice", l), lang);
     await page.reload();
-    await page.locator(".ws-item").first().waitFor({ timeout: 20000 });
+    await page.locator(".topnav-btn").first().waitFor({ timeout: 20000 });
     await page.waitForTimeout(800);
-    const first = (await page.locator(".ws-item").first().innerText()).trim();
+    const first = (await page.locator(".topnav-btn").first().innerText()).trim();
     const dir = await page.evaluate(() => document.documentElement.dir);
     await ctx.close();
     if (!first.includes(expect[lang])) throw new Error(`${lang}: erster Bereich heißt „${first}“, erwartet „${expect[lang]}“`);

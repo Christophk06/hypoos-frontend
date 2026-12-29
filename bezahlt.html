@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex, nofollow" />
+<title>Ouverture</title>
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #F4F6F9; color: #0F172A; }
+  .w { max-width: 480px; margin: 12vh auto 0; padding: 24px; text-align: center; }
+  .box { background: #fff; border: 1px solid #E2E8F0; border-radius: 14px; padding: 28px 22px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 24px; margin: 8px 0 10px; }
+  p { color: #475569; font-size: 15px; line-height: 1.5; margin: 0; }
+  .icon { font-size: 40px; }
+</style>
+</head>
+<body>
+<div class="w"><div class="box" role="status"><div class="icon" id="i" aria-hidden="true">✓</div><h1 id="t"></h1><p id="m"></p></div></div>
+<script>
+var L = {
+  de: ["Vielen Dank!", "Ihre Zahlung ist eingegangen. Sie können dieses Fenster schließen – wir wünschen eine gute Reise.", "Zahlung abgebrochen", "Es wurde nichts abgebucht. Sie können den Link erneut öffnen oder an der Rezeption bezahlen."],
+  en: ["Thank you!", "Your payment has been received. You can close this window – have a safe trip.", "Payment cancelled", "Nothing has been charged. You can open the link again or pay at the front desk."],
+  fr: ["Merci beaucoup !", "Votre paiement a bien été reçu. Vous pouvez fermer cette fenêtre – bon voyage.", "Paiement annulé", "Aucun montant n’a été débité. Vous pouvez rouvrir le lien ou payer à la réception."],
+  it: ["Grazie mille!", "Il pagamento è stato ricevuto. Può chiudere questa finestra – buon viaggio.", "Pagamento annullato", "Non è stato addebitato nulla. Può riaprire il link o pagare alla reception."],
+  es: ["¡Muchas gracias!", "Hemos recibido su pago. Puede cerrar esta ventana. ¡Buen viaje!", "Pago cancelado", "No se ha cobrado nada. Puede volver a abrir el enlace o pagar en recepción."],
+  pt: ["Muito obrigado!", "O seu pagamento foi recebido. Pode fechar esta janela – boa viagem.", "Pagamento cancelado", "Nada foi cobrado. Pode abrir o link novamente ou pagar na receção."],
+  tr: ["Çok teşekkürler!", "Ödemeniz alındı. Bu pencereyi kapatabilirsiniz – iyi yolculuklar.", "Ödeme iptal edildi", "Herhangi bir ücret alınmadı. Bağlantıyı yeniden açabilir veya resepsiyonda ödeyebilirsiniz."],
+  ja: ["ありがとうございました", "お支払いを受け付けました。このウィンドウを閉じていただいて構いません。お気をつけてお帰りください。", "お支払いが中断されました", "請求は発生していません。リンクを再度開くか、フロントでお支払いください。"],
+  zh: ["非常感谢！", "我们已收到您的付款。您可以关闭此窗口，祝您旅途愉快。", "付款已取消", "未产生任何扣款。您可以重新打开链接或在前台付款。"],
+  ar: ["شكرًا جزيلًا!", "تم استلام دفعتك. يمكنك إغلاق هذه النافذة – رحلة سعيدة.", "تم إلغاء الدفع", "لم يتم خصم أي مبلغ. يمكنك فتح الرابط مرة أخرى أو الدفع في الاستقبال."]
+};
+var l = (navigator.language || "de").slice(0, 2).toLowerCase(); if (!L[l]) l = "en";
+var ok = !/abgebrochen=1/.test(location.search), t = L[l];
+document.documentElement.lang = l; if (l === "ar") document.documentElement.dir = "rtl";
+document.getElementById("t").textContent = ok ? t[0] : t[2];
+document.getElementById("m").textContent = ok ? t[1] : t[3];
+document.getElementById("i").textContent = ok ? "✓" : "–";
+</script>
+</body>
+</html>

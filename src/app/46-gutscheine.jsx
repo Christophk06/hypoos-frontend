@@ -133,6 +133,7 @@ function VoucherOnline({hotel, api, settings, pay, onSettings, onMsg}){
           <button className="btn-primary" disabled={busy} onClick={connect}>{tf("Bei Stripe fortsetzen")}</button>
         </div>}
         {pay && pay.charges_enabled && <div style={{fontSize:13,color:GOOD_TEXT}}>✓ {tf("Stripe-Konto verbunden und bereit für Zahlungen.")} <span style={{color:INK_MUTED}} data-no-i18n="">{pay.account}</span></div>}
+        {pay && pay.platform_fee && pay.platform_fee.bps>0 && <div style={{fontSize:12.5,color:INK_MUTED,marginTop:4}}>{tf("Ouverture-Servicegebühr je Online-Zahlung: {0} % (wird von Stripe automatisch einbehalten).", String(pay.platform_fee.percent).replace(".", ","))}</div>}
       </Card>
       <Card style={{marginBottom:12}}>
         <label style={{display:"flex",gap:8,alignItems:"center",fontWeight:600,minHeight:36}}><input type="checkbox" checked={!!s.enabled} onChange={e=>setS({...s,enabled:e.target.checked})} /> {tf("Online-Verkauf einschalten")}</label>

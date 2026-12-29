@@ -3726,6 +3726,10 @@
         if (!flist.length) return foErr("Nichts zu übernehmen. Bitte neu laden.");
         flist.forEach(function (s) { FO.items.push({ id: nid("fi"), reservation_id: fr.id, kind: s.kind, label: s.label, qty: s.qty, unit_price: s.unit_price, tax_rate: s.tax_rate, service_date: s.service_date, source_ref: s.ref, invoice_id: null, created_at: new Date().toISOString() }); });
         return ok({ added: flist.length }); }
+      if (fSub === "folio/pay-link") {
+        // Paket 067: Zahlungslink (Demo: führt zur Dankeseite, keine echte Zahlung)
+        var fpa = foR2(String(b.amount == null ? "" : b.amount).replace(",", ".")); if (!(fpa >= 0.5)) return foErr("Es ist kein offener Betrag zu bezahlen.");
+        return ok({ url: "bezahlt.html?ok=1", amount: fpa, currency: "EUR", mailed: !!b.send && /@/.test(String(b.email || "")), fee: { bps: 50, percent: 0.5 } }); }
       if (fSub === "folio/payments") {
         if (fr.invoice_id) return deny(FO_DENIED);
         var fmeth = ["anzahlung_online", "ueberweisung", "gutschein", "bar_kasse", "karte_kasse", "sonstiges"].indexOf(b.method) >= 0 ? b.method : null; if (!fmeth) return foErr("Bitte die Zahlungsart wählen.");

@@ -533,6 +533,7 @@ function PmsFolioDialog({r, api, hotel, onClose}){
             <div style={{display:"flex",justifyContent:"space-between"}}><span>{tf("Bezahlt")}</span><span>{money(d.totals.paid)}</span></div>
             <div style={{display:"flex",justifyContent:"space-between",fontWeight:700,color:d.totals.open>0?BAD:GOOD_TEXT}}><span>{tf("Offen")}</span><span>{money(d.totals.open)}</span></div>
           </div>
+          {d.totals.open>=0.5 && <FolioPayLink r={r} api={api} open={d.totals.open} money={money} email={d.reservation.email} />}
           {inv && <div style={{marginTop:12,display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
             <span style={{fontSize:14}}>{tf("Rechnung")} <b data-no-i18n="">{inv.number}</b> · {inv.status==="storniert" ? <span style={{color:BAD}}>{tf("storniert")}</span> : inv.status==="bezahlt" ? <span style={{color:GOOD_TEXT}}>{tf("bezahlt")}</span> : tf("offen")}</span>
             {inv.status!=="storniert" && <button className="btn-primary" onClick={pdf}>{tf("PDF")}</button>}
@@ -574,5 +575,32 @@ function PmsHkAutoCard({hotel, api}){
         {msg && <div style={{fontSize:12.5,marginTop:6,color:msg.ok?GOOD_TEXT:BAD}}>{msg.text}</div>}
       </div>}
     </span>
+  );
+}
+
+// Zahlungslink für den offenen Betrag (Express-Check-out): Gast zahlt online über das Stripe-Konto des Hotels
+function FolioPayLink({r, api, open, money, email}){
+  const [o,setO] = useState(null); const [res,setRes] = useState(null); const [err,setErr] = useState(""); const [busy,setBusy] = useState(false);
+  const make = async (send) => { setBusy(true); setErr("");
+    try { setRes(await api("/api/reservations/"+r.id+"/folio/pay-link","POST",{amount:o.amount, email:o.email, send})); } catch(e){ setErr(e.message); } finally { setBusy(false); } };
+  const copy = () => { try { navigator.clipboard.writeText(res.url); } catch { /* */ } };
+  if(!o) return <button style={{...smallBtn,marginTop:8}} onClick={()=>setO({amount:String(open), email:email||""})}>{tf("Zahlungslink für den Gast")}</button>;
+  return (
+    <div style={{marginTop:8,padding:"10px 12px",border:`1px solid ${BORDER}`,borderRadius:8}}>
+      <div style={{fontSize:12.5,color:INK_MUTED,marginBottom:6}}>{tf("Der Gast zahlt per Karte, Apple Pay oder Google Pay direkt auf das Stripe-Konto des Hotels. Die Zahlung erscheint danach automatisch hier im Folio.")}</div>
+      {!res && <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(160px, 1fr))",gap:"0 8px",alignItems:"end"}}>
+        <Field label={tf("Betrag")}><input className="input" inputMode="decimal" value={o.amount} onChange={e=>setO({...o,amount:e.target.value})} /></Field>
+        <Field label={tf("E-Mail des Gastes")}><input className="input" type="email" value={o.email} onChange={e=>setO({...o,email:e.target.value})} /></Field>
+        <div style={{display:"flex",gap:6,marginBottom:10,flexWrap:"wrap"}}>
+          <button className="btn-primary" disabled={busy || !o.email} onClick={()=>make(true)}>{busy ? tf("Erstellt…") : tf("Per E-Mail senden")}</button>
+          <button style={smallBtn} disabled={busy} onClick={()=>make(false)}>{tf("Nur Link erstellen")}</button>
+        </div>
+      </div>}
+      {err && <ErrorText>{err}</ErrorText>}
+      {res && <div style={{fontSize:13.5}}>
+        <div style={{color:GOOD_TEXT,marginBottom:6}}>{res.mailed ? tf("Zahlungslink über {0} an den Gast geschickt.", money(res.amount)) : tf("Zahlungslink über {0} erstellt (23 Stunden gültig).", money(res.amount))}</div>
+        <div style={{display:"flex",gap:6,flexWrap:"wrap"}}><button style={smallBtn} onClick={copy}>{tf("Link kopieren")}</button><a style={{...smallBtn,textDecoration:"none"}} href={res.url} target="_blank" rel="noopener noreferrer">{tf("Link öffnen")}</a></div>
+      </div>}
+    </div>
   );
 }

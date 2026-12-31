@@ -421,6 +421,9 @@ function App(){
           {tab==="stock" && <StockView hotel={hotel} api={api} me={me} role={role} myDepts={myDepts} />}
           {tab==="cockpit" && <CockpitView hotel={hotel} api={api} />}
           {tab==="journey" && <GuestJourneyView hotel={hotel} api={api} setTab={setTab} />}
+          {tab==="director" && <DirectorView hotel={hotel} api={api} setTab={setTab} />}
+          {tab==="twin" && <OpeningTwinView hotel={hotel} api={api} />}
+          {tab==="benchmark" && <BenchmarkView hotel={hotel} api={api} />}
           {tab==="inbox" && <InboxView hotel={hotel} api={api} />}
           {tab==="groups" && <GroupsView hotel={hotel} api={api} role={role} myDepts={myDepts} onHotel={(h)=>{ setHotel(h); setHotels((hotels||[]).map(x=>x.id===h.id?h:x)); }} />}
           {tab==="kpis" && <KpiView hotel={hotel} api={api} />}

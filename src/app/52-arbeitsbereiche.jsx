@@ -5,8 +5,8 @@
 
 function wsList(hotel){
   const list = [
-    {key:"today", label:"Heute", icon:"sun", tabs:["dashboard","mine","frontdesk","logbook","checklists","chat","emergency"]},
-    {key:"opening", label:"Eröffnung", icon:"flag", tabs:["tasks","timeline","milestones","risks","budget","staff","equipment","permits","simulator","waitlist","season"]},
+    {key:"today", label:"Heute", icon:"sun", tabs:["dashboard","director","mine","frontdesk","logbook","checklists","chat","emergency"]},
+    {key:"opening", label:"Eröffnung", icon:"flag", tabs:["tasks","timeline","milestones","risks","budget","staff","equipment","permits","simulator","twin","benchmark","waitlist","season"]},
     {key:"team", label:"Team", icon:"users", tabs:["roster","time","sick","recruiting","probation","apprentices","trainings","academy","instructions","staffdocs","myself","housing","uniforms","staffmeals","pulse","wagecheck","network","firstaid"]},
     {key:"house", label:"Haus & Technik", icon:"wrench", tabs:["rooms","tickets","patrols","keys","assets","incidents","lostfound","laundry","minibar","energy","peaks","sustainability","capex"]},
     {key:"guests", label:"Gäste", icon:"concierge", tabs:["pmsplan","reservations","inbox","groups","journey","guestprofiles","arrivals","guestchat","feedback","reviews","guest-protection","queue","accessibility","letters","events","cityevents","roomcats"]},

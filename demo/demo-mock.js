@@ -3400,6 +3400,68 @@
       if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(b.to || "").trim())) return ok({ error: "Ungültige E-Mail-Adresse." }, 400);
       return ok({ ok: true, reply_to: "info@alpenblick-demo.at" }); }
     // Morgenbriefing
+    /* Paket 070: KI-Direktor (Demo: feste Beispiel-Vorschläge) */
+    if (p === H + "/director" || /^\/api\/hotels\/[^/]+\/director\/[0-9a-f]{12}\/(apply|dismiss)$/.test(p)) {
+      D.director = D.director || { auto: false, cur: null };
+      var dmk = function () { var t = todayIso, k = 0, mkI = function (o) { k++; return Object.assign({ id: ("a1b2c3d4e5" + (10 + k)).slice(-12), status: "offen", prozent: 0, tag: t, prioritaet: "Mittel" }, o); };
+        return { day: t, at: new Date().toISOString(), source: "ki", items: [
+          mkI({ bereich: "Team", titel: "Frühschicht Housekeeping morgen mit zwei Aushilfen verstärken", warum: "Morgen sind 132 von 140 Zimmern belegt und 61 Abreisen geplant – im Dienstplan stehen nur 7 Personen.", aktion: "aufgabe", abteilung: "Personal", prioritaet: "Hoch", tag: add(t, 1) }),
+          mkI({ bereich: "Preise", titel: "Preis übermorgen um 12 % erhöhen", warum: "94 % belegt, die Nachfrage aus Booking.com ist hoch und der Aufschlag liegt erst bei 0 %.", aktion: "preis", abteilung: "Revenue Management", prozent: 12, tag: add(t, 2) }),
+          mkI({ bereich: "Rezeption", titel: "Zwei vergessene Check-outs aus dem Nachtabschluss nachtragen", warum: "Laut Nachtabschluss sind Zimmer 214 und 305 nach der Abreise noch eingecheckt.", aktion: "aufgabe", abteilung: "Rezeption & Empfang", prioritaet: "Hoch" }),
+          mkI({ bereich: "Technik", titel: "Aufzug 2 heute von der Wartungsfirma prüfen lassen", warum: "Die Meldung „Aufzug ruckelt“ ist als dringend markiert und seit 2 Tagen offen.", aktion: "aufgabe", abteilung: "Technik", prioritaet: "Kritisch" }),
+          mkI({ bereich: "Preise", titel: "Preis in fünf Tagen um 10 % senken", warum: "Nur 38 % belegt, wenige Tage vorher – ein Last-Minute-Preis füllt die Lücke.", aktion: "preis", abteilung: "Revenue Management", prozent: -10, tag: add(t, 5) }),
+          mkI({ bereich: "Gäste", titel: "Frühstücksbuffet ab 7:30 Uhr öfter nachfüllen", warum: "In drei Bewertungen dieser Woche wird ein leeres Buffet kritisiert.", aktion: "aufgabe", abteilung: "Food & Beverage", tag: add(t, 1) }),
+          mkI({ bereich: "Eröffnung", titel: "Fünf überfällige Aufgaben im Einkauf durchgehen", warum: "Insgesamt 9 Aufgaben sind überfällig, davon 5 im Einkauf.", aktion: "keine", abteilung: "Einkauf" }) ], log: [] }; };
+      var dm2 = p.match(/director\/([0-9a-f]{12})\/(apply|dismiss)$/);
+      if (dm2) { if (!lead) return deny("Das sieht die Leitung des Hotels."); var di = D.director.cur && D.director.cur.items.find(function (x) { return x.id === dm2[1]; }); if (!di) return ok({ error: "Dieser Vorschlag ist nicht mehr aktuell. Bitte neu laden." }, 404);
+        if (di.status !== "offen") return ok({ error: "Dieser Vorschlag wurde schon bearbeitet." }, 409); di.status = dm2[2] === "apply" ? "erledigt" : "verworfen"; return ok({ ok: true, status: di.status, result: null }); }
+      if (!lead) return deny("Das sieht die Leitung des Hotels.");
+      if (m === "POST") { D.director.cur = dmk(); return ok({ director: D.director.cur }); }
+      if (m === "PUT") { D.director.auto = !!b.auto; return ok({ auto: D.director.auto }); }
+      return ok({ director: D.director.cur, log: [{ day: add(todayIso, -1), titel: "Spätschicht Rezeption am Freitag doppelt besetzen", status: "erledigt" }, { day: add(todayIso, -1), titel: "Preis am Sonntag um 8 % senken", status: "verworfen" }], auto: D.director.auto, can_edit: ROLE === "admin", ai: true }); }
+    /* Paket 070: Eröffnungs-Zwilling (gleiche Rechnung wie routes-ai-suite.js) */
+    if (p === H + "/opening-twin" || p === H + "/opening-twin/drills") {
+      if (!lead) return deny("Das sieht die Leitung des Hotels.");
+      var TW_RULES = { "Housekeeping": ["abreisen+bleiber", 14, 1], "Rezeption & Empfang": ["belegt", 45, 2], "Food & Beverage": ["belegt", 30, 2], "Technik": ["belegt", 90, 1] };
+      var TW_INC = [["krank_hk", "Zwei Krankmeldungen im Housekeeping am Morgen", "Housekeeping", 2, 0, "Ablauf für kurzfristige Ausfälle üben: Springer, Zimmerverteilung, Prioritäten bei Anreisen."], ["gruppe", "Bus mit 40 Gästen kommt drei Stunden früher", "Rezeption & Empfang", 0, 2, "Gruppen-Check-in mit vorbereiteten Schlüsselkarten und Meldescheinen proben."],
+        ["ueberbuchung", "Überbuchung: drei Zimmer zu wenig", "Rezeption & Empfang", 0, 0, "Walk-out-Prozess festlegen: Partnerhotels, Entschädigung, Transfer, Gesprächsleitfaden."], ["heizung", "Heizung fällt in einem Stockwerk aus", "Technik", 0, 1, "Notfallplan Haustechnik prüfen: Wartungsfirma, Ersatzgeräte, Gäste umziehen."],
+        ["kasse", "Kassensystem fällt beim Frühstück aus", "Food & Beverage", 0, 0, "Notbetrieb ohne Kasse üben: Strichliste, Zimmernummer, Nacherfassung."], ["beschwerde", "Lautstarke Beschwerde in der Lobby wegen Lärm", "Rezeption & Empfang", 0, 0, "Beschwerde-Rollenspiel mit dem KI-Training durchführen (Team → Training)."],
+        ["allergie", "Gast mit schwerer Nussallergie im Restaurant", "Food & Beverage", 0, 0, "Allergen-Ablauf von der Anreise-Angabe bis zum Teller prüfen (HACCP)."], ["brandalarm", "Fehlalarm der Brandmeldeanlage in der Nacht", "Sicherheit", 0, 0, "Evakuierungsübung mit Nachtdienst und Sammelplatz durchführen."]];
+      if (p === H + "/opening-twin/drills") { var tk = (b.keys || []).filter(function (k) { return TW_INC.some(function (x) { return x[0] === k; }); }); if (!tk.length) return ok({ error: "Bitte mindestens einen Zwischenfall wählen." }, 400); return ok({ created: tk.length, due: add(D.hotel.opening_date || todayIso, -7) }); }
+      var twN = function (v, lo, hi, dflt) { var x = Number(String(v == null ? "" : v).replace(",", ".")); return isFinite(x) && String(v == null ? "" : v) !== "" ? Math.min(hi, Math.max(lo, x)) : dflt; };
+      var twStaff = { "Housekeeping": 9, "Rezeption & Empfang": 8, "Food & Beverage": 11, "Technik": 2 }; if (b.staff) Object.keys(b.staff).forEach(function (k) { if (TW_RULES[k]) twStaff[k] = Math.round(twN(b.staff[k], 0, 500, 0)); });
+      var twIn = { start: /^\d{4}-\d{2}-\d{2}$/.test(String(b.start || "")) ? b.start : (D.hotel.opening_date || todayIso), days: Math.round(twN(b.days, 7, 60, 30)), rooms: Math.round(twN(b.rooms, 1, 2000, Number(D.hotel.rooms) || 140)), ramp_from: twN(b.ramp_from, 5, 100, 35), ramp_to: twN(b.ramp_to, 5, 100, 75), avg_stay: twN(b.avg_stay, 1, 14, 2.2), seed: Math.round(twN(b.seed, 1, 1e9, 1)), staff: twStaff };
+      var twA = twIn.seed >>> 0, twR = function () { twA = (twA + 0x6D2B79F5) >>> 0; var t = twA; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+      var twPool = TW_INC.slice(), twInc = [], twC = Math.max(2, Math.min(twPool.length, Math.round(twIn.days / 5)));
+      for (var ti = 0; ti < twC; ti++) { var tx = twPool.splice(Math.floor(twR() * twPool.length), 1)[0]; twInc.push({ key: tx[0], titel: tx[1], abteilung: tx[2], minus: tx[3], plus: tx[4], probe: tx[5], day: add(twIn.start, 1 + Math.floor(twR() * (twIn.days - 1))) }); }
+      twInc.sort(function (a, c) { return a.day < c.day ? -1 : 1; });
+      var twDays = [], twPrev = 0, twDep = Object.keys(TW_RULES);
+      for (var tdI = 0; tdI < twIn.days; tdI++) { var tday = add(twIn.start, tdI), wd = new Date(tday + "T12:00:00Z").getUTCDay(), pc = twIn.ramp_from + (twIn.ramp_to - twIn.ramp_from) * tdI / Math.max(1, twIn.days - 1); if (wd === 5 || wd === 6) pc += 8; pc = Math.min(100, Math.max(0, pc));
+        var occ = Math.round(twIn.rooms * pc / 100), turn = Math.round(occ / twIn.avg_stay), arr = tdI === 0 ? occ : Math.min(occ, Math.max(0, turn + (occ - twPrev))), dep = tdI === 0 ? 0 : Math.max(0, twPrev + arr - occ), u = { belegt: occ, anreisen: arr, abreisen: dep, "abreisen+bleiber": dep + Math.max(0, occ - arr) }, dd = {};
+        var todays = twInc.filter(function (x) { return x.day === tday; });
+        twDep.forEach(function (k) { var r = TW_RULES[k], need = Math.max(r[2], Math.ceil(u[r[0]] / r[1])) + todays.filter(function (x) { return x.abteilung === k; }).reduce(function (s2, x) { return s2 + x.plus; }, 0);
+          var have = twStaff[k] == null ? null : Math.max(0, Math.floor(twStaff[k] * (5 / 7) * 0.92) - todays.filter(function (x) { return x.abteilung === k; }).reduce(function (s2, x) { return s2 + x.minus; }, 0)); dd[k] = { need: need, have: have }; });
+        twDays.push({ day: tday, occupancy: Math.round(pc), occupied: occ, arrivals: arr, departures: dep, depts: dd }); twPrev = occ; }
+      var twShortDays = {}, twB = twDep.map(function (k) { var sh = twDays.filter(function (x) { return x.depts[k].have != null && x.depts[k].need > x.depts[k].have; }); sh.forEach(function (x) { twShortDays[x.day] = 1; });
+        var peak = twDays.reduce(function (mx, x) { return Math.max(mx, x.depts[k].need); }, 0);
+        return { department: k, days_short: sh.length, max_gap: sh.reduce(function (mx, x) { return Math.max(mx, x.depts[k].need - x.depts[k].have); }, 0), first_day: sh.length ? sh[0].day : null, peak_need: peak, headcount: twStaff[k] == null ? null : twStaff[k], needed_headcount: Math.ceil(peak / ((5 / 7) * 0.92)) }; })
+        .sort(function (a, c) { return c.days_short - a.days_short || c.max_gap - a.max_gap; });
+      var twSim = { days: twDays, bottlenecks: twB, incidents: twInc.map(function (x) { return { key: x.key, titel: x.titel, abteilung: x.abteilung, probe: x.probe, day: x.day }; }),
+        summary: { room_nights: twDays.reduce(function (s2, x) { return s2 + x.occupied; }, 0), arrivals: twDays.reduce(function (s2, x) { return s2 + x.arrivals; }, 0), avg_occupancy: Math.round(twDays.reduce(function (s2, x) { return s2 + x.occupancy; }, 0) / twDays.length), short_days: Object.keys(twShortDays).length } };
+      var twRules = {}; twDep.forEach(function (k) { twRules[k] = { basis: TW_RULES[k][0], units_per_person: TW_RULES[k][1], minimum: TW_RULES[k][2] }; });
+      if (m === "GET") return ok({ input: twIn, filled: { "Housekeeping": 6, "Rezeption & Empfang": 7, "Food & Beverage": 8, "Technik": 2 }, rules: twRules, opening_date: D.hotel.opening_date, ai: true, sim: twSim });
+      var twRep = null; if (b.report) { var shB = twB.filter(function (x) { return x.days_short > 0; });
+        twRep = { source: "ki", fazit: shB.length ? "Die ersten " + twIn.days + " Tage sind machbar, aber an " + twSim.summary.short_days + " Tagen fehlt Personal – vor allem in " + shB[0].department + ". Die Zwischenfälle zeigen, dass Notfallabläufe noch nicht geprobt sind." : "Mit dem geplanten Personal sind die ersten " + twIn.days + " Tage gut machbar. Proben Sie trotzdem die Zwischenfälle vor der Eröffnung.",
+          risiken: shB.map(function (x) { return x.department + ": an " + x.days_short + " Tagen bis zu " + x.max_gap + " Personen zu wenig, erstmals am " + x.first_day + "."; }),
+          empfehlungen: shB.map(function (x) { return x.department + ": Stellenplan auf " + x.needed_headcount + " Personen erhöhen oder Aushilfen über die Aushilfs-Börse einplanen."; }).concat(twInc.slice(0, 3).map(function (x) { return "Probe: " + x.probe; })) }; }
+      return ok({ input: twIn, sim: twSim, report: twRep }); }
+    /* Paket 070: Eröffnungs-Vergleich (Demo-Werte) */
+    if (p === H + "/benchmark") { if (!lead) return deny("Das sieht die Leitung des Hotels.");
+      return ok({ hotels: 37, group: "100–199 Zimmer", pre_opening: true, days_to_opening: Math.max(1, Math.round((new Date((D.hotel.opening_date || todayIso) + "T12:00:00Z") - new Date(todayIso + "T12:00:00Z")) / 86400000)), min_peers: 5, as_of: new Date().toISOString(),
+        metrics: { readiness: { own: 58.3, p25: 49.5, median: 61.2, p75: 72.8, n: 11, enough: true, scope: "gleicher Abstand zur Eröffnung (±45 Tage)" },
+          overdue: { own: 12.4, p25: 4.1, median: 7.9, p75: 13.6, n: 11, enough: true, scope: "gleicher Abstand zur Eröffnung (±45 Tage)", lower_better: true },
+          occupancy: { own: null, p25: 58.2, median: 67.5, p75: 76.1, n: 14, enough: true, scope: "100–199 Zimmer" }, adr: { own: null, p25: 118, median: 142, p75: 171, n: 14, enough: true, scope: "100–199 Zimmer" },
+          rating: { own: null, n: 3, enough: false, scope: "100–199 Zimmer" } } }); }
     if (p === H + "/morning-briefing") {
       if (ROLE === "member") return deny("Das Morgenbriefing sieht die Leitung.");
       D.mbr = D.mbr || { briefing: null, settings: { mail: false } };

@@ -37,6 +37,7 @@ const tmIcs = (title, startIso, place, fileName) => {
 function TmRecruitingView({hotel, api, members, me, orgId}){
   const [postings, loadPostings, pErr] = useList(api, "/api/hotels/"+hotel.id+"/job-postings");
   const [apps, loadApps, aErr] = useList(api, "/api/hotels/"+hotel.id+"/applications");
+  const [purchases] = useHotelPurchases(api, hotel); // Paket 068: Top-Stellenanzeigen
   const [sel,setSel] = useState("alle"); const [form,setForm] = useState(null); const [open,setOpen] = useState(null);
   const [msg,setMsg] = useState(null); const [busy,setBusy] = useState(false);
   const canWrite = DEPARTMENTS.some(d=>canManageDept(d));
@@ -69,6 +70,7 @@ function TmRecruitingView({hotel, api, members, me, orgId}){
             <Pill color={p.status==="Veröffentlicht"?GOOD_TEXT:p.status==="Geschlossen"?INK_MUTED:WARN_TEXT} bg={p.status==="Veröffentlicht"?GOOD_SOFT:p.status==="Geschlossen"?PAPER:WARN_SOFT}>{tf(p.status)}</Pill>
             <button style={tmBtn} aria-pressed={sel===p.id} onClick={()=>setSel(sel===p.id?"alle":p.id)}>{tf("Bewerbungen")}</button>
             {p.status==="Veröffentlicht" && p.public_token && <button style={tmBtn} onClick={()=>tmCopy(tmPublicUrl("p="+p.public_token), setMsg)}>{tf("Link kopieren")}</button>}
+            <JobTopButton hotel={hotel} api={api} posting={p} purchases={purchases} onMsg={setMsg} />
             {canManageDept(p.department) && <button style={tmBtn} onClick={()=>setForm({...p, start_date:p.start_date||"", salary_note:p.salary_note||"", description:p.description||""})}>{tf("Bearbeiten")}</button>}
             {canManageDept(p.department) && <button style={{...linkBtn,color:BAD,minHeight:44}} onClick={()=>del(p)} aria-label={tf("Stellenanzeige löschen")}>✕</button>}
           </div>))}

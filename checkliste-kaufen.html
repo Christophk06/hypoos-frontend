@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Pre-Opening-Checkliste als Excel und Word – Ouverture</title>
+<meta name="description" content="Die große Pre-Opening-Checkliste mit 205 Aufgaben in 13 Bereichen als bearbeitbare Excel- und Word-Datei. Termine rechnen sich ab Ihrem Eröffnungsdatum aus. Einmalig 59 € zzgl. USt." />
+<link rel="icon" href="icon-192.png" />
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+  :root { --ink:#0F172A; --paper:#F4F6F9; --blue:#1D4ED8; --border:#E2E8F0; --muted:#475569; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Inter, -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: var(--paper); color: var(--ink); line-height: 1.55; }
+  .w { max-width: 760px; margin: 0 auto; padding: 28px 18px 56px; }
+  a.home { color: var(--ink); font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; font-size: 20px; text-decoration: none; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: clamp(26px, 5vw, 36px); line-height: 1.15; margin: 26px 0 10px; letter-spacing: -0.02em; }
+  h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 600; font-size: 20px; margin: 28px 0 10px; }
+  .lead { font-size: 17px; color: var(--muted); }
+  .box { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px; margin: 18px 0; }
+  .price { font-family: 'Space Grotesk', Inter, sans-serif; font-size: 38px; font-weight: 700; }
+  .per { color: var(--muted); font-size: 14px; }
+  ul { padding-left: 20px; } li { margin: 6px 0; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; background: var(--blue); color: #fff; border: 0; border-radius: 10px; padding: 14px 22px; font-size: 16px; font-weight: 700; cursor: pointer; min-height: 48px; text-decoration: none; font-family: inherit; }
+  .btn:disabled { opacity: .6; cursor: wait; }
+  .btn.ghost { background: #fff; color: var(--ink); border: 1px solid var(--border); }
+  .btn:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+  .msg { padding: 14px; border-radius: 10px; margin: 14px 0; font-size: 15px; }
+  .ok { background: #D1FAE5; color: #065F46; } .err { background: #FEE2E2; color: #991B1B; }
+  .note { font-size: 13px; color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="w">
+  <a class="home" href="landing.html">ouverture.</a>
+
+  <div id="done" hidden>
+    <h1>Vielen Dank für Ihren Kauf!</h1>
+    <div class="box" role="status" aria-live="polite">
+      <p id="dmsg">Zahlung wird geprüft …</p>
+      <div class="row" id="dl" hidden>
+        <a class="btn" id="xlsx">Excel herunterladen</a>
+        <a class="btn ghost" id="docx">Word herunterladen</a>
+      </div>
+      <p class="note" id="dnote" hidden>Bitte speichern Sie diese Seite als Lesezeichen: Der Download-Link gilt 90 Tage. Die Rechnung schickt Ihnen Stripe per E-Mail.</p>
+    </div>
+  </div>
+
+  <div id="offer">
+    <h1>Die Pre-Opening-Checkliste als Excel und Word</h1>
+    <p class="lead">205 Aufgaben in 13 Bereichen – von der Projektleitung bis zu den ersten 90 Tagen im Betrieb. Zum Anpassen an Ihr Haus, ohne Abo.</p>
+    <div id="cancel" class="msg err" hidden role="alert">Die Bezahlung wurde abgebrochen. Es wurde nichts berechnet.</div>
+
+    <div class="box">
+      <div class="price">59 €</div>
+      <div class="per">einmalig, zzgl. USt. · sofort zum Herunterladen</div>
+      <div class="row"><button class="btn" id="buy" type="button">Jetzt kaufen</button></div>
+      <div id="err" class="msg err" hidden role="alert"></div>
+      <p class="note">Bezahlung über Stripe (Karte und weitere Zahlarten). Mit Rechnung und Feld für die UID-Nummer.</p>
+    </div>
+
+    <h2>Was Sie bekommen</h2>
+    <ul>
+      <li><b>Excel-Datei:</b> Eröffnungsdatum eintragen – alle Termine rechnen sich selbst aus. Zuständige eintragen, Erledigtes mit „Ja“ markieren, Überfälliges wird rot. Fortschritt je Bereich auf der Startseite.</li>
+      <li><b>Word-Datei:</b> alle Bereiche mit Aufgabentabellen zum Ausdrucken, Ergänzen und Weitergeben an Ihre Abteilungsleitungen.</li>
+      <li>Dazu: Meilensteine, Drehbuch für den Probebetrieb, Eröffnungswoche, die ersten 90 Tage und Kennzahlen für Eigentümer.</li>
+    </ul>
+    <p class="note">Die kostenlose PDF-Fassung finden Sie weiterhin unter <a href="pre-opening-checkliste.html">Pre-Opening-Checkliste</a>. Arbeitshilfe, keine Rechts- oder Fachberatung; behördliche Vorgaben je nach Land und Region prüfen.</p>
+
+    <h2>Lieber gleich als Software?</h2>
+    <p>In <a href="landing.html">Ouverture</a> stehen dieselben Aufgaben mit Zuständigen, Fristen, Erinnerungen und Bereitschafts-Score für das ganze Team. <a href="index.html">14 Tage kostenlos testen</a>.</p>
+  </div>
+</div>
+<script>
+var API = "https://hpoos-backend-1.onrender.com";
+var $ = function (id) { return document.getElementById(id); };
+var q = new URLSearchParams(location.search), sid = q.get("session_id") || "";
+if (q.get("abgebrochen") === "1") $("cancel").hidden = false;
+$("buy").onclick = function () {
+  var b = this; b.disabled = true; $("err").hidden = true;
+  fetch(API + "/api/public/downloads/checklist/checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" })
+    .then(function (r) { return r.json().then(function (j) { if (!r.ok || !j.url) throw new Error(j.error || "Die Bezahlseite konnte nicht geöffnet werden."); return j; }); })
+    .then(function (j) { location.href = j.url; })
+    .catch(function (e) { $("err").textContent = e.message; $("err").hidden = false; b.disabled = false; });
+};
+if (/^cs_(test|live)_[A-Za-z0-9]{10,200}$/.test(sid)) {
+  $("offer").hidden = true; $("done").hidden = false;
+  var base = API + "/api/public/downloads/checklist/" + encodeURIComponent(sid);
+  fetch(base).then(function (r) { return r.json().then(function (j) { if (!r.ok) throw new Error(j.error || "Kein bezahlter Kauf gefunden."); return j; }); })
+    .then(function () {
+      $("dmsg").textContent = "Ihre Zahlung ist eingegangen. Hier sind Ihre Dateien:";
+      $("xlsx").href = base + "/xlsx"; $("docx").href = base + "/docx"; $("dl").hidden = false; $("dnote").hidden = false;
+    })
+    .catch(function (e) { $("dmsg").textContent = e.message + " Falls Sie gerade bezahlt haben, laden Sie die Seite in einer Minute neu."; });
+}
+</script>
+</body>
+</html>

@@ -182,6 +182,7 @@ function App(){
     if(!token || !orgId) { setBilling(null); return; }
     apiCall(config.backendUrl, token, "/api/organizations/"+orgId+"/billing").then(setBilling).catch(()=>setBilling(null));
   },[token, orgId, config]);
+  const brand = useOrgBranding(config && config.backendUrl, token, orgId); // Paket 068: Eigene Marke
   useEffect(()=>{ loadBilling(); },[loadBilling]);
   // Nach der Bezahlung meldet Stripe das Abo per Webhook – kann ein paar Sekunden dauern.
   useEffect(()=>{
@@ -329,7 +330,7 @@ function App(){
     <div className="app-shell" style={{fontFamily:"Inter, sans-serif",background:PAPER,minHeight:"100vh",display:"flex",flexDirection:"column"}}>
       <a href="#inhalt" className="skip-link no-print" onClick={(e)=>{ e.preventDefault(); const m = document.getElementById("inhalt"); if(m){ m.focus(); m.scrollIntoView(); } }}>{tf("Zum Inhalt springen")}</a>
       <header className="topbar" style={{position:"sticky",top:0,zIndex:100,background:CARD,color:INK,borderBottom:`1px solid ${BORDER}`,display:"flex",alignItems:"center",gap:16,padding:"0 20px",minHeight:60}}>
-        <div className="brand" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:700,letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:9,flexShrink:0}}><Logo size={22} color={hotel.brand_color||BRASS} /><span className="brand-text">ouverture<span style={{color:BRASS}}>.</span></span></div>
+        <div className="brand" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:700,letterSpacing:"-0.02em",display:"flex",alignItems:"center",gap:9,flexShrink:0}}>{brand && brand.logo_data ? <img src={brand.logo_data} alt="" style={{height:26,maxWidth:90,objectFit:"contain"}} /> : <Logo size={22} color={(brand && brand.color)||hotel.brand_color||BRASS} />}{brand && brand.name ? <span className="brand-text" data-no-i18n="" style={{color:brand.color||INK}}>{brand.name}</span> : <span className="brand-text">ouverture<span style={{color:BRASS}}>.</span></span>}</div>
         <nav className="topnav" aria-label={tf("Hauptmenü")} style={{flex:1,minWidth:0,padding:"10px 0"}}>
           <TopNav nav={NAV} tab={tab} hotel={hotel} onOpen={(k)=>{ setTab(k); setHelpOpen(false); }} />
         </nav>

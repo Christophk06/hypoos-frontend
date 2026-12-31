@@ -1227,9 +1227,15 @@
     if (p === "/api/organizations/demo-org/billing") return ok({ plan: "trial", plan_name: "Testphase", status: "trialing", active: true, trial_days_left: 14, trial_ends_at: add(todayIso, 14),
       hotel_limit: 1, hotel_count: 1, can_add_hotel: false, has_customer: false, stripe_enabled: false, ai_enabled: true, currencies: ["EUR"],
       has_subscription: false, billing_interval: "month", extra_hotels: 0, season_months: [], paused: false, addons: [],
-      addon_offers: [{ key: "ki", name: "KI-Paket", monthlyEur: 49, monthly: { EUR: 49 } }],
+      addon_offers: [{ key: "ki", name: "KI-Paket", monthlyEur: 49, monthly: { EUR: 49 } }, { key: "marke", name: "Eigene Marke", monthlyEur: 199, monthly: { EUR: 199 } }, { key: "eigentuemer", name: "Eigentümer-Bericht", monthlyEur: 29, monthly: { EUR: 29 } }],
       plans: [{ key: "starter", name: "Starter", hotels: 1, monthlyEur: 299, monthly: { EUR: 299 }, available: false, features: ["1 Hotel-Eröffnung", "Unbegrenzt viele Teammitglieder"] },
               { key: "professional", name: "Professional", hotels: 5, monthlyEur: 790, monthly: { EUR: 790 }, available: false, features: ["Bis zu 5 Hotel-Eröffnungen gleichzeitig", "Alles aus Starter"] }] });
+    // Paket 068: Eigene Marke, Käufe (Top-Stellenanzeige, Zertifikat), Eigentümer-Bericht – in der Demo wird nichts bezahlt
+    if (p === "/api/organizations/demo-org/branding" && m === "GET") return ok({ active: false, branding: null, saved: null });
+    if (p === "/api/organizations/demo-org/branding" || /^\/api\/hotels\/[^/]+\/(owner-report|certificate\/checkout|job-postings\/[^/]+\/top\/checkout)/.test(p) && m !== "GET")
+      return ok({ error: "In der Demo wird nichts gebucht oder bezahlt." }, 400);
+    if (/^\/api\/hotels\/[^/]+\/owner-report$/.test(p)) return ok({ active: false, enabled: false, emails: [], last_sent: null });
+    if (/^\/api\/hotels\/[^/]+\/purchases$/.test(p)) return ok({ purchases: [{ kind: "cert", ref_id: null, valid_until: null, created_at: todayIso + "T08:00:00Z" }], prices: { checklist: 59, job_top: 49, cert: 190 }, job_top_days: 30 });
     if (p === "/api/organizations/demo-org/template-packs") return ok([
       { key: "saisonstart", title: "Saisonstart", description: "Wiedereröffnung nach der Zwischensaison: Personal, Technik, Housekeeping, Küche und Vertrieb.", priceEur: 99, tasks: 33, checklists: 2, purchased: true },
       { key: "wellness", title: "Wellness & Spa eröffnen", description: "Abnahmen, Wasser- und Saunatechnik, Behandlungen, Personal und Hygieneplan.", priceEur: 99, tasks: 28, checklists: 2, purchased: false },

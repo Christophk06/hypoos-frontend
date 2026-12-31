@@ -62,13 +62,13 @@ function zmCertificateHtml(hotel, c){
     + fsFoot()+'</div>';
 }
 function ReadinessCertificateCard({hotel, api, role}){
-  const [c,setC] = useState(null); const [busy,setBusy] = useState(false); const [msg,setMsg] = useState(null);
+  const [c,setC] = useState(null); const [busy,setBusy] = useState(false); const [msg,setMsg] = useState(null); const [needBuy,setNeedBuy] = useState(false);
   const allowed = role==="admin" || (role==="manager" && !((ACCESS && ACCESS.depts) || []).length);
   if(!allowed) return null;
   const make = async () => { setBusy(true); setMsg(null);
     try { const d = await api("/api/hotels/"+hotel.id+"/readiness-certificate","POST",{}); setC(d);
       await sheetPdf(zmCertificateHtml(hotel, d), safeFile(translateString(d.title)+" "+hotel.name+" "+d.date)+".pdf", false, "landscape");
-    } catch(e){ setMsg({ok:false,text:e.message}); }
+    } catch(e){ if(e.status===402){ setNeedBuy(true); setMsg(null); } else setMsg({ok:false,text:e.message}); }
     setBusy(false); };
   return (
     <Card style={{marginBottom:14}}>
@@ -84,6 +84,7 @@ function ReadinessCertificateCard({hotel, api, role}){
         {c.critical_count>0 && <span style={{color:BAD}}> · {tf("{0} offene kritische Punkte", c.critical_count)}</span>}
         {c.secret_fallback && <div style={{color:WARN_TEXT,fontSize:12,marginTop:4}}>{tf("Hinweis für den Betreiber: CERT_SECRET ist nicht gesetzt.")}</div>}
       </div>}
+      {needBuy && <CertBuyButton hotel={hotel} api={api} />}
       <ErrorText>{msg && !msg.ok ? msg.text : null}</ErrorText>
     </Card>
   );

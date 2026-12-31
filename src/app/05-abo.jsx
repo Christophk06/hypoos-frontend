@@ -19,6 +19,7 @@ const BILLING_NOTICES = {
   success: {ok:true, text:"Danke! Die Zahlung war erfolgreich. Das Abo wird in wenigen Sekunden aktiviert."},
   cancel: {ok:false, text:"Die Bezahlung wurde abgebrochen. Es wurde nichts berechnet."},
   pack: {ok:true, text:"Danke! Das Vorlagen-Paket ist gekauft. Unten unter „Vorlagen-Pakete“ kannst du es in ein Hotel übernehmen."},
+  extra: {ok:true, text:"Danke! Die Zahlung war erfolgreich. Die Freischaltung (Top-Stellenanzeige oder Zertifikat) erscheint in wenigen Sekunden."},
 };
 
 // Vorschlag für die Abo-Währung aus dem Land des Browsers (gleiche Regel wie billing.js)
@@ -252,6 +253,8 @@ function BillingExtras({billing, orgId, api, isAdmin, hotel, cur, onReload}){
           : <button className="btn-primary" disabled={!!busy} onClick={()=>run("ki", ()=>api("/api/organizations/"+orgId+"/billing/addon","POST",{addon:"ki"}), tf("Das KI-Paket ist gebucht."))}>{busy==="ki" ? tf("Speichert…") : tf("KI-Paket buchen")}</button>)}
         {!live && <div style={{fontSize:12.5,color:INK_MUTED}}>{tf("Zusätze lassen sich zu einem laufenden Abo buchen.")}</div>}
       </Card>
+
+      <ExtraAddonCards billing={billing} orgId={orgId} api={api} isAdmin={isAdmin} hotel={hotel} live={live} busy={busy} run={run} priceOf={priceOf} />
 
       <Card style={card}>
         <h2 className="ui-h" style={{fontWeight:700,marginBottom:4}}>{tf("Saisonpause")}</h2>

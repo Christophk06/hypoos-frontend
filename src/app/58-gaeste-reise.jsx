@@ -23,6 +23,7 @@ function GuestJourneyView({hotel, api, setTab}){
     <div>
       <h2 className="ui-h" style={{fontFamily:"'Space Grotesk', sans-serif",fontSize:20,fontWeight:600,margin:"0 0 6px"}}>{tf("Gäste-Reise")}</h2>
       <div style={{fontSize:13.5,color:INK_MUTED,marginBottom:12}}>{tf("Was Gäste automatisch von deinem Haus bekommen – von der Buchung bis nach der Abreise. Mit Ouverture als PMS entstehen die Anreisen dafür von selbst aus den Reservierungen.")}</div>
+      <ExpressCheckoutCard hotel={hotel} api={api} />
       {err && <ErrorText>{err}</ErrorText>}
       {!d && !err && <div style={{color:INK_MUTED}}>{tf("Lädt…")}</div>}
       {d && d.rate!=null && <div style={{fontSize:13.5,marginBottom:10}}>{tf("Antwortquote auf die Mail vor der Anreise: {0} %", d.rate)}</div>}
@@ -93,6 +94,34 @@ function CampaignCard({hotel, api}){
           <b data-no-i18n="">{c.subject}</b> <span style={{color:INK_MUTED}}>· {fmtDate(c.at.slice(0,10))} · {tf(CAMP_SEG[c.segment] || c.segment)} · {tf("{0} Mails", c.sent)} · {tf("{0} Direktbuchungen · {1}", c.bookings, money(c.revenue))}</span>
         </div>)}
       </div>}
+    </Card>
+  );
+}
+
+// Paket 069: Express-Check-out am Abreisetag und Vorauszahlung beim Online-Check-in
+function ExpressCheckoutCard({hotel, api}){
+  const [d,setD] = useState(null); const [err,setErr] = useState(""); const [busy,setBusy] = useState(false);
+  useEffect(()=>{ api("/api/hotels/"+hotel.id+"/express-checkout").then(setD).catch(()=>setD(false)); },[api, hotel.id]);
+  if(!d) return null;
+  const set = async (patch) => { setBusy(true); setErr("");
+    try { const r = await api("/api/hotels/"+hotel.id+"/express-checkout","PUT",{enabled:d.enabled, prepay:d.prepay, ...patch}); setD({...d, ...r}); }
+    catch(e){ setErr(e.message); } finally { setBusy(false); } };
+  const row = (key, title, desc) => (
+    <label style={{display:"flex",gap:10,alignItems:"flex-start",padding:"8px 0",borderTop:`1px solid ${BORDER}`,cursor:d.can_edit?"pointer":"default"}}>
+      <input type="checkbox" style={{marginTop:3}} checked={!!d[key]} disabled={!d.can_edit || busy} onChange={e=>set({[key]:e.target.checked})} />
+      <span><b style={{fontWeight:600}}>{title}</b><div style={{fontSize:13,color:INK_MUTED}}>{desc}</div></span>
+    </label>);
+  return (
+    <Card style={{marginBottom:14}}>
+      <b>{tf("Online bezahlen ohne Warten")}</b>
+      {!d.stripe_ready && <div style={{fontSize:13,color:WARN_TEXT,margin:"4px 0 6px"}}>{tf("Dafür braucht das Hotel ein verbundenes Stripe-Konto (Spa & Restaurant → Gutscheine → Online-Zahlung).")}</div>}
+      <div style={{marginTop:6}}>
+        {row("enabled", tf("Express-Check-out am Abreisetag"), tf("Am Morgen der Abreise bekommt jeder Gast mit offenem Betrag automatisch einen Zahlungslink. Er zahlt im Zimmer, gibt nur noch den Schlüssel ab – keine Schlange an der Rezeption."))}
+        {row("prepay", tf("Vorab bezahlen beim Online-Check-in"), tf("Auf der Seite für den Online-Check-in (Mail vor der Anreise) können Gäste den Aufenthalt gleich online bezahlen."))}
+      </div>
+      {d.enabled && d.sent_today>0 && <div style={{fontSize:12.5,color:GOOD_TEXT}}>{tf("Heute {0} Abreisen geprüft.", d.sent_today)}</div>}
+      {d.fee && d.fee.bps>0 && <div style={{fontSize:12,color:INK_MUTED,marginTop:4}}>{tf("Ouverture-Servicegebühr je Online-Zahlung: {0} % (wird von Stripe automatisch einbehalten).", String(d.fee.percent).replace(".", ","))}</div>}
+      {err && <ErrorText>{err}</ErrorText>}
     </Card>
   );
 }

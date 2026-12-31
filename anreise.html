@@ -96,7 +96,7 @@ var T3 = {
 Object.keys(T3).forEach(function (l) { for (var k in T3[l]) T[l][k] = T3[l][k]; });
 function algHtml() {
   var names = (T[lang] || T.en).algs || T.en.algs;
-  var h = '<div class="box" style="margin-top:14px"><b style="font-family:'Space Grotesk', Inter, sans-serif;font-size:17px" id="alg_t">' + esc(t("algTitle")) + '</b><div class="note">' + esc(t("algHint")) + '</div><div role="group" aria-labelledby="alg_t" style="margin-top:6px">';
+  var h = '<div class="box" style="margin-top:14px"><b style="font-family:&quot;Space Grotesk&quot;, Inter, sans-serif;font-size:17px" id="alg_t">' + esc(t("algTitle")) + '</b><div class="note">' + esc(t("algHint")) + '</div><div role="group" aria-labelledby="alg_t" style="margin-top:6px">';
   ALG.forEach(function (k, n) { h += '<label class="extra"><input type="checkbox" data-alg="' + k + '"' + (state.alg.indexOf(k) >= 0 ? " checked" : "") + " /><b>" + esc(names[n]) + "</b></label>"; });
   return h + '</div><label class="t" for="alg_note">' + esc(t("algNote")) + '</label><textarea id="alg_note" maxlength="500" dir="auto">' + esc(state.algNote) + "</textarea></div>";
 }
@@ -112,7 +112,7 @@ function countryOptions(sel) {
   return '<option value="">' + esc(t("choose")) + "</option>" + top.map(o).join("") + '<option disabled>──────</option>' + rest.map(o).join("");
 }
 function regHtml(i) {
-  var r = state.reg, h = '<div class="box" style="margin-top:14px"><b style="font-family:'Space Grotesk', Inter, sans-serif;font-size:17px">' + esc(t("regTitle")) + '</b><div class="note">' + esc(t("regWhy")) + "</div>";
+  var r = state.reg, h = '<div class="box" style="margin-top:14px"><b style="font-family:&quot;Space Grotesk&quot;, Inter, sans-serif;font-size:17px">' + esc(t("regTitle")) + '</b><div class="note">' + esc(t("regWhy")) + "</div>";
   if (i.registration.signed) return h + '<div class="note" style="color:var(--good)">✓ ' + esc(t("signed")) + "</div></div>";
   if (i.registration.done) h += '<div class="note" style="color:var(--good)">✓ ' + esc(t("regDone")) + "</div>";
   var f = function (id, label, inner) { return '<label class="t" for="' + id + '">' + esc(label) + "</label>" + inner; };
@@ -178,6 +178,34 @@ var LT = {
   ar: { lkT: "احجزوا مسبقًا", lkSpa: "حجز السبا والأنشطة", lkTable: "حجز طاولة في المطعم", lkMenu: "عرض قائمة الطعام" },
 };
 function lt(k) { return (LT[lang] || LT.en)[k] || LT.en[k]; }
+// Paket 069: Vorab bezahlen (nur wenn das Hotel es eingeschaltet hat)
+var PT = {
+  de: ["Aufenthalt vorab bezahlen", "Offener Betrag: {amt}. Bezahlen Sie bequem online – Ihre Abreise geht dann ohne Warten.", "Jetzt online bezahlen", "Ihr Aufenthalt ist bezahlt. Vielen Dank!"],
+  en: ["Pay for your stay in advance", "Amount due: {amt}. Pay conveniently online – then check-out takes no time at all.", "Pay online now", "Your stay is paid. Thank you!"],
+  fr: ["Payer votre séjour à l’avance", "Montant dû : {amt}. Payez facilement en ligne – votre départ se fera sans attente.", "Payer en ligne maintenant", "Votre séjour est réglé. Merci beaucoup !"],
+  it: ["Pagare il soggiorno in anticipo", "Importo da pagare: {amt}. Paghi comodamente online – la partenza sarà senza attese.", "Paga ora online", "Il suo soggiorno è pagato. Grazie!"],
+  es: ["Pagar la estancia por adelantado", "Importe pendiente: {amt}. Pague cómodamente en línea y su salida será sin esperas.", "Pagar ahora en línea", "Su estancia está pagada. ¡Muchas gracias!"],
+  pt: ["Pagar a estadia antecipadamente", "Valor em aberto: {amt}. Pague comodamente online – a sua saída será sem esperas.", "Pagar agora online", "A sua estadia está paga. Muito obrigado!"],
+  tr: ["Konaklamanızı önceden ödeyin", "Ödenecek tutar: {amt}. Rahatça çevrim içi ödeyin – çıkışınız beklemeden olur.", "Şimdi çevrim içi öde", "Konaklamanız ödendi. Teşekkür ederiz!"],
+  ja: ["ご滞在料金の事前支払い", "お支払い金額：{amt}。オンラインで簡単にお支払いいただけば、チェックアウトがスムーズです。", "今すぐオンラインで支払う", "ご滞在料金のお支払いが完了しています。ありがとうございます。"],
+  zh: ["提前支付住宿费用", "待付金额：{amt}。在线轻松付款，退房无需等待。", "立即在线付款", "您的住宿费用已付清。谢谢！"],
+  ar: ["ادفع تكلفة إقامتك مسبقًا", "المبلغ المستحق: {amt}. ادفع بسهولة عبر الإنترنت لتكون مغادرتك بلا انتظار.", "ادفع الآن عبر الإنترنت", "تم دفع تكلفة إقامتك. شكرًا لك!"]
+};
+function pt(k) { return (PT[lang] || PT.en)[k]; }
+function payHtml(i) {
+  var p = state.pay; if (!p || !p.available) return "";
+  if (!(p.open > 0)) return p.paid > 0 ? '<div class="box" style="color:var(--good)">✓ ' + esc(pt(3)) + "</div>" : "";
+  return '<div class="box"><b>' + esc(pt(0)) + '</b><div class="note" style="font-size:14px">' + esc(pt(1).replace("{amt}", money(p.open, p.currency))) + '</div><button class="send" id="pay"' + (state.paying ? " disabled" : "") + ">" + esc(pt(2)) + "</button>" + (state.payErr ? '<div class="msg err" role="alert">' + esc(state.payErr) + "</div>" : "") + "</div>";
+}
+function bindPay() {
+  if (!$("pay")) return;
+  $("pay").onclick = function () {
+    state.paying = true; state.payErr = null; render();
+    api("/api/public/arrival/" + encodeURIComponent(token) + "/pay", { method: "POST", body: "{}" })
+      .then(function (r) { if (r && /^https:\/\/checkout\.stripe\.com\//.test(r.url)) location.href = r.url; else throw new Error(t("error")); })
+      .catch(function (e) { state.payErr = e.message; state.paying = false; render(); });
+  };
+}
 function linksHtml(i) {
   var l = i.links || {}, ok = function (x) { return /^[A-Za-z0-9_-]{20,64}$/.test(String(x || "")); }, rows = [];
   if (ok(l.booking)) rows.push(["buchen.html?h=" + encodeURIComponent(l.booking), lt("lkSpa")]);
@@ -207,10 +235,11 @@ function render() {
   if (!i) { a.innerHTML = '<div class="sub">' + t("loading") + "</div>"; return; }
   var head = "<h1>" + esc(t("hello", { name: i.guest.name })) + '</h1><div class="sub">' + esc(t("arrival", { date: fmtDate(i.guest.arrival_date), time: i.checkin_time })) + "</div>";
   if (state.sent) { a.innerHTML = head + '<div class="msg ok" role="status">✓ ' + esc(t("saved")) + '</div><button class="send" style="background:#fff;color:var(--ink);border:1px solid var(--border)" id="again">' + esc(t("change")) + "</button>";
-    a.insertAdjacentHTML("beforeend", linksHtml(i));
+    a.insertAdjacentHTML("beforeend", payHtml(i) + linksHtml(i)); bindPay();
     $("again").onclick = function () { state.sent = false; render(); }; return; }
   var html = head;
   if (i.info) html += '<div class="box info">' + esc(i.info) + "</div>";
+  html += payHtml(i);
   html += '<label class="t" for="eta">' + esc(t("eta")) + '</label><input type="time" id="eta" value="' + esc(state.eta) + '" />';
   if (i.extras.length) {
     html += '<label class="t">' + esc(t("extras")) + '</label><div class="box">';
@@ -228,6 +257,7 @@ function render() {
   html += '<button class="send" id="send"' + (state.busy ? " disabled" : "") + ">" + esc(t("send")) + "</button>" + (state.error ? '<div class="msg err" role="alert">' + esc(state.error) + "</div>" : "");
   a.innerHTML = html;
   [].forEach.call(a.querySelectorAll("[data-x]"), function (c) { c.onchange = function () { var id = c.getAttribute("data-x"); state.extras = state.extras.filter(function (x) { return x !== id; }); if (c.checked) state.extras.push(id); }; });
+  bindPay();
   $("eta").oninput = function () { state.eta = this.value; };
   $("note").oninput = function () { state.note = this.value; };
   [].forEach.call(a.querySelectorAll("[data-alg]"), function (c) { c.onchange = function () { var k = c.getAttribute("data-alg"); state.alg = state.alg.filter(function (x) { return x !== k; }); if (c.checked) state.alg.push(k); }; });
@@ -259,6 +289,7 @@ else api("/api/public/arrival/" + encodeURIComponent(token)).then(function (i) {
   var chosenLang = null; try { chosenLang = localStorage.getItem("ouv_guest_lang"); } catch (e) {}
   if (i.guest.language && T[i.guest.language] && !chosenLang) { lang = i.guest.language; $("lang").value = lang; }
   brand(i.hotel); render();
+  if (!demo) api("/api/public/arrival/" + encodeURIComponent(token) + "/payment").then(function (p) { state.pay = p; render(); }).catch(function () {});
 }).catch(function (e) { state.error = e.message || t("invalid"); render(); });
 </script>
 </body>

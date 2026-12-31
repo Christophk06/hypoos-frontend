@@ -2932,9 +2932,22 @@
       var rdays = Math.min(120, Math.max(1, Number(q.get("days")) || 60)), rhol = String(q.get("holidays") || "").split(",").filter(function (x) { return /^\d{4}-\d{2}-\d{2}$/.test(x); });
       var rlist = rtSuggest(todayIso, rdays, rhol), adr = [0, 0, 0, 0, 0, 0, 0].map(function (_, w) { return [152, 142, 128, 124, 129, 138, 159][w]; });
       return ok({ from: todayIso, days: rdays, currency: D.hotel.currency || "EUR", rooms: Number(D.hotel.rooms) || 140, settings: RT.settings, can_edit: lead, adr_weekday: adr, has_forecast: true,
+        applied: RT.applied || {}, settings: Object.assign({}, RT.settings, { autopilot: RT.autopilot || { enabled: false, min_pct: -15, max_pct: 30, step_pct: 10, days: 90, last: null } }),
         rates: rlist.map(function (r) { return Object.assign({}, r, { decision: RT.decisions.find(function (d) { return d.day === r.day && d.room_type === r.room_type; }) || null }); }) }); }
+    /* Paket 069: Preis-Autopilot (Demo: Aufschlag aus den Gründen der Empfehlung, ohne Wochenende) */
+    if (p === H + "/rates/autopilot/run" && m === "POST") { if (!lead) return deny("Den Preis-Autopiloten steuert die Leitung Revenue Management oder Finanzen.");
+      var apS = RT.autopilot || { enabled: true, min_pct: -15, max_pct: 30, step_pct: 10, days: 90 }, apL = rtSuggest(todayIso, Math.min(120, apS.days || 90), []), apD = {}, apC = 0, apSum = 0, apSeen = {};
+      apL.forEach(function (r) { if (apSeen[r.day]) return; apSeen[r.day] = 1; var f = (r.factors || []).filter(function (x) { return x.key !== "wochenende"; }).reduce(function (a, x) { return a * (1 + x.pct / 100); }, 1);
+        var want = Math.min(apS.max_pct, Math.max(apS.min_pct, Math.round((f - 1) * 100))), was = (RT.applied || {})[r.day] || 0, nx = Math.min(was + apS.step_pct, Math.max(was - apS.step_pct, want));
+        if (nx) apD[r.day] = nx; if (nx !== was) apC++; apSum += nx; });
+      var apN = Object.keys(apSeen).length; RT.applied = apD; RT.autopilot = Object.assign({}, apS, { last: { at: new Date().toISOString(), days: apN, changed: apC, avg: apN ? Math.round(apSum / apN) : 0 } });
+      return ok({ dyn: apD, changed: apC, days: apN, avg: RT.autopilot.last.avg }); }
     if (p === H + "/rate-settings" && m === "PUT") { if (!lead) return deny("Die Einstellungen ändert die Leitung Revenue Management oder Finanzen.");
-      try { RT.settings = cleanRates(b); } catch (e1) { return ok({ error: e1.message }, 400); } return ok(RT.settings); }
+      try { RT.settings = cleanRates(b); } catch (e1) { return ok({ error: e1.message }, 400); }
+      if (b.autopilot) { var apB = b.autopilot, apI = function (x, lo, hi, dflt) { var n = Math.round(Number(x)); return isFinite(n) ? Math.min(hi, Math.max(lo, n)) : dflt; };
+        RT.autopilot = { enabled: !!apB.enabled, min_pct: apI(apB.min_pct, -50, 0, -15), max_pct: apI(apB.max_pct, 0, 200, 30), step_pct: apI(apB.step_pct, 1, 50, 10), days: apI(apB.days, 7, 180, 90), last: (RT.autopilot || {}).last || null };
+        if (!RT.autopilot.enabled) RT.applied = {}; }
+      return ok(Object.assign({}, RT.settings, { autopilot: RT.autopilot })); }
     if ((mm = p.match(/^\/api\/hotels\/[^/]+\/rates\/(\d{4}-\d{2}-\d{2})$/)) && m === "PUT") {
       var rrt = String(b.room_type || "").trim().slice(0, 60), rfin, rnote = String(b.note || "").trim().slice(0, 300) || null;
       try { rfin = rtPrice(b.final); } catch (e2) { return ok({ error: e2.message }, 400); }
@@ -3541,6 +3554,10 @@
       return ok({ settings: D.nightAudit.settings, audits: D.nightAudit.audits, can_edit: ROLE !== "member", pms_mode: "intern" });
     }
     // Paket 057: Gäste-Reise (Übersicht der automatischen Stationen)
+    /* Paket 069: Express-Check-out und Vorauszahlung */
+    if (p === H + "/express-checkout") { D.express = D.express || { enabled: false, prepay: false };
+      if (m === "PUT") { D.express = { enabled: !!b.enabled, prepay: !!b.prepay }; return ok(D.express); }
+      return ok({ enabled: D.express.enabled, prepay: D.express.prepay, sent_today: D.express.enabled ? 3 : 0, stripe_ready: true, can_edit: lead || ROLE === "admin", fee: { bps: 50, percent: 0.5 } }); }
     if (p === H + "/guest-journey") return ok({ pms_mode: "intern", rate: 64, steps: [
       { key: "booking", phase: "vorher", on: true, tab: "roomcats", stats: { online: 18, confirmed: 15 } },
       { key: "pre_arrival", phase: "vorher", on: true, days: 3, tab: "arrivals", stats: { sent: 42, answered: 27, extras: 11 } },

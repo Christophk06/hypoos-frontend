@@ -1,5 +1,6 @@
 // ============================================================ Paket 044 (1): Preisempfehlung – Zimmerpreis-Vorschläge mit Gründen.
-// Die Rechnung macht der Server (routes-rates.js); Feiertage kommen aus dem Browser (holidayMap). Nichts wird ins PMS übertragen.
+// Die Rechnung macht der Server (routes-rates.js); Feiertage kommen aus dem Browser (holidayMap).
+// Paket 069: Preis-Autopilot übernimmt die Empfehlung täglich als Tagesaufschlag in die Zimmerpreise (Online-Buchung, Channel-Manager).
 
 const RT_FACTOR = {belegung:"Belegung", wochenende:"Wochenende", feiertag:"Feiertag", ereignis:"Ereignis", lastminute:"Kurzfristig", fruehbucher:"Frühbucher"};
 const rtPct = (p) => (p>0?"+":"")+Number(p).toLocaleString(UI_LOCALE,{maximumFractionDigits:1})+" %";
@@ -39,6 +40,7 @@ function RatesView({hotel, api}){
         {d.rates.length>0 && <button style={opSmall} onClick={csv}><Icon n="file" /> {tf("Excel/CSV")}</button>}
         {d.can_edit && <button style={opSmall} onClick={()=>setEdit(JSON.parse(JSON.stringify(d.settings)))}><Icon n="gear" /> {tf("Einstellungen")}</button>}
       </div>
+      <RateAutopilotCard hotel={hotel} api={api} d={d} onChanged={load} />
       {!types.length && <Card><div style={{fontSize:13.5}}>{d.can_edit ? tf("Lege zuerst in den Einstellungen einen Grundpreis fest (für alle Zimmer oder je Zimmertyp).") : tf("Die Leitung Revenue Management oder Finanzen hat noch keinen Grundpreis festgelegt.")}</div></Card>}
       {types.length>0 && <div className="card" style={{padding:0,overflowX:"auto"}}>
         <table style={{width:"100%",borderCollapse:"collapse",fontSize:13}}>
@@ -118,5 +120,49 @@ function RateSettingsForm({hotel, api, value, onClose, onSaved}){
       {err && <ErrorText style={{marginBottom:8}}>{err}</ErrorText>}
       <div style={{display:"flex",gap:8}}><button className="btn-primary" disabled={busy} onClick={save}>{tf("Speichern")}</button><button style={btnLine} onClick={onClose}>{tf("Abbrechen")}</button></div>
     </Overlay>
+  );
+}
+
+// Paket 069: Preis-Autopilot
+function RateAutopilotCard({hotel, api, d, onChanged}){
+  const ap = d.settings.autopilot || {enabled:false, min_pct:-15, max_pct:30, step_pct:10, days:90};
+  const [f,setF] = useState(null); const [busy,setBusy] = useState(false); const [msg,setMsg] = useState(null);
+  const applied = d.applied || {}, days = Object.keys(applied).sort();
+  const save = async (next) => { setBusy(true); setMsg(null);
+    try { await api("/api/hotels/"+hotel.id+"/rate-settings","PUT",{...d.settings, autopilot:next});
+      if(next.enabled) await api("/api/hotels/"+hotel.id+"/rates/autopilot/run","POST",{});
+      setF(null); setMsg({ok:true,text:next.enabled ? tf("Autopilot aktiv – die Zimmerpreise wurden angepasst.") : tf("Autopilot ausgeschaltet – es gelten wieder die normalen Zimmerpreise.")}); onChanged(); }
+    catch(e){ setMsg({ok:false,text:e.message}); } finally { setBusy(false); } };
+  const run = async () => { setBusy(true); setMsg(null);
+    try { const r = await api("/api/hotels/"+hotel.id+"/rates/autopilot/run","POST",{}); setMsg({ok:true,text:tf("{0} Tage angepasst.", r.changed)}); onChanged(); }
+    catch(e){ setMsg({ok:false,text:e.message}); } finally { setBusy(false); } };
+  const n = (k) => <input className="input" inputMode="numeric" value={f[k]} onChange={e=>setF({...f,[k]:e.target.value})} />;
+  return (
+    <Card style={{marginBottom:12}}>
+      <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}}>
+        <b style={{flex:1}}>{tf("Preis-Autopilot")}</b>
+        <Pill color={ap.enabled?GOOD_TEXT:INK_MUTED} bg={ap.enabled?GOOD_SOFT:PAPER}>{ap.enabled ? tf("aktiv") : tf("aus")}</Pill>
+        {d.can_edit && !f && <button style={smallBtn} disabled={busy} onClick={()=>setF({...ap, min_pct:String(ap.min_pct), max_pct:String(ap.max_pct), step_pct:String(ap.step_pct), days:String(ap.days)})}>{tf("Einstellen")}</button>}
+        {d.can_edit && ap.enabled && !f && <button style={smallBtn} disabled={busy} onClick={run}>{tf("Jetzt neu berechnen")}</button>}
+      </div>
+      <div style={{fontSize:13,color:INK_MUTED,marginTop:4}}>{tf("Übernimmt die Empfehlung jeden Morgen automatisch als Auf- oder Abschlag in die Zimmerpreise des Ouverture-PMS. Online-Buchung und Channel-Manager (Booking.com & Co.) bekommen die neuen Preise von selbst. Grundlage ist die Belegung aus den Reservierungen, ohne Wochenend-Aufschlag (den rechnen die Zimmerpreise selbst).")}</div>
+      {ap.last && ap.last.at && <div style={{fontSize:12.5,color:INK_MUTED,marginTop:6}}>{tf("Letzter Lauf: {0} · {1} Tage geändert · Ø {2}", new Date(ap.last.at).toLocaleString(UI_LOCALE,{dateStyle:"short",timeStyle:"short"}), ap.last.changed, rtPct(ap.last.avg))}</div>}
+      {ap.enabled && days.length>0 && <div style={{display:"flex",gap:4,flexWrap:"wrap",marginTop:8}}>
+        {days.slice(0,21).map(day=><span key={day} style={{fontSize:11.5,padding:"1px 7px",borderRadius:999,background:applied[day]>0?WARN_SOFT:GOOD_SOFT}}>{rtWd(day)} {rtPct(applied[day])}</span>)}
+        {days.length>21 && <span style={{fontSize:11.5,color:INK_MUTED}}>{tf("+{0} weitere Tage", days.length-21)}</span>}
+      </div>}
+      {f && <div style={{marginTop:10}}>
+        <label style={{display:"flex",gap:8,alignItems:"center",fontSize:14,marginBottom:8}}><input type="checkbox" checked={!!f.enabled} onChange={e=>setF({...f,enabled:e.target.checked})} /> {tf("Autopilot einschalten")}</label>
+        <div style={{display:"grid",gridTemplateColumns:"repeat(auto-fit, minmax(150px, 1fr))",gap:"0 8px"}}>
+          <Field label={tf("Höchstens günstiger (%)")}>{n("min_pct")}</Field>
+          <Field label={tf("Höchstens teurer (%)")}>{n("max_pct")}</Field>
+          <Field label={tf("Größter Schritt pro Tag (%)")}>{n("step_pct")}</Field>
+          <Field label={tf("Tage im Voraus")}>{n("days")}</Field>
+        </div>
+        <div style={{fontSize:12.5,color:INK_MUTED,marginBottom:8}}>{tf("Mindest- und Höchstpreis aus den Einstellungen der Empfehlung gelten hier nicht – die Grenzen oben schützen vor zu starken Sprüngen.")}</div>
+        <div style={{display:"flex",gap:6}}><button className="btn-primary" disabled={busy} onClick={()=>save({...f})}>{tf("Speichern")}</button><button style={smallBtn} disabled={busy} onClick={()=>setF(null)}>{tf("Abbrechen")}</button></div>
+      </div>}
+      {msg && <div style={{color:msg.ok?GOOD_TEXT:BAD,fontSize:13,marginTop:8}}>{msg.text}</div>}
+    </Card>
   );
 }

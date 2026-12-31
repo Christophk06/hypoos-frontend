@@ -183,6 +183,7 @@ function App(){
     apiCall(config.backendUrl, token, "/api/organizations/"+orgId+"/billing").then(setBilling).catch(()=>setBilling(null));
   },[token, orgId, config]);
   const brand = useOrgBranding(config && config.backendUrl, token, orgId); // Paket 068: Eigene Marke
+  SMALL_PLAN_ACTIVE = !!(billing && billing.active && SMALL_PLANS.includes(billing.plan)); // Paket 071: Menü der kleinen Tarife
   useEffect(()=>{ loadBilling(); },[loadBilling]);
   // Nach der Bezahlung meldet Stripe das Abo per Webhook – kann ein paar Sekunden dauern.
   useEffect(()=>{

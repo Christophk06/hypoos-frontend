@@ -300,7 +300,7 @@ const NAV_SECTION_OF = {
 const NAV_ORDER = ["", "Projekt", NAV_DAY, NAV_TEAM, NAV_HOUSE, NAV_GUESTS, "Betrieb", "Allgemein"];
 function navFor(role, hasBilling, myDepts, disabled){
   const off = disabled || [];
-  const list = navForAll(role, hasBilling, myDepts).filter(n=>!off.includes(n.key))
+  const list = smallPlanFilter(navForAll(role, hasBilling, myDepts)).filter(n=>!off.includes(n.key)) // Paket 071: kleine Tarife
     .map(n=>n.section==="Betrieb" && NAV_SECTION_OF[n.key] ? {...n, section:NAV_SECTION_OF[n.key]} : n);
   const rank = (n) => { const i = NAV_ORDER.indexOf(n.section||""); return i<0 ? NAV_ORDER.length : i; };
   return list.map((n,i)=>({n,i})).sort((a,b)=>rank(a.n)-rank(b.n) || a.i-b.i).map(x=>x.n);

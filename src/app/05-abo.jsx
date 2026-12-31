@@ -156,6 +156,7 @@ function BillingView({billing, orgId, api, isAdmin, notice, onReload, hotel}){
         </Card>
       </div>
       <OperationsPlans billing={billing} cur={cur} period={period} hotel={hotel} isAdmin={isAdmin} paid={paid} busy={busy} go={go} />
+      <SmallPlans billing={billing} cur={cur} period={period} hotel={hotel} isAdmin={isAdmin} paid={paid} busy={busy} go={go} api={api} orgId={orgId} onReload={onReload} />
       <BillingExtras billing={billing} orgId={orgId} api={api} isAdmin={isAdmin} hotel={hotel} cur={cur} onReload={onReload} />
       <div style={{fontSize:12,color:INK_MUTED,marginTop:14}}>
         Die Bezahlung läuft sicher über Stripe. Rechnungen kommen per E-Mail und sind unter „Abo verwalten“ abrufbar.

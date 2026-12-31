@@ -162,7 +162,7 @@ function renderBoard(jobs) {
 }
 var board = null;
 if (!path && !demo) {
-  fetch(API + "/api/public/jobs/top").then(function (r) { return r.json(); }).then(function (d) { board = d.jobs || []; renderBoard(board); })
+  fetch(API + "/api/public/jobboard").then(function (r) { return r.json(); }).then(function (d) { board = d.jobs || []; renderBoard(board); })
     .catch(function () { state.error = t("invalid"); render(); });
   $("lang").onchange = function () { lang = this.value; try { localStorage.setItem("ouv_guest_lang", lang); } catch (e) {} if (board) renderBoard(board); };
 }

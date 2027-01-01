@@ -31,6 +31,20 @@
   .ok { background: #D1FAE5; color: var(--good); } .err { background: #FEE2E2; color: var(--bad); }
   .hp { position: absolute; left: 0; top: 0; padding: 0; border: 0; min-height: 0; width: 1px; height: 1px; opacity: 0; overflow: hidden; clip-path: inset(50%); }
   footer { margin-top: 26px; font-size: 11.5px; color: var(--muted); text-align: center; }
+  /* Paket 072: App-Leiste unten und „Mein Aufenthalt“ */
+  body { padding-bottom: 74px; }
+  .tabbar { position: fixed; left: 0; right: 0; bottom: 0; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: center; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+  .tabbar button { flex: 1; max-width: 140px; background: none; border: 0; font: inherit; font-size: 12px; color: var(--muted); padding: 8px 4px 10px; min-height: 56px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; }
+  .tabbar button span { font-size: 20px; line-height: 1; }
+  .tabbar button:focus-visible { outline: 2px solid var(--brass); outline-offset: -2px; }
+  .stay { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; margin: 18px 0; scroll-margin-top: 10px; }
+  .stay h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 19px; margin: 0 0 4px; }
+  .stay .hint { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
+  .stay input { width: 100%; border: 1px solid #7C8799; border-radius: 10px; padding: 11px; font: inherit; font-size: 15px; }
+  .bl { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-top: 1px solid var(--border); font-size: 14.5px; }
+  .bl small { color: var(--muted); }
+  .bl.sum { font-weight: 700; } .bl.open { font-weight: 700; color: var(--bad); font-size: 16px; }
+  .inst { background: none; border: 1px solid var(--border); border-radius: 999px; padding: 8px 14px; font: inherit; font-size: 13px; cursor: pointer; min-height: 44px; margin: 0 auto 14px; display: block; }
   [dir="rtl"] .grid { direction: rtl; }
   .chat { margin-top: 26px; background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
   .chat h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 500; font-size: 19px; margin: 0 0 4px; }
@@ -65,10 +79,13 @@
   <main>
   <div id="ai"></div>
   <div id="app"></div>
+  <div id="stay" class="stay"></div>
   <div id="chat"></div>
+  <button class="inst" id="inst" hidden></button>
   </main>
   <footer>Ouverture</footer>
 </div>
+<nav class="tabbar" id="tabbar" aria-label="Menu" hidden></nav>
 <script src="legal-footer.js"></script>
 <script>
 var API = "https://hpoos-backend-1.onrender.com";
@@ -228,8 +245,78 @@ function infoHtml() {
   if (spa.length) { h += "<h3>" + esc(t("spa")) + "</h3>"; spa.forEach(function (m) { h += '<div class="irow"><span>' + esc(m.name) + (m.duration || m.price ? "<small>" + esc([m.duration, m.price].filter(Boolean).join(" · ")) + "</small>" : "") + '</span><button class="book" data-spa="' + esc(m.name) + '">' + esc(t("book")) + "</button></div>"; }); }
   return h + "</details>";
 }
+// Paket 072: Mein Aufenthalt & Rechnung, App-Leiste, zum Startbildschirm hinzufügen
+var ST = {
+  de: { t: "Mein Aufenthalt & Rechnung", hint: "Zum Schutz Ihrer Daten: bitte Ihren Nachnamen wie bei der Buchung eingeben.", name: "Nachname", show: "Rechnung anzeigen", stay: "Aufenthalt {0}", pending: "noch nicht verbucht", nights: "Übernachtungen", total: "Summe", paid: "Bezahlt / Anzahlung", open: "Offen", pay: "Jetzt online bezahlen", payNote: "Sicher per Karte, Apple Pay oder Google Pay. Die Zahlung erscheint sofort auf Ihrer Rechnung.", allPaid: "Alles bezahlt – vielen Dank!", leave: "Abreise melden (Express-Check-out)", leaveText: "Express-Check-out: Gast reist ab, Schlüssel wird abgegeben.", leaveDone: "Danke! Die Rezeption weiß Bescheid. Geben Sie den Schlüssel einfach ab – gute Reise!", nStart: "Start", nService: "Service", nBill: "Rechnung", nChat: "Chat", install: "Zum Startbildschirm hinzufügen", err: "Das hat nicht geklappt. Bitte erneut versuchen." },
+  en: { t: "My stay & bill", hint: "To protect your data, please enter your last name as used for the booking.", name: "Last name", show: "Show bill", stay: "Stay {0}", pending: "not yet posted", nights: "Nights", total: "Total", paid: "Paid / deposit", open: "Outstanding", pay: "Pay online now", payNote: "Secure payment by card, Apple Pay or Google Pay. The payment appears on your bill right away.", allPaid: "Everything is paid – thank you!", leave: "Report departure (express check-out)", leaveText: "Express check-out: guest is leaving, key will be returned.", leaveDone: "Thank you! Reception has been informed. Simply drop off your key – safe travels!", nStart: "Home", nService: "Service", nBill: "Bill", nChat: "Chat", install: "Add to home screen", err: "That didn't work. Please try again." },
+  fr: { t: "Mon séjour & ma facture", hint: "Pour protéger vos données, veuillez saisir votre nom de famille tel qu’indiqué lors de la réservation.", name: "Nom de famille", show: "Afficher la facture", stay: "Séjour {0}", pending: "pas encore comptabilisé", nights: "Nuitées", total: "Total", paid: "Payé / acompte", open: "Reste à payer", pay: "Payer en ligne maintenant", payNote: "Paiement sécurisé par carte, Apple Pay ou Google Pay. Le paiement apparaît immédiatement sur votre facture.", allPaid: "Tout est réglé – merci beaucoup !", leave: "Signaler mon départ (départ express)", leaveText: "Départ express : le client part, la clé sera rendue.", leaveDone: "Merci ! La réception est informée. Déposez simplement votre clé – bon voyage !", nStart: "Accueil", nService: "Service", nBill: "Facture", nChat: "Chat", install: "Ajouter à l’écran d’accueil", err: "Cela n’a pas fonctionné. Veuillez réessayer." },
+  it: { t: "Il mio soggiorno e il conto", hint: "Per proteggere i suoi dati, inserisca il cognome usato per la prenotazione.", name: "Cognome", show: "Mostra il conto", stay: "Soggiorno {0}", pending: "non ancora registrato", nights: "Pernottamenti", total: "Totale", paid: "Pagato / acconto", open: "Da pagare", pay: "Paga ora online", payNote: "Pagamento sicuro con carta, Apple Pay o Google Pay. Il pagamento compare subito sul conto.", allPaid: "Tutto pagato – grazie mille!", leave: "Segnala la partenza (check-out express)", leaveText: "Check-out express: l’ospite parte, la chiave verrà restituita.", leaveDone: "Grazie! La reception è informata. Lasci semplicemente la chiave – buon viaggio!", nStart: "Home", nService: "Servizi", nBill: "Conto", nChat: "Chat", install: "Aggiungi alla schermata Home", err: "Non è andato a buon fine. Riprovi." },
+  es: { t: "Mi estancia y mi factura", hint: "Para proteger sus datos, introduzca el apellido usado en la reserva.", name: "Apellido", show: "Ver factura", stay: "Estancia {0}", pending: "aún no cargado", nights: "Noches", total: "Total", paid: "Pagado / anticipo", open: "Pendiente", pay: "Pagar ahora en línea", payNote: "Pago seguro con tarjeta, Apple Pay o Google Pay. El pago aparece enseguida en su factura.", allPaid: "Todo pagado, ¡muchas gracias!", leave: "Avisar de la salida (check-out exprés)", leaveText: "Check-out exprés: el huésped se va, devolverá la llave.", leaveDone: "¡Gracias! Recepción está informada. Simplemente deje la llave. ¡Buen viaje!", nStart: "Inicio", nService: "Servicio", nBill: "Factura", nChat: "Chat", install: "Añadir a la pantalla de inicio", err: "No ha funcionado. Inténtelo de nuevo." },
+  pt: { t: "A minha estadia e a conta", hint: "Para proteger os seus dados, introduza o apelido usado na reserva.", name: "Apelido", show: "Ver a conta", stay: "Estadia {0}", pending: "ainda não lançado", nights: "Noites", total: "Total", paid: "Pago / sinal", open: "Em aberto", pay: "Pagar agora online", payNote: "Pagamento seguro com cartão, Apple Pay ou Google Pay. O pagamento aparece de imediato na sua conta.", allPaid: "Tudo pago – muito obrigado!", leave: "Comunicar a saída (check-out expresso)", leaveText: "Check-out expresso: o hóspede vai sair, a chave será devolvida.", leaveDone: "Obrigado! A receção foi informada. Basta deixar a chave – boa viagem!", nStart: "Início", nService: "Serviço", nBill: "Conta", nChat: "Chat", install: "Adicionar ao ecrã inicial", err: "Não funcionou. Tente novamente." },
+  tr: { t: "Konaklamam ve faturam", hint: "Verilerinizi korumak için lütfen rezervasyondaki soyadınızı girin.", name: "Soyadı", show: "Faturayı göster", stay: "Konaklama {0}", pending: "henüz işlenmedi", nights: "Geceler", total: "Toplam", paid: "Ödenen / ön ödeme", open: "Kalan", pay: "Şimdi çevrim içi öde", payNote: "Kart, Apple Pay veya Google Pay ile güvenli ödeme. Ödeme faturanızda hemen görünür.", allPaid: "Her şey ödendi – teşekkür ederiz!", leave: "Ayrılışı bildir (ekspres çıkış)", leaveText: "Ekspres çıkış: misafir ayrılıyor, anahtar teslim edilecek.", leaveDone: "Teşekkürler! Resepsiyon bilgilendirildi. Anahtarı bırakmanız yeterli – iyi yolculuklar!", nStart: "Başlangıç", nService: "Hizmet", nBill: "Fatura", nChat: "Sohbet", install: "Ana ekrana ekle", err: "Olmadı. Lütfen tekrar deneyin." },
+  ja: { t: "ご滞在とご請求", hint: "個人情報保護のため、ご予約時の姓を入力してください。", name: "姓", show: "請求書を表示", stay: "ご滞在 {0}", pending: "未計上", nights: "宿泊", total: "合計", paid: "支払済み・前払い", open: "未払い", pay: "今すぐオンラインで支払う", payNote: "カード、Apple Pay、Google Payで安全にお支払いいただけます。お支払いはすぐに請求書に反映されます。", allPaid: "お支払いはすべて完了しています。ありがとうございます。", leave: "出発を知らせる（エクスプレスチェックアウト）", leaveText: "エクスプレスチェックアウト：お客様が出発します。鍵は返却されます。", leaveDone: "ありがとうございます。フロントに連絡しました。鍵を返却するだけで結構です。お気をつけて！", nStart: "ホーム", nService: "サービス", nBill: "請求", nChat: "チャット", install: "ホーム画面に追加", err: "うまくいきませんでした。もう一度お試しください。" },
+  zh: { t: "我的住宿与账单", hint: "为保护您的数据，请输入预订时使用的姓氏。", name: "姓氏", show: "查看账单", stay: "住宿 {0}", pending: "尚未入账", nights: "住宿晚数", total: "合计", paid: "已付 / 定金", open: "待付", pay: "立即在线支付", payNote: "可通过银行卡、Apple Pay 或 Google Pay 安全支付。付款会立即显示在账单上。", allPaid: "已全部付清，谢谢！", leave: "告知退房（快速退房）", leaveText: "快速退房：客人即将离店，将归还钥匙。", leaveDone: "谢谢！前台已收到通知。请直接归还钥匙，祝您旅途愉快！", nStart: "首页", nService: "服务", nBill: "账单", nChat: "聊天", install: "添加到主屏幕", err: "操作未成功，请重试。" },
+  ar: { t: "إقامتي وفاتورتي", hint: "لحماية بياناتك، يرجى إدخال اسم العائلة كما في الحجز.", name: "اسم العائلة", show: "عرض الفاتورة", stay: "الإقامة {0}", pending: "لم يُسجَّل بعد", nights: "الليالي", total: "المجموع", paid: "مدفوع / عربون", open: "المتبقي", pay: "ادفع الآن عبر الإنترنت", payNote: "دفع آمن بالبطاقة أو Apple Pay أو Google Pay. يظهر الدفع فورًا في فاتورتك.", allPaid: "تم دفع كل شيء – شكرًا لك!", leave: "الإبلاغ عن المغادرة (تسجيل خروج سريع)", leaveText: "تسجيل خروج سريع: الضيف يغادر، وسيتم تسليم المفتاح.", leaveDone: "شكرًا! تم إبلاغ الاستقبال. ما عليك سوى تسليم المفتاح – رحلة سعيدة!", nStart: "الرئيسية", nService: "الخدمة", nBill: "الفاتورة", nChat: "الدردشة", install: "إضافة إلى الشاشة الرئيسية", err: "لم ينجح ذلك. يرجى المحاولة مرة أخرى." }
+};
+function st(k, a) { return String((ST[lang] || ST.en)[k]).replace("{0}", a == null ? "" : a); }
+var stay = { name: "", data: null, busy: false, error: null, left: false };
+function stayMoney(n) { try { return new Intl.NumberFormat(lang, { style: "currency", currency: (stay.data && stay.data.currency) || "EUR" }).format(n); } catch (e) { return Number(n).toFixed(2); } }
+function stayDate(d) { try { return new Date(d + "T12:00:00Z").toLocaleDateString(lang, { day: "numeric", month: "short", timeZone: "UTC" }); } catch (e) { return d; } }
+function stayApi(path) {
+  if (demo) return new Promise(function (ok) { setTimeout(function () { ok(path === "/pay" ? { url: "bezahlt.html?ok=1" } : { guest: "Familie Weber", arrival: new Date(Date.now() - 2 * 864e5).toISOString().slice(0, 10), departure: new Date().toISOString().slice(0, 10), currency: "EUR", can_pay: true,
+    bill: { lines: [{ label: "Übernachtungen", qty: 2, amount: 356, pending: true }, { label: "Minibar: Mineralwasser", qty: 2, amount: 9 }, { label: "Restaurant (Abendessen)", qty: 1, amount: 86.5 }], total: 451.5, paid: 100, open: 351.5 } }); }, 300); });
+  return api("/api/public/room/" + encodeURIComponent(token) + "/stay" + path, { method: "POST", body: JSON.stringify({ name: stay.name, website: "" }) });
+}
+function renderStay() {
+  var c = $("stay"); if (!c) return;
+  if ($("stayname")) { stay.name = $("stayname").value; if (document.activeElement === $("stayname") && !stay.busy) return; } // Eingabe nicht überschreiben
+  if (!state.info || state.error === "invalid") { c.hidden = true; return; } c.hidden = false;
+  var h = '<h2 id="stay-t">' + esc(st("t")) + "</h2>", d = stay.data;
+  if (!d) {
+    h += '<div class="hint">' + esc(st("hint")) + '</div><label class="hint" for="stayname" style="display:block;margin:0 0 4px">' + esc(st("name")) + '</label><input id="stayname" autocomplete="family-name" maxlength="80" dir="auto" value="' + esc(stay.name) + '" />' +
+      '<button class="send" id="stayshow"' + (stay.busy ? " disabled" : "") + ">" + esc(st("show")) + "</button>";
+  } else {
+    h += '<div class="hint">' + esc(d.guest) + " · " + esc(st("stay", stayDate(d.arrival) + " – " + stayDate(d.departure))) + "</div>";
+    d.bill.lines.forEach(function (l) { h += '<div class="bl"><span><bdi dir="auto">' + esc(l.label === "Übernachtungen" && l.pending ? st("nights") : l.label) + "</bdi>" + (l.qty && l.qty !== 1 ? " × " + esc(String(l.qty).replace(".", ",")) : "") + (l.pending ? " <small>(" + esc(st("pending")) + ")</small>" : "") + "</span><span>" + esc(stayMoney(l.amount)) + "</span></div>"; });
+    h += '<div class="bl sum"><span>' + esc(st("total")) + "</span><span>" + esc(stayMoney(d.bill.total)) + "</span></div>";
+    if (d.bill.paid) h += '<div class="bl"><span>' + esc(st("paid")) + "</span><span>− " + esc(stayMoney(d.bill.paid)) + "</span></div>";
+    if (d.bill.open >= 0.5) h += '<div class="bl open"><span>' + esc(st("open")) + "</span><span>" + esc(stayMoney(d.bill.open)) + "</span></div>";
+    else h += '<div class="msg ok" role="status">✓ ' + esc(st("allPaid")) + "</div>";
+    if (d.can_pay && d.bill.open >= 0.5) h += '<button class="send" id="staypay"' + (stay.busy ? " disabled" : "") + ">" + esc(st("pay")) + '</button><div class="hint" style="margin-top:6px">' + esc(st("payNote")) + "</div>";
+    h += stay.left ? '<div class="msg ok" role="status">✓ ' + esc(st("leaveDone")) + "</div>" : '<button class="send" id="stayleave" style="background:#fff;color:var(--ink);border:1px solid var(--border)"' + (stay.busy ? " disabled" : "") + ">" + esc(st("leave")) + "</button>";
+  }
+  if (stay.error) h += '<div class="msg err" role="alert">' + esc(stay.error) + "</div>";
+  c.innerHTML = h;
+  if ($("stayshow")) { var go = function () { stay.name = $("stayname").value.trim(); if (stay.name.length < 2) return; stay.busy = true; stay.error = null; renderStay();
+      stayApi("").then(function (r) { stay.data = r; }).catch(function (e) { stay.error = e.message || st("err"); }).then(function () { stay.busy = false; renderStay(); }); };
+    $("stayshow").onclick = go; $("stayname").onkeydown = function (e) { if (e.key === "Enter") go(); }; }
+  if ($("staypay")) $("staypay").onclick = function () { stay.busy = true; stay.error = null; renderStay();
+    stayApi("/pay").then(function (r) { if (r && (/^https:\/\/checkout\.stripe\.com\//.test(r.url) || (demo && r.url))) location.href = r.url; else throw new Error(st("err")); })
+      .catch(function (e) { stay.error = e.message || st("err"); stay.busy = false; renderStay(); }); };
+  if ($("stayleave")) $("stayleave").onclick = function () { stay.busy = true; stay.error = null; renderStay();
+    (demo ? Promise.resolve() : api("/api/public/room/" + encodeURIComponent(token) + "/request", { method: "POST", body: JSON.stringify({ type: "other", text: st("leaveText") + " (" + stay.data.guest + ")", lang: lang, website: "" }) }))
+      .then(function () { stay.left = true; }).catch(function (e) { stay.error = e.message || st("err"); }).then(function () { stay.busy = false; renderStay(); }); };
+}
+function renderTabbar() {
+  var n = $("tabbar"); if (!n) return;
+  if (!state.info || state.error === "invalid") { n.hidden = true; return; } n.hidden = false;
+  var items = [["top", "⌂", "nStart"], ["req-title", "🛎", "nService"], ["stay", "🧾", "nBill"], ["chat", "💬", "nChat"]];
+  n.innerHTML = items.map(function (x) { return '<button type="button" data-go="' + x[0] + '"><span aria-hidden="true">' + x[1] + "</span>" + esc(st(x[2])) + "</button>"; }).join("");
+  n.querySelectorAll("[data-go]").forEach(function (b) { b.onclick = function () { var id = b.getAttribute("data-go"); if (id === "top") window.scrollTo({ top: 0, behavior: "smooth" }); else { var el = $(id); if (el) el.scrollIntoView({ behavior: "smooth", block: "start" }); } }; });
+}
+// Zum Startbildschirm: eigenes Manifest mit dieser Zimmer-Adresse als Start
+var installEvt = null;
+function setupInstall(name) {
+  try {
+    var man = { name: name, short_name: name.slice(0, 24), start_url: location.href, scope: location.origin + location.pathname, display: "standalone", background_color: "#F4F6F9", theme_color: "#0F172A",
+      icons: [{ src: location.origin + location.pathname.replace(/[^/]*$/, "") + "icon-192.png", sizes: "192x192", type: "image/png" }] };
+    var l = document.createElement("link"); l.rel = "manifest"; l.href = URL.createObjectURL(new Blob([JSON.stringify(man)], { type: "application/manifest+json" })); document.head.appendChild(l);
+  } catch (e) {}
+}
+window.addEventListener("beforeinstallprompt", function (e) { e.preventDefault(); installEvt = e; var b = $("inst"); if (!b) return; b.textContent = st("install"); b.hidden = false;
+  b.onclick = function () { installEvt.prompt(); installEvt.userChoice.then(function () { b.hidden = true; }); }; });
 function render() {
-  renderChat(); renderAi();
+  renderChat(); renderAi(); renderStay(); renderTabbar(); if ($("inst") && !$("inst").hidden) $("inst").textContent = st("install");
   document.documentElement.lang = lang; document.documentElement.dir = lang === "ar" ? "rtl" : "ltr";
   var a = $("app");
   if (state.error === "invalid") { a.innerHTML = '<div class="msg err" role="alert">' + esc(t("invalid")) + "</div>"; return; }
@@ -257,7 +344,7 @@ function render() {
 // Hotel-Infos laden – in der Sprache des Gastes (der Server übersetzt automatisch und merkt sich die Übersetzung)
 function loadInfo() { return api("/api/public/room/" + encodeURIComponent(token) + "?lang=" + encodeURIComponent(lang)).then(function (r) { state.info = r; render(); }).catch(function () {}); }
 api("/api/public/room/" + encodeURIComponent(token) + "?lang=" + encodeURIComponent(lang)).then(function (r) {
-  state.info = r; $("hotel").textContent = r.hotel.name; document.title = r.hotel.name;
+  state.info = r; $("hotel").textContent = r.hotel.name; document.title = r.hotel.name; setupInstall(r.hotel.name);
   if (r.hotel.logo_data) { $("logo").src = r.hotel.logo_data; $("logo").hidden = false; }
   if (r.hotel.brand_color) document.documentElement.style.setProperty("--brass", r.hotel.brand_color);
 }).catch(function () { state.error = "invalid"; $("hotel").textContent = ""; }).then(function () { render(); loadChat(); });

@@ -116,7 +116,7 @@ function ExpressCheckoutCard({hotel, api}){
       <b>{tf("Online bezahlen ohne Warten")}</b>
       {!d.stripe_ready && <div style={{fontSize:13,color:WARN_TEXT,margin:"4px 0 6px"}}>{tf("Dafür braucht das Hotel ein verbundenes Stripe-Konto (Spa & Restaurant → Gutscheine → Online-Zahlung).")}</div>}
       <div style={{marginTop:6}}>
-        {row("enabled", tf("Express-Check-out am Abreisetag"), tf("Am Morgen der Abreise bekommt jeder Gast mit offenem Betrag automatisch einen Zahlungslink. Er zahlt im Zimmer, gibt nur noch den Schlüssel ab – keine Schlange an der Rezeption."))}
+        {row("enabled", tf("Express-Check-out am Abreisetag"), tf("Am Morgen der Abreise bekommt jeder Gast mit offenem Betrag automatisch einen Zahlungslink. Zusätzlich können Gäste in der Gäste-App im Zimmer (QR-Code) ihre Rechnung ansehen, bezahlen und die Abreise melden – keine Schlange an der Rezeption."))}
         {row("prepay", tf("Vorab bezahlen beim Online-Check-in"), tf("Auf der Seite für den Online-Check-in (Mail vor der Anreise) können Gäste den Aufenthalt gleich online bezahlen."))}
       </div>
       {d.enabled && d.sent_today>0 && <div style={{fontSize:12.5,color:GOOD_TEXT}}>{tf("Heute {0} Abreisen geprüft.", d.sent_today)}</div>}

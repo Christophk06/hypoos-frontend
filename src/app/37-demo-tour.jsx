@@ -2,15 +2,20 @@
 const DEMO_TOUR_KEY = "ouverture_demo_tour_seen";
 const DEMO_TOUR_STEPS = [
   { tab:"dashboard", icon:"sparkle", title:"Dein Überblick", text:"Das Dashboard zeigt den Stand der Eröffnung. Der KI-Lagebericht fasst zusammen, was als Nächstes wichtig ist." },
+  { tab:"director", icon:"sparkle", title:"KI-Direktor", text:"Jeden Morgen konkrete Vorschläge aus allen Bereichen – Personal, Preise, Meldungen, offene Rechnungen. Ein Klick, und der Vorschlag wird zur Aufgabe oder zum neuen Preis." },
   { tab:"tasks", icon:"clipboard", title:"Aufgaben und Zeitstrahl", text:"Alle To-dos mit Verantwortlichen und Terminen. Im Zeitstrahl siehst du, wie sie bis zum Eröffnungstag zusammenhängen." },
   { tab:"budget", icon:"euro", title:"Budget im Blick", text:"Geplante und tatsächliche Kosten je Posten, damit du früh siehst, wo es eng wird." },
   { tab:"staff", icon:"users", title:"Personal und Recruiting", text:"Stellen planen, Personalkosten berechnen und Bewerbungen im Blick behalten." },
   { tab:"roster", icon:"calendar", title:"Dienstplan", text:"Schichten planen und veröffentlichen. Das Team sieht seinen Plan direkt auf dem Handy." },
   { tab:"rooms", icon:"bed", title:"Zimmerstatus", text:"Housekeeping und Rezeption sehen, welches Zimmer sauber, belegt oder gesperrt ist." },
   { tab:"tickets", icon:"wrench", title:"Meldungen", text:"Defekte und Anliegen melden, zuweisen und bis zur Erledigung verfolgen." },
-  { tab:"rooms", icon:"concierge", title:"Gäste-QR im Zimmer", text:"Gäste scannen den QR-Code im Zimmer und schreiben der Rezeption oder geben Feedback. Du findest ihn im Zimmerstatus." },
+  { tab:"rooms", icon:"concierge", title:"Gäste-App im Zimmer", text:"Gäste scannen den QR-Code im Zimmer: Service-Wünsche, Chat mit der Rezeption, Speisekarte, Spa buchen, Rechnung ansehen und bezahlen. Du findest ihn im Zimmerstatus." },
   { tab:"arrivals", icon:"key", title:"Anreisen", text:"Die Anreisen des Tages auf einen Blick, damit die Rezeption vorbereitet ist." },
   { tab:"memory", icon:"log", title:"Hotel-Gedächtnis", text:"Wissen, das sonst in Köpfen steckt, bleibt im Haus: Abläufe, Besonderheiten, Entscheidungen." },
+  { tab:"twin", icon:"play", title:"Eröffnungs-Zwilling", text:"Spiel die ersten Wochen nach der Eröffnung durch: Wo fehlt Personal, welche Zwischenfälle solltet ihr proben? Bevor der erste Gast kommt." },
+  { tab:"benchmark", icon:"trend", title:"Eröffnungs-Vergleich", text:"Wie weit ist dein Haus im Vergleich zu anderen Hotels im gleichen Abstand zur Eröffnung? Anonym, nur Median und Spannbreite." },
+  { tab:"rates", icon:"euro", title:"Preis-Autopilot", text:"Die Zimmerpreise passen sich jeden Morgen an Belegung, Ereignisse und Vorlaufzeit an – mit Grenzen, die du festlegst. Online-Buchung und Channel-Manager übernehmen sie automatisch." },
+  { tab:"journey", icon:"concierge", title:"Gäste-Reise und Express-Check-out", text:"Online-Check-in mit Vorauszahlung, Gäste-App im Zimmer mit Rechnung zum Bezahlen und automatischer Zahlungslink am Abreisetag – keine Schlange an der Rezeption." },
   { tab:"simulator", icon:"play", title:"Probebetrieb", text:"Vor der Eröffnung durchspielen, was im Betrieb passieren wird, und Lücken früh finden." },
   { tab:"billing", icon:"receipt", title:"Abo und Preise", text:"Hier siehst du das Abo und die Preise. In der Demo wird nichts gebucht oder gespeichert." },
 ];

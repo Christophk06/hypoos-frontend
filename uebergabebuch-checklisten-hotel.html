@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Übergabebuch & Schicht-Checklisten für Hotels – Ouverture</title>
+<meta name="description" content="Kostenlose Vorlagen für den Hotelbetrieb: Übergabebuch und Wochen-Checklisten für Rezeption, Nacht, Housekeeping, Küche, Service und Technik – dazu Temperaturliste und Wochenrunde. Als PDF zum Ausdrucken." />
+<link rel="canonical" href="https://hypoos-frontend.onrender.com/uebergabebuch-checklisten-hotel.html" />
+<meta property="og:title" content="Übergabebuch & Schicht-Checklisten für Hotels – Ouverture" />
+<meta property="og:description" content="Kostenlose Vorlagen für den Hotelbetrieb: Übergabebuch und Wochen-Checklisten für Rezeption, Nacht, Housekeeping, Küche, Service und Technik – dazu Temperaturliste und Wochenrunde. Als PDF zum Ausdrucken." />
+<meta property="og:image" content="https://hypoos-frontend.onrender.com/icon-512.png" />
+<link rel="icon" href="icon-192.png" />
+<script src="i18n.js"></script>
+<script src="landing-i18n.js"></script>
+<link href="fonts/fonts.css" rel="stylesheet" />
+<style>
+  body { margin: 0; font-family: Inter, sans-serif; background: #F4F6F9; color: #0F172A; line-height: 1.65; }
+  header { background: #fff; border-bottom: 1px solid #E2E8F0; } header .w { display: flex; align-items: center; gap: 16px; height: 60px; }
+  header a.brand { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.02em; color: #0F172A; text-decoration: none; font-size: 20px; margin-inline-end: auto; }
+  header a.cta { background: #1D4ED8; color: #fff; text-decoration: none; font-weight: 600; font-size: 13.5px; padding: 8px 14px; border-radius: 8px; }
+  .w { max-width: 860px; margin: 0 auto; padding: 0 20px; }
+  h1 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 40px; line-height: 1.15; margin: 48px 0 14px; }
+  h2 { font-family: 'Space Grotesk', Inter, sans-serif; font-weight: 700; letter-spacing: -0.02em; font-size: 26px; margin: 36px 0 10px; }
+  p.lead { font-size: 18px; color: #334155; }
+  ul { padding-inline-start: 20px; } li { margin: 6px 0; }
+  .box { background: #fff; border: 1px solid #E2E8F0; border-radius: 12px; padding: 22px; margin: 28px 0; }
+  .btn { display: inline-block; text-decoration: none; font-weight: 600; padding: 12px 20px; border-radius: 8px; margin: 6px 8px 6px 0; }
+  .b1 { background: #1D4ED8; color: #fff; } .b2 { border: 1px solid #1D4ED8; color: #0F172A; }
+  footer { padding: 40px 0; font-size: 13px; color: #4B5563; } footer a { color: inherit; margin-inline-end: 14px; }
+  .dl { background: #0F172A; color: #F8FAFC; border-radius: 14px; padding: 26px; margin: 32px 0; }
+  .dl h2 { margin: 0 0 6px; color: #fff; } .dl p { color: #CBD5E1; margin: 0 0 14px; }
+  .dl form { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .dl input[type=email], .dl input[type=text] { font: inherit; padding: 11px 12px; border-radius: 8px; border: 1px solid #334155; background: #1E293B; color: #fff; }
+  .dl label.ck { grid-column: 1 / -1; display: flex; gap: 10px; align-items: flex-start; font-size: 13.5px; color: #CBD5E1; }
+  .dl label.ck input { margin-top: 4px; }
+  .dl button { grid-column: 1 / -1; justify-self: start; font: inherit; font-weight: 600; background: #3B82F6; color: #fff; border: 0; border-radius: 8px; padding: 12px 20px; cursor: pointer; }
+  .dl button:disabled { opacity: .6; cursor: default; }
+  .dl .msg { grid-column: 1 / -1; font-size: 14px; min-height: 1em; } .dl .msg.err { color: #FCA5A5; } .dl .msg.ok { color: #86EFAC; }
+  .dl [hidden] { display: none !important; }
+  .dl .hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .dl a.btn { background: #3B82F6; color: #fff; }
+  .dl small { display: block; margin-top: 10px; color: #94A3B8; font-size: 12px; } .dl small a { color: #CBD5E1; }
+  @media (max-width: 600px) { .dl form { grid-template-columns: 1fr; } }
+  @media (max-width: 600px) { h1 { font-size: 30px; } }
+</style>
+</head>
+<body>
+<header><div class="w"><a class="brand" href="landing.html">Ouverture</a><a class="cta" href="index.html?demo=1">Live-Demo</a></div></header>
+<main class="w">
+  <h1>Übergabebuch & Schicht-Checklisten für Hotels</h1>
+  <p class="lead">Damit in jeder Schicht das Gleiche passiert – und beim Schichtwechsel nichts verloren geht. Kostenlose Vorlagen für Rezeption, Nacht, Housekeeping, Küche, Service und Technik.</p>
+  <section class="dl" id="download" aria-labelledby="dl-h">
+    <h2 id="dl-h">Alle Vorlagen als PDF</h2>
+    <p>11 Seiten zum Ausdrucken: Übergabebuch, sechs Wochen-Checklisten, Temperaturliste und Wochenrunde. Kostenlos per E-Mail.</p>
+    <div id="dl-confirm" hidden><p id="dl-confirm-text">Einen Moment …</p></div>
+    <form id="dl-form" novalidate>
+      <input type="email" name="email" required autocomplete="email" placeholder="E-Mail-Adresse *" aria-label="E-Mail-Adresse (Pflichtfeld)">
+      <input type="text" name="name" autocomplete="name" placeholder="Name (freiwillig)" aria-label="Name (freiwillig)">
+      <input type="text" name="hotel" autocomplete="organization" placeholder="Hotel (freiwillig)" aria-label="Hotel (freiwillig)" style="grid-column:1/-1">
+      <div class="hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+      <label class="ck"><input type="checkbox" name="consent" required aria-labelledby="dl-consent"><span id="dl-consent">Ich möchte das Übergabebuch und die Schicht-Checklisten per E-Mail erhalten. Ouverture darf mir außerdem höchstens einmal im Monat Praxistipps und Neuigkeiten zur Software schicken. Ich kann mich jederzeit abmelden (Antwort auf eine Mail genügt).</span></label>
+      <button type="submit">Vorlagen anfordern</button>
+      <div class="msg" role="status" aria-live="polite"></div>
+    </form>
+    <small>Sie bekommen zuerst eine Mail mit einem Bestätigungslink. <a href="rechtliches.html#datenschutz">Datenschutz</a></small>
+    <p style="margin-top:14px"><b>Zum Bearbeiten:</b> Dieselbe Checkliste gibt es als Excel-Datei mit automatischen Terminen ab Ihrem Eröffnungsdatum und als Word-Datei – <a href="checkliste-kaufen.html">für 59 € kaufen</a>.</p>
+  </section>
+  <h2>Was enthalten ist</h2>
+  <ul>
+    <li><b>Übergabebuch:</b> eine Seite pro Schichtwechsel – Gäste, Anreisen, Zimmer, Kasse, Technik, Sonstiges, mit „Wer übernimmt bis wann“.</li>
+    <li><b>Sechs Wochen-Checklisten</b> mit 74 Punkten und einem Kästchen für jeden Tag: Rezeption, Nacht &amp; Tagesabschluss, Housekeeping, Küche, Frühstück &amp; Service, Technik.</li>
+    <li><b>Temperaturliste Kühlung</b> mit Feld für Abweichungen und Maßnahmen.</li>
+    <li><b>Wochenrunde der Abteilungsleitungen:</b> acht Fragen, die früh zeigen, wo es hakt.</li>
+  </ul>
+  <h2>Die 5 Regeln einer guten Übergabe</h2>
+  <ul>
+    <li>Schriftlich – nicht nur im Vorbeigehen.</li>
+    <li>Offene Punkte haben einen Namen und eine Uhrzeit.</li>
+    <li>Gäste zuerst: Beschwerden, Wünsche, VIPs.</li>
+    <li>Geld wird gezählt und gegengezeichnet.</li>
+    <li>Wer übernimmt, bestätigt mit Kürzel.</li>
+  </ul>
+  <h2>Vom Papier ins System</h2>
+  <p>In Ouverture hakt das Team die Checklisten am Handy ab, das Übergabebuch ist für jede Schicht digital, und wer was wann erledigt hat, steht automatisch dabei – zusammen mit Dienstplan und Zeiterfassung.</p>
+  <div class="box">
+    <b>Selbst ausprobieren</b>
+    <p style="margin:6px 0 10px">Die Live-Demo zeigt ein voll befülltes Beispielhotel – ohne Anmeldung, nichts wird gespeichert.</p>
+    <a class="btn b1" href="index.html?demo=1">Live-Demo öffnen</a><a class="btn b2" href="index.html">14 Tage kostenlos testen</a>
+  </div>
+</main>
+<footer><div class="w"><a href="landing.html">Ouverture</a><a href="dienstplan-hotel.html">Dienstplan für Hotels</a><a href="pre-opening-checkliste.html">Pre-Opening-Checkliste</a><a href="uebergabebuch-checklisten-hotel.html">Übergabebuch &amp; Schicht-Checklisten</a><a href="rechtliches.html#impressum">Impressum</a><a href="rechtliches.html#datenschutz">Datenschutz</a></div></footer>
+<script>
+(function () {
+  var API = "https://hpoos-backend-1.onrender.com/api/public/checkliste";
+  var f = document.getElementById("dl-form"), msg = f.querySelector(".msg"), btn = f.querySelector("button");
+  function say(t, ok) { msg.textContent = t; msg.className = "msg " + (ok ? "ok" : "err"); }
+  f.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var d = { doc: "betrieb", email: f.email.value.trim(), name: f.name.value.trim(), hotel: f.hotel.value.trim(), website: f.website.value, consent: f.consent.checked };
+    if (!/^[^@\s]+@[^@\s]+\.[^@\s]{2,}$/.test(d.email)) { say("Bitte eine gültige E-Mail-Adresse angeben."); f.email.focus(); return; }
+    if (!d.consent) { say("Bitte bestätigen Sie die Einwilligung, damit wir Ihnen die Vorlagen schicken dürfen."); f.consent.focus(); return; }
+    btn.disabled = true; say("Wird gesendet …", true);
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(d) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+      .then(function (x) {
+        if (x.ok) { say("Fast geschafft: Bitte öffnen Sie die Mail an " + d.email + " und bestätigen Sie Ihre Adresse.", true); f.reset(); }
+        else { say(x.j.error || "Das hat nicht geklappt. Bitte später erneut versuchen."); btn.disabled = false; }
+      })
+      .catch(function () { say("Keine Verbindung. Bitte später erneut versuchen."); btn.disabled = false; });
+  });
+  var t = new URLSearchParams(location.search).get("bestaetigen");
+  if (t) {
+    var box = document.getElementById("dl-confirm"), txt = document.getElementById("dl-confirm-text");
+    f.hidden = true; box.hidden = false; document.getElementById("download").scrollIntoView();
+    txt.innerHTML = "";
+    var b = document.createElement("button"); b.className = "btn"; b.textContent = "Anmeldung bestätigen und Vorlagen öffnen";
+    b.style.cssText = "font:inherit;font-weight:600;background:#3B82F6;color:#fff;border:0;border-radius:8px;padding:12px 20px;cursor:pointer";
+    box.appendChild(b);
+    b.addEventListener("click", function () {
+      b.disabled = true; b.textContent = "Wird bestätigt …";
+      fetch(API + "/bestaetigen", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: t }) })
+        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { ok: r.ok, j: j }; }); })
+        .then(function (x) {
+          if (x.ok && x.j.pdf) {
+            history.replaceState(null, "", location.pathname + "#download");
+            box.innerHTML = "<p>Vielen Dank, Ihre Adresse ist bestätigt. Die Vorlagen kommen auch noch per Mail.</p>";
+            var a = document.createElement("a"); a.className = "btn"; a.href = x.j.pdf; a.textContent = "Vorlagen herunterladen (PDF)"; a.target = "_blank"; a.rel = "noopener";
+            box.appendChild(a);
+          } else { box.innerHTML = ""; var p = document.createElement("p"); p.textContent = x.j.error || "Das hat nicht geklappt."; box.appendChild(p); f.hidden = false; }
+        })
+        .catch(function () { b.disabled = false; b.textContent = "Erneut versuchen"; });
+    });
+  }
+})();
+</script>
+</body>
+</html>
